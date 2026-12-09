@@ -1,0 +1,274 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#D1001F">
+  <title>Red1 Studio â€” Admin</title>
+  <link rel="icon" href="../assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Login -->
+    <div id="loginView" class="login-wrap">
+      <div class="login-card">
+        <div class="login-brand">
+          <img src="../assets/images/logo.png" alt="Red1 Studio">
+          <div>
+            <h1>Red1 Studio</h1>
+            <p>Admin Dashboard</p>
+          </div>
+        </div>
+        <p class="login-note">Sign in with your Supabase admin account. This page is private and not linked from the public site.</p>
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input class="input" id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input class="input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+          </div>
+          <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%; justify-content:center;">Sign in</button>
+          <div class="form-status" id="loginStatus"></div>
+        </form>
+        <p class="login-foot">Configure Supabase in <code>js/config.js</code> then create your admin user in Supabase Auth.</p>
+      </div>
+    </div>
+
+    <!-- App -->
+    <div id="appView" class="app hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="../assets/images/logo.png" alt="Red1">
+          <div><strong>Red1 Studio</strong><span>Admin</span></div>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav">
+          <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></button>
+          <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.53 15a1.7 1.7 0 0 0-1.55-1.04H2.9a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.49 1.7 1.7 0 0 0 9.94 2.94V2.9a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.27.6.86 1 1.55 1.04h.11a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1.04Z"/></svg><span>Settings</span></button>
+          <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Projects</span></button>
+          <button class="nav-item" data-view="designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>UI Designs</span></button>
+          <button class="nav-item" data-view="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Services</span></button>
+          <button class="nav-item" data-view="technologies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Technologies</span></button>
+          <button class="nav-item" data-view="experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Experience</span></button>
+          <button class="nav-item" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="m22 6-10 7L2 6"/></svg><span>Messages</span><span class="badge-count" id="msgBadge" style="display:none;">0</span></button>
+        </nav>
+        <div class="sidebar-foot">
+          <a class="nav-item" href="../index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>View site</span></a>
+          <button class="nav-item" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div>
+            <button class="icon-btn mobile-nav-toggle" id="mobileNavToggle" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <h2 id="viewTitle">Dashboard</h2>
+            <p id="viewSubtitle" class="muted">Manage your portfolio content.</p>
+          </div>
+          <div class="topbar-right">
+            <span class="user-pill" id="userPill"></span>
+          </div>
+        </header>
+
+        <div class="content">
+          <div id="globalStatus" class="form-status"></div>
+
+          <!-- Dashboard -->
+          <section id="view-dashboard" class="view">
+            <div class="stats-grid">
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div><div class="stat-num" id="statProjects">-</div><div class="stat-label">Projects</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="stat-num" id="statServices">-</div><div class="stat-label">Services</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div><div class="stat-num" id="statTech">-</div><div class="stat-label">Technologies</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg></div><div><div class="stat-num" id="statMessages">-</div><div class="stat-label">Messages</div></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Quick notes</h3></div>
+              <div class="panel-body">
+                <ul class="notes-list">
+                  <li><strong>Supabase:</strong> set your URL and anon key in <code>js/config.js</code> (see <code>supabase/setup.sql</code> for the database setup).</li>
+                  <li><strong>Private admin:</strong> this page is not linked from the public site and has <code>noindex</code>. Real protection is Supabase Auth + RLS.</li>
+                  <li><strong>Content:</strong> the public site reads from Supabase when configured, otherwise it shows the local fallback content from <code>js/data.js</code>.</li>
+                  <li><strong>Images:</strong> upload images here (Supabase Storage bucket <code>portfolio</code>) or paste an image URL manually.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Settings -->
+          <section id="view-settings" class="view hidden">
+            <form id="settingsForm" class="stack">
+              <div class="panel">
+                <div class="panel-head"><h3>Profile & branding</h3><p class="muted">These values appear across the whole site.</p></div>
+                <div class="panel-body form-grid">
+                  <div class="field"><label>Brand / owner name</label><input class="input" name="owner_name" placeholder="Redouane Benichou"></div>
+                  <div class="field"><label>Studio name</label><input class="input" name="studio_name" placeholder="Red1 Studio"></div>
+                  <div class="field"><label>Accent color (Red1)</label><div class="color-row"><input class="input color-input" name="accent_color" type="color" value="#D1001F"><input class="input" name="accent_color_text" placeholder="#D1001F"></div></div>
+                  <div class="field"><label>Default theme</label><select class="input" name="default_theme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+                  <div class="field"><label>Logo URL</label><div class="upload-row"><input class="input" name="logo_url" placeholder="assets/images/logo.png or https://..."><input type="file" id="logoFile" accept="image/*" class="file-input"><label for="logoFile" class="btn btn-outline btn-sm">Upload</label></div></div>
+                  <div class="field"><label>Profile image URL</label><div class="upload-row"><input class="input" name="profile_image_url" placeholder="https://..."><input type="file" id="profileFile" accept="image/*" class="file-input"><label for="profileFile" class="btn btn-outline btn-sm">Upload</label></div></div>
+                  <div class="field full"><label>Hero tagline (EN)</label><input class="input" name="tagline_en"></div>
+                  <div class="field full"><label>Hero tagline (FR)</label><input class="input" name="tagline_fr"></div>
+                  <div class="field full"><label>Hero tagline (AR)</label><input class="input" name="tagline_ar" dir="rtl"></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h3>Contact & social links</h3></div>
+                <div class="panel-body form-grid">
+                  <div class="field"><label>Email</label><input class="input" name="email" type="email" placeholder="contact@red1studio.com"></div>
+                  <div class="field"><label>WhatsApp (number or full link)</label><input class="input" name="whatsapp" placeholder="+213... or https://wa.me/..."></div>
+                  <div class="field"><label>GitHub URL</label><input class="input" name="github" placeholder="https://github.com/..."></div>
+                  <div class="field"><label>LinkedIn URL</label><input class="input" name="linkedin" placeholder="https://linkedin.com/in/..."></div>
+                  <div class="field"><label>Facebook URL</label><input class="input" name="facebook" placeholder="https://facebook.com/..."></div>
+                  <div class="field"><label>X (Twitter) URL</label><input class="input" name="x_url" placeholder="https://x.com/..."></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h3>About / bio</h3></div>
+                <div class="panel-body form-grid">
+                  <div class="field"><label>About title (EN)</label><input class="input" name="about_title_en"></div>
+                  <div class="field"><label>About title (FR)</label><input class="input" name="about_title_fr"></div>
+                  <div class="field full"><label>About title (AR)</label><input class="input" name="about_title_ar" dir="rtl"></div>
+                  <div class="field"><label>About subtitle (EN)</label><input class="input" name="about_subtitle_en"></div>
+                  <div class="field"><label>About subtitle (FR)</label><input class="input" name="about_subtitle_fr"></div>
+                  <div class="field full"><label>About subtitle (AR)</label><input class="input" name="about_subtitle_ar" dir="rtl"></div>
+                  <div class="field full"><label>About body (EN)</label><textarea class="textarea" name="about_body_en" rows="4"></textarea></div>
+                  <div class="field full"><label>About body (FR)</label><textarea class="textarea" name="about_body_fr" rows="4"></textarea></div>
+                  <div class="field full"><label>About body (AR)</label><textarea class="textarea" name="about_body_ar" rows="4" dir="rtl"></textarea></div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save settings</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Projects -->
+          <section id="view-projects" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div><h3>Projects</h3><p class="muted">Add, edit, or remove projects. Set "Featured" to show on the home page. Use "Type" to show mobile apps in a phone frame and websites in a laptop frame.</p></div>
+                <button class="btn btn-primary btn-sm" id="addProjectBtn">+ Add project</button>
+              </div>
+              <div class="panel-body">
+                <div class="table-wrap">
+                  <table class="table" id="projectsTable">
+                    <thead><tr><th>Title</th><th>Category</th><th>Featured</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead>
+                    <tbody id="projectsTbody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- UI Designs -->
+          <section id="view-designs" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div><h3>UI Designs</h3><p class="muted">Manage UI/UX design shots shown on the UI Designs page.</p></div>
+                <button class="btn btn-primary btn-sm" id="addDesignBtn">+ Add design</button>
+              </div>
+              <div class="panel-body">
+                <div class="table-wrap">
+                  <table class="table"><thead><tr><th>Title</th><th>Category</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="designsTbody"><tr><td colspan="5" class="muted">Loading...</td></tr></tbody></table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Services -->
+          <section id="view-services" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div><h3>Services</h3><p class="muted">Manage the services you offer.</p></div>
+                <button class="btn btn-primary btn-sm" id="addServiceBtn">+ Add service</button>
+              </div>
+              <div class="panel-body">
+                <div class="table-wrap">
+                  <table class="table"><thead><tr><th>Title (EN)</th><th>Icon</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="servicesTbody"><tr><td colspan="5" class="muted">Loading...</td></tr></tbody></table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Technologies -->
+          <section id="view-technologies" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div><h3>Technologies</h3><p class="muted">Tools and technologies shown on the site.</p></div>
+                <button class="btn btn-primary btn-sm" id="addTechBtn">+ Add technology</button>
+              </div>
+              <div class="panel-body">
+                <div class="table-wrap">
+                  <table class="table"><thead><tr><th>Name</th><th>Category</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="techTbody"><tr><td colspan="5" class="muted">Loading...</td></tr></tbody></table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Experience -->
+          <section id="view-experience" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div><h3>Experience</h3><p class="muted">Your journey / timeline entries.</p></div>
+                <button class="btn btn-primary btn-sm" id="addExpBtn">+ Add entry</button>
+              </div>
+              <div class="panel-body">
+                <div class="table-wrap">
+                  <table class="table"><thead><tr><th>Year</th><th>Title (EN)</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="expTbody"><tr><td colspan="5" class="muted">Loading...</td></tr></tbody></table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Messages -->
+          <section id="view-messages" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div><h3>Messages</h3><p class="muted">Messages sent from the website contact form.</p></div>
+                <button class="btn btn-outline btn-sm" id="refreshMessagesBtn">Refresh</button>
+              </div>
+              <div class="panel-body">
+                <div class="table-wrap">
+                  <table class="table"><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead><tbody id="messagesTbody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modalTitle">Edit</h3>
+        <button class="icon-btn" id="modalClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
+
+
+
