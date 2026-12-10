@@ -452,3 +452,19 @@ html[dir="rtl"] .btn-explore:hover svg { transform: translateX(-4px) scaleX(-1);
 .laptop-slot .laptop-screen { height: calc(100% - 14px); display: flex; flex-direction: column; }
 .laptop-slot .laptop-viewport { flex: 1; aspect-ratio: auto; }
 @media (prefers-reduced-motion: reduce) { .phone-slot, .laptop-slot { animation: none; } }
+
+/* ============================================================
+   Transparent device mockups (SVG frames + screenshot inside)
+   Like Ahmed's transparent PNG mockups — frame on top, shot below
+   ============================================================ */
+.mockup { position: relative; width: 100%; }
+.mockup .shot { position: absolute; object-fit: cover; object-position: top center; display: block; }
+.mockup .frame { position: relative; z-index: 2; width: 100%; display: block; pointer-events: none; }
+.mockup-laptop .shot { left: 4%; top: 4.84%; width: 92%; height: 83.87%; border-radius: 10px; }
+.mockup-phone .shot { left: 6.5%; top: 3.17%; width: 87%; height: 93.66%; border-radius: 46px; }
+.mockup-laptop { filter: drop-shadow(0 14px 24px rgba(0,0,0,0.58)); }
+.mockup-phone { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.8)); }
+.showcase-laptop .mockup-laptop, .laptop-slot .mockup-laptop { height: 100%; }
+.showcase-phone .mockup-phone, .phone-slot .mockup-phone { height: 100%; }
+.showcase-single .mockup-laptop { width: 100%; }
+.showcase-single .mockup-phone { width: min(52%, 230px); margin-inline: auto; }

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-label="Laptop mockup frame">
+  <defs>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3a40"/><stop offset="0.5" stop-color="#17171a"/><stop offset="1" stop-color="#2c2c31"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a52"/><stop offset="0.4" stop-color="#2a2a30"/><stop offset="1" stop-color="#141416"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.03"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Screen bezel (center stays transparent for screenshot) -->
+  <rect x="20" y="10" width="960" height="560" rx="26" fill="url(#bezel)"/>
+  <rect x="20" y="10" width="960" height="560" rx="26" fill="none" stroke="#55555e" stroke-width="2"/>
+  <!-- Screen inner edge -->
+  <rect x="40" y="30" width="920" height="520" rx="10" fill="none" stroke="#000000" stroke-width="3"/>
+  <!-- Glass reflection over screen area -->
+  <rect x="40" y="30" width="920" height="520" rx="10" fill="url(#glass)"/>
+  <!-- Camera -->
+  <circle cx="500" cy="20" r="5" fill="#0a0a0c" stroke="#3d3d44" stroke-width="1.5"/>
+  <circle cx="500" cy="20" r="1.8" fill="#2b4a6b"/>
+  <!-- Base / keyboard deck -->
+  <path d="M8 570 L992 570 L958 612 Q500 622 42 612 Z" fill="url(#base)"/>
+  <path d="M8 570 L992 570 L958 612 Q500 622 42 612 Z" fill="none" stroke="#55555e" stroke-width="1.5"/>
+  <rect x="430" y="570" width="140" height="10" rx="5" fill="#0d0d0f"/>
+</svg>

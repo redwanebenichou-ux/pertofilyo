@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 820" role="img" aria-label="Phone mockup frame">
+  <defs>
+    <linearGradient id="pbezel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a4a52"/><stop offset="0.5" stop-color="#17171a"/><stop offset="1" stop-color="#33333a"/>
+    </linearGradient>
+    <linearGradient id="pglass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Side buttons -->
+  <rect x="2" y="180" width="6" height="70" rx="3" fill="#3a3a40"/>
+  <rect x="2" y="270" width="6" height="110" rx="3" fill="#3a3a40"/>
+  <rect x="392" y="220" width="6" height="130" rx="3" fill="#3a3a40"/>
+  <!-- Body -->
+  <rect x="10" y="10" width="380" height="800" rx="62" fill="url(#pbezel)"/>
+  <rect x="10" y="10" width="380" height="800" rx="62" fill="none" stroke="#5a5a64" stroke-width="2.5"/>
+  <!-- Screen inner edge (center transparent for screenshot) -->
+  <rect x="26" y="26" width="348" height="768" rx="46" fill="none" stroke="#000000" stroke-width="3"/>
+  <rect x="26" y="26" width="348" height="768" rx="46" fill="url(#pglass)"/>
+  <!-- Dynamic Island -->
+  <rect x="140" y="40" width="120" height="32" rx="16" fill="#050506"/>
+  <circle cx="240" cy="56" r="7" fill="#101418" stroke="#2b2b31" stroke-width="1.5"/>
+  <circle cx="240" cy="56" r="2.5" fill="#1e3a5f"/>
+</svg>
