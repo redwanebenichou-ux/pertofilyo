@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    i18n (AR/EN toggle) + RTL
    ========================================== */
 (function () {
@@ -105,7 +105,33 @@
       "footer.pages": "الصفحات",
       "common.loading": "جارٍ التحميل...",
       "common.see_more": "عرض المزيد",
-      "common.back_home": "العودة للرئيسية"
+      "common.back_home": "العودة للرئيسية",
+      "hero.years_old": "سنة",
+      "hero.last_update": "آخر تحديث",
+      "tech.group_frontend": "واجهات أمامية",
+      "tech.group_frontend_desc": "بناء واجهات سريعة ومتجاوبة مع حركات سلسة.",
+      "tech.group_backend": "الخلفية والأنظمة",
+      "tech.group_backend_desc": "تصميم واجهات برمجية REST وأنظمة مصادقة ونماذج بيانات فعالة.",
+      "tech.group_database": "قواعد البيانات والسحابة",
+      "tech.group_database_desc": "إدارة التخزين وتصميم المخططات وقواعد البيانات السحابية.",
+      "tech.group_design": "التصميم وسير العمل",
+      "tech.group_design_desc": "نماذج أولية متكاملة وأنظمة تصميم وسير عمل فعال.",
+      "designs.role": "الدور والمنهجية",
+      "designs.target": "الجهة المستهدفة",
+      "designs.explore": "استكشاف التصميم",
+      "designs.presentation_mobile": "عرض موبايل",
+      "designs.presentation_web": "عرض ويب وهوية",
+      "designs.behance": "Behance",
+      "designs.figma": "Figma",
+      "designs.linkedin": "منشور LinkedIn",
+      "project.business_personal": "مشروع شخصي",
+      "project.business_startup": "مشروع ناشئ",
+      "project.business_client": "مشروع عميل",
+      "project.business_founder": "مؤسس",
+      "project.desktop_preview": "معاينة سطح المكتب",
+      "project.mobile_preview": "معاينة الموبايل",
+      "project.business_type": "نوع المشروع",
+      "experience.skills": "المهارات"
     },
     en: {
       "nav.home": "Home",
@@ -209,7 +235,33 @@
       "footer.pages": "Pages",
       "common.loading": "Loading...",
       "common.see_more": "See more",
-      "common.back_home": "Back to home"
+      "common.back_home": "Back to home",
+      "hero.years_old": "years old",
+      "hero.last_update": "Last update",
+      "tech.group_frontend": "Frontend Architecture",
+      "tech.group_frontend_desc": "Building fast, accessible, responsive interfaces and fluid animations.",
+      "tech.group_backend": "Backend & Systems",
+      "tech.group_backend_desc": "Designing performant REST APIs, authentication flows, and data models.",
+      "tech.group_database": "Databases & Cloud",
+      "tech.group_database_desc": "Managing persistence, schema design, and cloud database instances.",
+      "tech.group_design": "Product Design & Workflow",
+      "tech.group_design_desc": "End-to-end prototyping, design systems, and efficient workflows.",
+      "designs.role": "Role & Methodology",
+      "designs.target": "Target Institution",
+      "designs.explore": "Explore Design",
+      "designs.presentation_mobile": "Mobile Presentation",
+      "designs.presentation_web": "Web & Brand Presentation",
+      "designs.behance": "Behance",
+      "designs.figma": "Figma",
+      "designs.linkedin": "LinkedIn Post",
+      "project.business_personal": "Personal Project",
+      "project.business_startup": "Startup Project",
+      "project.business_client": "Client Project",
+      "project.business_founder": "Founder",
+      "project.desktop_preview": "Desktop Preview",
+      "project.mobile_preview": "Mobile Preview",
+      "project.business_type": "Project type",
+      "experience.skills": "Skills"
     }
   };
 

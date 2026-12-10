@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Page: Project details
    ========================================== */
 (async function () {
@@ -14,12 +14,11 @@
     const t = (p.type || p.category || '').toLowerCase();
     return t === 'mobile' || t === 'app';
   }
-  function deviceMockup(p){
-    const img = esc(p.image || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80');
-    const title = esc(I18n.pick(p.title));
-    if (isMobileProject(p)) {
-      return `<div class="device-mockup device-phone" style="max-width:260px;"><div class="phone-frame"><div class="phone-notch"></div><div class="phone-viewport"><img src="${img}" alt="${title}" loading="lazy"></div></div></div>`;
-    }
+  function businessLabel(p){
+    const map = { personal: I18n.t('project.business_personal'), startup: I18n.t('project.business_startup'), client: I18n.t('project.business_client'), founder: I18n.t('project.business_founder') };
+    return map[p.business_type] || '';
+  }
+  function laptopMockup(img, title){
     return `<div class="device-mockup device-laptop" style="max-width:860px;">
       <div class="laptop-screen">
         <div class="laptop-topbar"><span class="laptop-dot"></span><span class="laptop-dot"></span><span class="laptop-dot"></span></div>
@@ -27,6 +26,19 @@
       </div>
       <div class="laptop-base"></div>
     </div>`;
+  }
+  function phoneMockup(img, title){
+    return `<div class="device-mockup device-phone" style="max-width:260px;"><div class="phone-frame"><div class="phone-notch"></div><div class="phone-viewport"><img src="${img}" alt="${title}" loading="lazy"></div></div></div>`;
+  }
+  function deviceMockup(p){
+    const title = esc(I18n.pick(p.title));
+    const desktop = esc(p.desktop_image || p.image || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80');
+    const mobile = esc(p.mobile_image || '');
+    if (desktop && mobile && desktop !== mobile) {
+      return `<div class="dual-preview dual-preview-lg">${laptopMockup(desktop, title)}${phoneMockup(mobile, title)}</div>`;
+    }
+    if (isMobileProject(p)) return phoneMockup(desktop, title);
+    return laptopMockup(desktop, title);
   }
 
   function render(p) {
@@ -63,6 +75,7 @@
           <p class="lead">${esc(summary)}</p>
           <div class="project-hero-meta">
             <span class="chip">${esc(catLabel(p.category))}</span>
+            ${businessLabel(p) ? `<span class="chip business">${esc(businessLabel(p))}</span>` : ''}
             ${tech.slice(0,4).map(t=>`<span class="chip muted">${esc(t)}</span>`).join('')}
           </div>
           <div class="project-hero-actions">
@@ -106,6 +119,7 @@
               <div class="detail-kv">
                 <div class="kv"><span class="k">${esc(I18n.t('projects.title'))}</span><span class="v">${esc(title)}</span></div>
                 <div class="kv"><span class="k">Category</span><span class="v">${esc(catLabel(p.category))}</span></div>
+                ${businessLabel(p) ? `<div class="kv"><span class="k">${esc(I18n.t('project.business_type'))}</span><span class="v">${esc(businessLabel(p))}</span></div>` : ''}
                 ${role ? `<div class="kv"><span class="k">${esc(I18n.t('project.role'))}</span><span class="v">${esc(role)}</span></div>` : ''}
                 ${results ? `<div class="kv"><span class="k">${esc(I18n.t('project.results'))}</span><span class="v">${esc(results)}</span></div>` : ''}
               </div>

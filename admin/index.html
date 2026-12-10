@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="UTF-8">
@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#D1001F">
   <title>Red1 Studio â€” Admin</title>
-  <link rel="icon" href="../assets/images/logo.png">
+  <link rel="icon" href="../assets/images/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
     <div id="loginView" class="login-wrap">
       <div class="login-card">
         <div class="login-brand">
-          <img src="../assets/images/logo.png" alt="Red1 Studio">
+          <img src="../assets/images/logo.webp" alt="Red1 Studio">
           <div>
             <h1>Red1 Studio</h1>
             <p>Admin Dashboard</p>
@@ -46,7 +46,7 @@
     <div id="appView" class="app hidden">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <img src="../assets/images/logo.png" alt="Red1">
+          <img src="../assets/images/logo.webp" alt="Red1">
           <div><strong>Red1 Studio</strong><span>Admin</span></div>
         </div>
         <nav class="sidebar-nav" id="sidebarNav">
@@ -111,11 +111,15 @@
                   <div class="field"><label>Studio name</label><input class="input" name="studio_name" placeholder="Red1 Studio"></div>
                   <div class="field"><label>Accent color (Red1)</label><div class="color-row"><input class="input color-input" name="accent_color" type="color" value="#D1001F"><input class="input" name="accent_color_text" placeholder="#D1001F"></div></div>
                   <div class="field"><label>Default theme</label><select class="input" name="default_theme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
-                  <div class="field"><label>Logo URL</label><div class="upload-row"><input class="input" name="logo_url" placeholder="assets/images/logo.png or https://..."><input type="file" id="logoFile" accept="image/*" class="file-input"><label for="logoFile" class="btn btn-outline btn-sm">Upload</label></div></div>
+                  <div class="field"><label>Logo URL</label><div class="upload-row"><input class="input" name="logo_url" placeholder="assets/images/logo.webp or https://..."><input type="file" id="logoFile" accept="image/*" class="file-input"><label for="logoFile" class="btn btn-outline btn-sm">Upload</label></div></div>
                   <div class="field"><label>Profile image URL</label><div class="upload-row"><input class="input" name="profile_image_url" placeholder="https://..."><input type="file" id="profileFile" accept="image/*" class="file-input"><label for="profileFile" class="btn btn-outline btn-sm">Upload</label></div></div>
                   <div class="field full"><label>Hero tagline (EN)</label><input class="input" name="tagline_en"></div>
                   <div class="field full"><label>Hero tagline (FR)</label><input class="input" name="tagline_fr"></div>
                   <div class="field full"><label>Hero tagline (AR)</label><input class="input" name="tagline_ar" dir="rtl"></div>
+                  <div class="field"><label>City (EN)</label><input class="input" name="city_en" placeholder="Algeria"></div>
+                  <div class="field"><label>City (AR)</label><input class="input" name="city_ar" dir="rtl" placeholder="الجزائر"></div>
+                  <div class="field"><label>Age (e.g. 25)</label><input class="input" name="age" placeholder="25"></div>
+                  <div class="field"><label>Last update</label><input class="input" name="last_update" placeholder="December 2026"></div>
                 </div>
               </div>
 
@@ -128,6 +132,10 @@
                   <div class="field"><label>LinkedIn URL</label><input class="input" name="linkedin" placeholder="https://linkedin.com/in/..."></div>
                   <div class="field"><label>Facebook URL</label><input class="input" name="facebook" placeholder="https://facebook.com/..."></div>
                   <div class="field"><label>X (Twitter) URL</label><input class="input" name="x_url" placeholder="https://x.com/..."></div>
+                  <div class="field"><label>Behance URL</label><input class="input" name="behance" placeholder="https://behance.net/..."></div>
+                  <div class="field"><label>Figma URL</label><input class="input" name="figma" placeholder="https://figma.com/..."></div>
+                  <div class="field full"><label>WhatsApp prefilled message (EN)</label><textarea class="textarea" name="whatsapp_message_en" rows="2"></textarea></div>
+                  <div class="field full"><label>WhatsApp prefilled message (AR)</label><textarea class="textarea" name="whatsapp_message_ar" rows="2" dir="rtl"></textarea></div>
                 </div>
               </div>
 

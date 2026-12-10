@@ -1,10 +1,14 @@
 # Redouane Benichou — Red1 Studio Portfolio
 
-A complete, multi-page personal portfolio (AR/FR/EN, RTL support, dark/light mode) with a private Supabase-powered admin dashboard.
+A complete, multi-page personal portfolio (AR/EN, RTL support, dark/light mode) with a private Supabase-powered admin dashboard.
+
+Inspired by the storytelling style of [louci​f.me](https://www.loucif.me/): hero trust meta (city · age · last update), 7-milestone journey timeline with skill tags, 4-group tech stack with descriptions, dual Desktop+Mobile project previews with business-type chips, and UI/UX case studies (Role + Target + Behance/Figma links).
 
 ## What's included
 
-- Public pages: `index.html`, `about.html`, `projects.html`, `project.html` (detail), `services.html`, `technologies.html`, `studio.html`, `experience.html`, `contact.html`
+- Public pages: `index.html`, `about.html`, `projects.html`, `project.html` (detail), `services.html`, `technologies.html`, `studio.html`, `experience.html`, `contact.html`, `designs.html`
+- SEO: `robots.txt`, `sitemap.xml`, OG/Twitter meta + `assets/images/og-image.jpg` (1200×630)
+- Optimized images: `assets/images/logo.webp` (5 KB), `assets/images/profile.webp` (6 KB) — original `logo.png` kept as source
 - Private admin: `admin/index.html` (not linked from the public site)
 - Supabase setup SQL: `supabase/setup.sql`
 - Local fallback content: `js/data.js` (used when Supabase is not configured)
@@ -97,5 +101,10 @@ After deploy:
 ## Notes
 
 - Arabic is fully RTL when selected; language defaults to the visitor’s browser language.
+- WhatsApp links include a prefilled message (`settings.whatsapp_message`, editable from admin).
+- Projects support dual preview (`desktop_image` + `mobile_image`) and `business_type` (personal / startup / client / founder).
+- Designs are case studies: `role`, `target`, `presentation`, `behance_url`, `figma_url`, `linkedin_url`, and 3 showcase images.
+- Technologies are grouped: `frontend` / `backend` / `database` / `design` (legacy names still work).
+- Experience entries support `tags` (skill chips).
 - The 5 sample projects are examples — manage real projects from the admin.
 - Built with plain HTML/CSS/JS so it can be extended later (PWA/app/AI assistant). 

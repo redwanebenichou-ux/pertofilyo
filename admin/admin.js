@@ -98,6 +98,9 @@
       features: Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? p.features.split('\n').map(s=>s.trim()).filter(Boolean) : []),
       tech_stack: Array.isArray(p.tech_stack) ? p.tech_stack : (typeof p.tech_stack === 'string' ? p.tech_stack.split(',').map(s=>s.trim()).filter(Boolean) : []),
       image_url: p.image_url || '',
+      business_type: p.business_type || '',
+      desktop_image: p.desktop_image || p.image_url || '',
+      mobile_image: p.mobile_image || '',
       gallery: Array.isArray(p.gallery) ? p.gallery : [],
       live_url: p.live_url || '',
       github_url: p.github_url || '',
@@ -313,6 +316,14 @@
     set('linkedin', s.linkedin || '');
     set('facebook', s.facebook || '');
     set('x_url', s.x_url || '');
+    set('behance', s.behance || '');
+    set('figma', s.figma || '');
+    set('city_en', pick(s.city, 'en'));
+    set('city_ar', pick(s.city, 'ar'));
+    set('age', s.age || '');
+    set('last_update', s.last_update || '');
+    set('whatsapp_message_en', pick(s.whatsapp_message, 'en'));
+    set('whatsapp_message_ar', pick(s.whatsapp_message, 'ar'));
     set('about_title_en', pick(a.title, 'en'));
     set('about_title_fr', pick(a.title, 'fr'));
     set('about_title_ar', pick(a.title, 'ar'));
@@ -390,6 +401,12 @@
       linkedin: g('linkedin'),
       facebook: g('facebook'),
       x_url: g('x_url'),
+      behance: g('behance'),
+      figma: g('figma'),
+      city: { en: g('city_en'), ar: g('city_ar') },
+      age: g('age'),
+      last_update: g('last_update'),
+      whatsapp_message: { en: g('whatsapp_message_en'), ar: g('whatsapp_message_ar') },
       tagline: { en: g('tagline_en'), fr: g('tagline_fr'), ar: g('tagline_ar') },
     };
 
@@ -452,6 +469,12 @@
               ${['web','mobile','software','automation'].map(c => `<option value="${c}" ${p.category===c?'selected':''}>${c}</option>`).join('')}
             </select>
           </div>
+          <div class="field"><label>Business type</label>
+            <select class="input" id="p_business">
+              <option value="">— None —</option>
+              ${['personal','startup','client','founder'].map(c => `<option value="${c}" ${p.business_type===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>
           <div class="field"><label>Display type (mockup)</label>
             <select class="input" id="p_type">
               ${['web','mobile'].map(c => `<option value="${c}" ${(p.type || (p.category==='mobile'?'mobile':'web'))===c?'selected':''}>${c === 'mobile' ? 'Mobile (phone frame)' : 'Web/Desktop (laptop frame)'}</option>`).join('')}
@@ -484,7 +507,9 @@
           <div class="field full"><label>Features (one per line)</label><textarea class="textarea" id="p_features" rows="4" placeholder="Feature 1\nFeature 2">${esc((p.features||[]).join('\n'))}</textarea></div>
           <div class="field full"><label>Tech stack (comma separated)</label><input class="input" id="p_stack" value="${esc((p.tech_stack||[]).join(', '))}" placeholder="Flutter, Firebase, Supabase"></div>
 
-          <div class="field full"><label>Image URL</label><div class="upload-row"><input class="input" id="p_image_url" value="${esc(p.image_url)}" placeholder="https://..."><input type="file" id="p_image_file" accept="image/*" class="file-input"><label for="p_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
+          <div class="field full"><label>Image URL (cover)</label><div class="upload-row"><input class="input" id="p_image_url" value="${esc(p.image_url)}" placeholder="https://..."><input type="file" id="p_image_file" accept="image/*" class="file-input"><label for="p_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
+          <div class="field"><label>Desktop preview image URL</label><input class="input" id="p_desktop" value="${esc(p.desktop_image||'')}" placeholder="https://... (laptop)"></div>
+          <div class="field"><label>Mobile preview image URL</label><input class="input" id="p_mobile" value="${esc(p.mobile_image||'')}" placeholder="https://... (phone)"></div>
           <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
           <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
 
@@ -524,6 +549,9 @@
         features: val('p_features').split('\n').map(s => s.trim()).filter(Boolean),
         tech_stack: val('p_stack').split(',').map(s => s.trim()).filter(Boolean),
         image_url: val('p_image_url').trim(),
+        business_type: val('p_business').trim(),
+        desktop_image: val('p_desktop').trim(),
+        mobile_image: val('p_mobile').trim(),
         gallery: val('p_gallery').split('\n').map(s => s.trim()).filter(Boolean),
         live_url: val('p_live').trim(),
         github_url: val('p_github').trim(),
@@ -654,7 +682,7 @@
     openModal(isEdit ? 'Edit technology' : 'Add technology', `
       <div class="form-grid">
         <div class="field"><label>Name</label><input class="input" id="t_name" value="${esc(t.name||'')}" placeholder="React"></div>
-        <div class="field"><label>Category</label><input class="input" id="t_category" value="${esc(t.category||'')}" placeholder="Frontend / Backend / Mobile / Tools"></div>
+        <div class="field"><label>Group (frontend / backend / database / design)</label><input class="input" id="t_category" value="${esc(t.category||'')}" placeholder="frontend"></div>
         <div class="field"><label>Sort order</label><input class="input" id="t_sort" type="number" value="${esc(t.sort_order ?? 0)}"></div>
         <div class="field" style="display:flex; align-items:flex-end;"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t_published" ${t.published!==false?'checked':''}> Published</label></div>
       </div>
@@ -705,6 +733,7 @@
         <div class="field full"><label>Description (EN)</label><textarea class="textarea" id="e_desc_en" rows="3">${esc(pick(x.description,'en'))}</textarea></div>
         <div class="field full"><label>Description (FR)</label><textarea class="textarea" id="e_desc_fr" rows="3">${esc(pick(x.description,'fr'))}</textarea></div>
         <div class="field full"><label>Description (AR)</label><textarea class="textarea" id="e_desc_ar" rows="3" dir="rtl">${esc(pick(x.description,'ar'))}</textarea></div>
+        <div class="field full"><label>Skill tags (comma separated)</label><input class="input" id="e_tags" value="${esc(Array.isArray(x.tags) ? x.tags.join(', ') : (x.tags || ''))}" placeholder="React, Figma, APIs"></div>
         <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="e_published" ${x.published!==false?'checked':''}> Published</label></div>
       </div>
       <div id="e_status" class="form-status"></div>
@@ -716,6 +745,7 @@
         title: {en:val('e_title_en').trim(), fr:val('e_title_fr').trim(), ar:val('e_title_ar').trim()},
         place: {en:val('e_place_en').trim(), fr:val('e_place_fr').trim(), ar:val('e_place_ar').trim()},
         description: {en:val('e_desc_en').trim(), fr:val('e_desc_fr').trim(), ar:val('e_desc_ar').trim()},
+        tags: val('e_tags').split(',').map(v => v.trim()).filter(Boolean),
       };
       await saveSimple('experiences', item, payload, 'e_status', 'e_save', loadExperience);
     });
@@ -780,7 +810,18 @@
         <div class="field full"><label>Description (EN)</label><textarea class="textarea" id="d_desc_en" rows="2">${esc(pick(d.description,'en'))}</textarea></div>
         <div class="field full"><label>Description (FR)</label><textarea class="textarea" id="d_desc_fr" rows="2">${esc(pick(d.description,'fr'))}</textarea></div>
         <div class="field full"><label>Description (AR)</label><textarea class="textarea" id="d_desc_ar" rows="2" dir="rtl">${esc(pick(d.description,'ar'))}</textarea></div>
-        <div class="field full"><label>Image URL</label><div class="upload-row"><input class="input" id="d_image_url" value="${esc(d.image_url||d.image||'')}" placeholder="https://..."><input type="file" id="d_image_file" accept="image/*" class="file-input"><label for="d_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
+        <div class="field full"><label>Image URL (cover)</label><div class="upload-row"><input class="input" id="d_image_url" value="${esc(d.image_url||d.image||'')}" placeholder="https://..."><input type="file" id="d_image_file" accept="image/*" class="file-input"><label for="d_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
+        <div class="field"><label>Presentation</label><select class="input" id="d_presentation"><option value="mobile" ${d.presentation!=='web'?'selected':''}>Mobile Presentation</option><option value="web" ${d.presentation==='web'?'selected':''}>Web &amp; Brand Presentation</option></select></div>
+        <div class="field"><label>Role (EN)</label><input class="input" id="d_role_en" value="${esc(pick(d.role,'en'))}"></div>
+        <div class="field full"><label>Role (AR)</label><input class="input" id="d_role_ar" dir="rtl" value="${esc(pick(d.role,'ar'))}"></div>
+        <div class="field"><label>Target (EN)</label><input class="input" id="d_target_en" value="${esc(pick(d.target,'en'))}"></div>
+        <div class="field full"><label>Target (AR)</label><input class="input" id="d_target_ar" dir="rtl" value="${esc(pick(d.target,'ar'))}"></div>
+        <div class="field"><label>Behance URL</label><input class="input" id="d_behance" value="${esc(d.behance_url||'')}" placeholder="https://behance.net/..."></div>
+        <div class="field"><label>Figma URL</label><input class="input" id="d_figma" value="${esc(d.figma_url||'')}" placeholder="https://figma.com/..."></div>
+        <div class="field"><label>LinkedIn post URL</label><input class="input" id="d_linkedin" value="${esc(d.linkedin_url||'')}" placeholder="https://linkedin.com/..."></div>
+        <div class="field"><label>Showcase image — left</label><input class="input" id="d_img_left" value="${esc(d.image_left||'')}" placeholder="https://..."></div>
+        <div class="field"><label>Showcase image — center</label><input class="input" id="d_img_center" value="${esc(d.image_center||'')}" placeholder="https://..."></div>
+        <div class="field"><label>Showcase image — right</label><input class="input" id="d_img_right" value="${esc(d.image_right||'')}" placeholder="https://..."></div>
         <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="d_published" ${d.published!==false?'checked':''}> Published</label></div>
       </div>
       <div id="d_status" class="form-status"></div>
@@ -793,6 +834,15 @@
         sort_order: Number(val('d_sort')||0),
         published: checked('d_published'),
         image_url: val('d_image_url').trim(),
+        presentation: val('d_presentation').trim() || 'mobile',
+        role: {en:val('d_role_en').trim(), ar:val('d_role_ar').trim()},
+        target: {en:val('d_target_en').trim(), ar:val('d_target_ar').trim()},
+        behance_url: val('d_behance').trim(),
+        figma_url: val('d_figma').trim(),
+        linkedin_url: val('d_linkedin').trim(),
+        image_left: val('d_img_left').trim(),
+        image_center: val('d_img_center').trim(),
+        image_right: val('d_img_right').trim(),
         title: {en:val('d_title_en').trim(), fr:val('d_title_fr').trim(), ar:val('d_title_ar').trim()},
         description: {en:val('d_desc_en').trim(), fr:val('d_desc_fr').trim(), ar:val('d_desc_ar').trim()},
       };

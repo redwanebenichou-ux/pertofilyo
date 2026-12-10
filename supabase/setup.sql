@@ -35,8 +35,14 @@ create table if not exists public.settings (
   linkedin text default '',
   facebook text default '',
   x_url text default '',
-  logo_url text default 'assets/images/logo.png',
-  profile_image_url text default '',
+  logo_url text default 'assets/images/logo.webp',
+  profile_image_url text default 'assets/images/profile.webp',
+  city jsonb default '{"en":"Algeria","ar":"الجزائر"}'::jsonb,
+  age text default '',
+  last_update text default 'December 2026',
+  whatsapp_message jsonb default '{}'::jsonb,
+  behance text default '',
+  figma text default '',
   accent_color text default '#D1001F',
   default_theme text default 'dark',
   created_at timestamptz default now(),
@@ -78,6 +84,9 @@ create table if not exists public.projects (
   features jsonb default '[]'::jsonb,        -- array of strings
   tech_stack jsonb default '[]'::jsonb,      -- array of strings
   image_url text default '',
+  desktop_image text default '',
+  mobile_image text default '',
+  business_type text default '',              -- personal | startup | client | founder
   gallery jsonb default '[]'::jsonb,          -- array of image URLs
   live_url text default '',
   github_url text default '',
@@ -129,6 +138,7 @@ for each row execute function public.set_updated_at();
 create table if not exists public.experiences (
   id uuid primary key default gen_random_uuid(),
   year text default '',
+  tags jsonb default '[]'::jsonb,             -- array of skill tags
   title jsonb default '{}'::jsonb,
   place jsonb default '{}'::jsonb,
   description jsonb default '{}'::jsonb,
@@ -148,6 +158,15 @@ create table if not exists public.designs (
   title jsonb default '{}'::jsonb,
   description jsonb default '{}'::jsonb,
   image_url text default '',
+  image_left text default '',
+  image_center text default '',
+  image_right text default '',
+  presentation text default 'mobile',         -- mobile | web
+  role jsonb default '{}'::jsonb,
+  target jsonb default '{}'::jsonb,
+  behance_url text default '',
+  figma_url text default '',
+  linkedin_url text default '',
   category text default 'ui',
   published boolean default true,
   sort_order integer default 0,
@@ -176,6 +195,26 @@ create table if not exists public.messages (
 -- Run-safe additions for existing installs (redesign)
 alter table public.settings add column if not exists profile_image_url text default '';
 alter table public.projects add column if not exists type text default 'web';
+-- Level 2+3 additions (safe to re-run)
+alter table public.settings add column if not exists city jsonb default '{"en":"Algeria","ar":"الجزائر"}'::jsonb;
+alter table public.settings add column if not exists age text default '';
+alter table public.settings add column if not exists last_update text default 'December 2026';
+alter table public.settings add column if not exists whatsapp_message jsonb default '{}'::jsonb;
+alter table public.settings add column if not exists behance text default '';
+alter table public.settings add column if not exists figma text default '';
+alter table public.projects add column if not exists desktop_image text default '';
+alter table public.projects add column if not exists mobile_image text default '';
+alter table public.projects add column if not exists business_type text default '';
+alter table public.experiences add column if not exists tags jsonb default '[]'::jsonb;
+alter table public.designs add column if not exists image_left text default '';
+alter table public.designs add column if not exists image_center text default '';
+alter table public.designs add column if not exists image_right text default '';
+alter table public.designs add column if not exists presentation text default 'mobile';
+alter table public.designs add column if not exists role jsonb default '{}'::jsonb;
+alter table public.designs add column if not exists target jsonb default '{}'::jsonb;
+alter table public.designs add column if not exists behance_url text default '';
+alter table public.designs add column if not exists figma_url text default '';
+alter table public.designs add column if not exists linkedin_url text default '';
 
 -- ---------- Row Level Security (RLS) ----------
 alter table public.settings enable row level security;
@@ -206,6 +245,9 @@ create policy "Public read published technologies" on public.technologies for se
 drop policy if exists "Public read published experiences" on public.experiences;
 create policy "Public read published experiences" on public.experiences for select to anon, authenticated using (published = true);
 
+drop policy if exists "Public read published designs" on public.designs;
+create policy "Public read published designs" on public.designs for select to anon, authenticated using (published = true);
+
 -- Public can INSERT messages (contact form), but cannot read/update/delete them
 drop policy if exists "Public insert messages" on public.messages;
 create policy "Public insert messages" on public.messages for insert to anon, authenticated with check (true);
@@ -228,6 +270,9 @@ create policy "Admin manage technologies" on public.technologies for all to auth
 
 drop policy if exists "Admin manage experiences" on public.experiences;
 create policy "Admin manage experiences" on public.experiences for all to authenticated using (true) with check (true);
+
+drop policy if exists "Admin manage designs" on public.designs;
+create policy "Admin manage designs" on public.designs for all to authenticated using (true) with check (true);
 
 drop policy if exists "Admin manage messages" on public.messages;
 create policy "Admin manage messages" on public.messages for all to authenticated using (true) with check (true);

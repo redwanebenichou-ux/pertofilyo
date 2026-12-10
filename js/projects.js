@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Page: Projects listing (with device mockups)
    ========================================== */
 (async function () {
@@ -15,12 +15,11 @@
     const t = (p.type || p.category || '').toLowerCase();
     return t === 'mobile' || t === 'app';
   }
-  function deviceMockup(p){
-    const img = esc(p.image || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80');
-    const title = esc(I18n.pick(p.title));
-    if (isMobileProject(p)) {
-      return `<div class="device-mockup device-phone"><div class="phone-frame"><div class="phone-notch"></div><div class="phone-viewport"><img src="${img}" alt="${title}" loading="lazy"></div></div></div>`;
-    }
+  function businessLabel(p){
+    const map = { personal: I18n.t('project.business_personal'), startup: I18n.t('project.business_startup'), client: I18n.t('project.business_client'), founder: I18n.t('project.business_founder') };
+    return map[p.business_type] || '';
+  }
+  function laptopMockup(img, title){
     return `<div class="device-mockup device-laptop">
       <div class="laptop-screen">
         <div class="laptop-topbar"><span class="laptop-dot"></span><span class="laptop-dot"></span><span class="laptop-dot"></span></div>
@@ -28,6 +27,19 @@
       </div>
       <div class="laptop-base"></div>
     </div>`;
+  }
+  function phoneMockup(img, title){
+    return `<div class="device-mockup device-phone"><div class="phone-frame"><div class="phone-notch"></div><div class="phone-viewport"><img src="${img}" alt="${title}" loading="lazy"></div></div></div>`;
+  }
+  function deviceMockup(p){
+    const title = esc(I18n.pick(p.title));
+    const desktop = esc(p.desktop_image || p.image || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80');
+    const mobile = esc(p.mobile_image || '');
+    if (desktop && mobile && desktop !== mobile) {
+      return `<div class="dual-preview">${laptopMockup(desktop, title)}${phoneMockup(mobile, title)}</div>`;
+    }
+    if (isMobileProject(p)) return phoneMockup(desktop, title);
+    return laptopMockup(desktop, title);
   }
 
   function render(filter='all') {
@@ -49,7 +61,7 @@
             ${deviceMockup(p)}
           </div>
           <div class="project-body">
-            <div class="project-meta"><span class="chip muted">${esc(catLabel(cat))}</span></div>
+            <div class="project-meta"><span class="chip muted">${esc(catLabel(cat))}</span>${businessLabel(p) ? `<span class="chip business">${esc(businessLabel(p))}</span>` : ''}</div>
             <h3 class="project-title">${title}</h3>
             <p class="project-desc">${summary}</p>
             <div class="project-tags">${tech}</div>

@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Theme + Main UI behavior
    ========================================== */
 (function () {
@@ -118,11 +118,19 @@
     } catch {}
   }
 
-  function normalizeWhatsapp(v) {
+  function normalizeWhatsapp(v, message) {
     if (!v) return "";
-    if (v.startsWith("http")) return v;
-    const num = v.replace(/[^0-9]/g, "");
-    return num ? `https://wa.me/${num}` : "";
+    let base = v;
+    if (!v.startsWith("http")) {
+      const num = v.replace(/[^0-9]/g, "");
+      base = num ? `https://wa.me/${num}` : "";
+    }
+    if (!base) return "";
+    const msg = (typeof message === "object" && message) ? I18n.pick(message) : (message || "");
+    if (msg && !base.includes("?text=")) {
+      base += (base.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(msg);
+    }
+    return base;
   }
 
   function applyBranding(settings) {
@@ -139,7 +147,7 @@
     document.querySelectorAll("[data-brand-name]").forEach(el => { el.textContent = brandName; });
     document.querySelectorAll("[data-brand-tagline]").forEach(el => { el.textContent = tagline; });
 
-    const wa = normalizeWhatsapp(settings.whatsapp || "");
+    const wa = normalizeWhatsapp(settings.whatsapp || "", settings.whatsapp_message || "");
     const emailHref = settings.email ? `mailto:${settings.email}` : "";
     const map = {
       email: emailHref,
@@ -148,7 +156,9 @@
       linkedin: settings.linkedin || "",
       facebook: settings.facebook || "",
       instagram: settings.instagram || "",
-      x_url: settings.x_url || ""
+      x_url: settings.x_url || "",
+      behance: settings.behance || "",
+      figma: settings.figma || ""
     };
     document.querySelectorAll("[data-social]").forEach(a => {
       const k = a.getAttribute("data-social");
@@ -158,6 +168,14 @@
     });
     document.querySelectorAll("[data-wa-link]").forEach(a => { if (wa) { a.href = wa; a.style.display = ""; } });
     document.querySelectorAll("[data-email-link]").forEach(a => { if (emailHref) { a.href = emailHref; if (a.dataset.emailText !== "false") a.textContent = settings.email; } });
+
+    // Hero trust meta: City · Age · Last update (like louci​f.me)
+    const city = I18n.pick(settings.city) || "";
+    const age = settings.age ? String(settings.age) : "";
+    const updated = settings.last_update || "";
+    document.querySelectorAll("[data-hero-city]").forEach(el => { el.textContent = city; el.closest(".hero-meta-item") && (el.closest(".hero-meta-item").style.display = city ? "" : "none"); });
+    document.querySelectorAll("[data-hero-age]").forEach(el => { el.textContent = age ? `${age} ${I18n.t("hero.years_old")}` : ""; el.closest(".hero-meta-item") && (el.closest(".hero-meta-item").style.display = age ? "" : "none"); });
+    document.querySelectorAll("[data-hero-updated]").forEach(el => { el.textContent = updated ? `${I18n.t("hero.last_update")}: ${updated}` : ""; el.closest(".hero-meta-item") && (el.closest(".hero-meta-item").style.display = updated ? "" : "none"); });
   }
 
   async function boot() {

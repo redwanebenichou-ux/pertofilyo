@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Supabase client + Data API
    ========================================== */
 (function () {
@@ -229,6 +229,9 @@
       out.role = out.role || {en:'',fr:'',ar:''};
       out.category = out.category || 'web';
     out.type = out.type || (out.category === 'mobile' ? 'mobile' : 'web');
+      out.business_type = out.business_type || out.business_kind || '';
+      out.desktop_image = out.desktop_image || out.image || out.image_url || '';
+      out.mobile_image = out.mobile_image || '';
       out.published = out.published !== false;
       out.featured = !!out.featured;
       return out;
