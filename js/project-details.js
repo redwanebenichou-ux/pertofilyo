@@ -35,7 +35,7 @@
     const desktop = esc(p.desktop_image || p.image || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80');
     const mobile = esc(p.mobile_image || '');
     if (desktop && mobile && desktop !== mobile) {
-      return `<div class="dual-preview dual-preview-lg">${laptopMockup(desktop, title)}${phoneMockup(mobile, title)}</div>`;
+      return `<div class="showcase-visual"><div class="showcase-glow"></div><div class="showcase-shadow"></div><div class="showcase-laptop">${laptopMockup(desktop, title)}</div><div class="showcase-phone">${phoneMockup(mobile, title)}</div></div>`;
     }
     if (isMobileProject(p)) return phoneMockup(desktop, title);
     return laptopMockup(desktop, title);
