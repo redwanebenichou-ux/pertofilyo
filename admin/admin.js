@@ -101,6 +101,8 @@
       gallery: Array.isArray(p.gallery) ? p.gallery : [],
       live_url: p.live_url || '',
       github_url: p.github_url || '',
+      download_url: p.download_url || '',
+      video_url: p.video_url || '',
       result: typeof p.result === 'object' ? p.result : { en: p.result || '', fr: '', ar: '' },
       featured: !!p.featured,
       published: p.published !== false,
@@ -312,6 +314,7 @@
     set('github', s.github || '');
     set('linkedin', s.linkedin || '');
     set('facebook', s.facebook || '');
+    set('cv_url', s.cv_url || '');
     set('x_url', s.x_url || '');
     set('about_title_en', pick(a.title, 'en'));
     set('about_title_fr', pick(a.title, 'fr'));
@@ -389,6 +392,7 @@
       github: g('github'),
       linkedin: g('linkedin'),
       facebook: g('facebook'),
+      cv_url: g('cv_url'),
       x_url: g('x_url'),
       tagline: { en: g('tagline_en'), fr: g('tagline_fr'), ar: g('tagline_ar') },
     };
@@ -487,6 +491,9 @@
           <div class="field full"><label>Image URL</label><div class="upload-row"><input class="input" id="p_image_url" value="${esc(p.image_url)}" placeholder="https://..."><input type="file" id="p_image_file" accept="image/*" class="file-input"><label for="p_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
           <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
           <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
+          <div class="field"><label>Download URL</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://... (app/file download)"></div>
+          <div class="field"><label>Video URL</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="YouTube / Vimeo / .mp4 URL"></div>
+          <div class="field full"><label>Gallery image URLs (one per line)</label><textarea class="textarea" id="p_gallery" rows="3" placeholder="https://...">${esc((p.gallery||[]).join('\n'))}</textarea></div>
 
           <div class="field full"><label>Result / outcome (EN)</label><textarea class="textarea" id="p_result_en" rows="2">${esc(pick(p.result,'en'))}</textarea></div>
           <div class="field full"><label>Result / outcome (FR)</label><textarea class="textarea" id="p_result_fr" rows="2">${esc(pick(p.result,'fr'))}</textarea></div>
@@ -527,6 +534,8 @@
         gallery: val('p_gallery').split('\n').map(s => s.trim()).filter(Boolean),
         live_url: val('p_live').trim(),
         github_url: val('p_github').trim(),
+        download_url: val('p_download').trim(),
+        video_url: val('p_video').trim(),
         sort_order: Number(val('p_sort') || 0),
         featured: checked('p_featured'),
         published: checked('p_published'),

@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Theme + Main UI behavior
    ========================================== */
 (function () {
@@ -150,11 +150,17 @@
       instagram: settings.instagram || "",
       x_url: settings.x_url || ""
     };
+    const placeholder = (u) => !u || u === '#' || /^https?:\/\/(www\.)?(facebook|linkedin|github)\.com\/?$/.test(u) || /213000000000/.test(u);
     document.querySelectorAll("[data-social]").forEach(a => {
       const k = a.getAttribute("data-social");
       const href = map[k];
-      if (href) { a.href = href; a.style.display = ""; }
+      if (href && !placeholder(href)) { a.href = href; a.style.display = ""; a.removeAttribute('aria-disabled'); }
+      else if (a.closest('.hero-socials')) { a.href = '#'; a.style.display = ""; a.setAttribute('aria-disabled','true'); a.style.opacity = '.45'; }
       else { a.style.display = "none"; }
+    });
+    document.querySelectorAll("[data-cv-link]").forEach(a => {
+      if (settings.cv_url) { a.href = settings.cv_url; a.removeAttribute('aria-disabled'); }
+      else { a.href = '#'; a.setAttribute('aria-disabled','true'); }
     });
     document.querySelectorAll("[data-wa-link]").forEach(a => { if (wa) { a.href = wa; a.style.display = ""; } });
     document.querySelectorAll("[data-email-link]").forEach(a => { if (emailHref) { a.href = emailHref; if (a.dataset.emailText !== "false") a.textContent = settings.email; } });
@@ -174,7 +180,7 @@
       settings = await DB.getSettings();
     } catch (e) { console.warn("Settings load failed, using defaults", e); }
 
-    Theme.init(settings.theme_default || "dark");
+    Theme.init(settings.theme_default || settings.default_theme || "dark");
     applyBranding(settings);
     window.SITE_SETTINGS = settings;
 

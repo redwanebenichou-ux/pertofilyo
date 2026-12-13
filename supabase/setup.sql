@@ -1,4 +1,4 @@
-﻿-- ============================================
+-- ============================================
 -- Red1 Studio Portfolio - Supabase Setup
 -- ============================================
 -- HOW TO USE:
@@ -37,6 +37,7 @@ create table if not exists public.settings (
   x_url text default '',
   logo_url text default 'assets/images/logo.png',
   profile_image_url text default '',
+  cv_url text default '',
   accent_color text default '#D1001F',
   default_theme text default 'dark',
   created_at timestamptz default now(),
@@ -81,6 +82,8 @@ create table if not exists public.projects (
   gallery jsonb default '[]'::jsonb,          -- array of image URLs
   live_url text default '',
   github_url text default '',
+  download_url text default '',
+  video_url text default '',
   result jsonb default '{}'::jsonb,
   featured boolean default false,
   published boolean default true,
@@ -175,7 +178,10 @@ create table if not exists public.messages (
 -- ---------- Safe migrations (for existing databases) ----------
 -- Run-safe additions for existing installs (redesign)
 alter table public.settings add column if not exists profile_image_url text default '';
+alter table public.settings add column if not exists cv_url text default '';
 alter table public.projects add column if not exists type text default 'web';
+alter table public.projects add column if not exists download_url text default '';
+alter table public.projects add column if not exists video_url text default '';
 
 -- ---------- Row Level Security (RLS) ----------
 alter table public.settings enable row level security;

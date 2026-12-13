@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Supabase client + Data API
    ========================================== */
 (function () {
@@ -38,9 +38,15 @@
     async saveSettings(settings) {
       if (!this.enabled) throw new Error("Supabase not configured");
       const payload = { id: 1, ...settings, updated_at: new Date().toISOString() };
-      const { data, error } = await sb.from("settings").upsert(payload).select().single();
-      if (error) throw error;
-      return data;
+      let res = await sb.from("settings").upsert(payload).select().single();
+      if (res.error && /cv_url/.test(res.error.message || '')) {
+        // Migration not run yet: keep existing settings save working.
+        console.warn('[DB] settings.cv_url column missing; run supabase/setup.sql migration. Saving without cv_url.');
+        const { cv_url, ...rest } = payload;
+        res = await sb.from("settings").upsert(rest).select().single();
+      }
+      if (res.error) throw res.error;
+      return res.data;
     },
     async upsertSettings(settings) { return this.saveSettings(settings); },
 
@@ -62,9 +68,14 @@
     async update(table, id, patch) {
       if (!this.enabled) throw new Error("Supabase not configured");
       const payload = { ...patch, updated_at: new Date().toISOString() };
-      const { data, error } = await sb.from(table).update(payload).eq("id", id).select().single();
-      if (error) throw error;
-      return data;
+      let res = await sb.from(table).update(payload).eq("id", id).select().single();
+      if (res.error && /(download_url|video_url)/.test(res.error.message || '')) {
+        console.warn('[DB] projects download/video columns missing; run supabase/setup.sql migration. Saving without them.');
+        const { download_url, video_url, ...rest } = payload;
+        res = await sb.from(table).update(rest).eq("id", id).select().single();
+      }
+      if (res.error) throw res.error;
+      return res.data;
     },
 
     async getBySlug(table, slug) {
@@ -88,9 +99,14 @@
       if (!this.enabled) throw new Error("Supabase not configured");
       const payload = { ...row, updated_at: new Date().toISOString() };
       if (!payload.id) delete payload.id;
-      const { data, error } = await sb.from(table).upsert(payload).select().single();
-      if (error) throw error;
-      return data;
+      let res = await sb.from(table).upsert(payload).select().single();
+      if (res.error && /(download_url|video_url)/.test(res.error.message || '')) {
+        console.warn('[DB] projects download/video columns missing; run supabase/setup.sql migration. Saving without them.');
+        const { download_url, video_url, ...rest } = payload;
+        res = await sb.from(table).upsert(rest).select().single();
+      }
+      if (res.error) throw res.error;
+      return res.data;
     },
 
     async remove(table, id) {
@@ -112,6 +128,7 @@
       const local = this._lsGet("content_" + key, null);
       return local || window.DEFAULT_DATA[key] || null;
     },
+    async getSingleton(key) { return this.getContent(key); },
     async saveContent(key, value) {
       if (!this.enabled) throw new Error("Supabase not configured");
       const payload = { key, ...value, updated_at: new Date().toISOString() };
@@ -227,6 +244,10 @@
       out.problem = out.problem || {en:'',fr:'',ar:''};
       out.solution = out.solution || {en:'',fr:'',ar:''};
       out.role = out.role || {en:'',fr:'',ar:''};
+      out.download_url = out.download_url || '';
+      out.video_url = out.video_url || '';
+      out.live_url = out.live_url || '';
+      out.github_url = out.github_url || '';
       out.category = out.category || 'web';
     out.type = out.type || (out.category === 'mobile' ? 'mobile' : 'web');
       out.published = out.published !== false;

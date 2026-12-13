@@ -5,7 +5,7 @@ A complete, multi-page personal portfolio (AR/FR/EN, RTL support, dark/light mod
 ## What's included
 
 - Public pages: `index.html`, `about.html`, `projects.html`, `project.html` (detail), `services.html`, `technologies.html`, `studio.html`, `experience.html`, `contact.html`
-- Private admin: `admin/index.html` (not linked from the public site)
+- Private admin: `admin/index.html` (discreet footer link; protected by Supabase Auth + RLS)
 - Supabase setup SQL: `supabase/setup.sql`
 - Local fallback content: `js/data.js` (used when Supabase is not configured)
 
@@ -60,7 +60,7 @@ You can find these in Supabase: **Project Settings → API** (use the *Project U
 
 ## 4) Admin privacy note (important)
 
-- The admin page is **not linked** anywhere on the public site and includes `noindex`.
+- The admin page has only a discreet footer link and includes `noindex`.
 - **Real security** comes from Supabase Auth + Row Level Security (RLS): only authenticated users can read/manage admin data.
 - For stronger “only me” access, you can also protect `/admin` at the hosting level (e.g. Netlify/Vercel access control or a separate protected deployment). The in-app auth/RLS is the main protection.
 
@@ -99,3 +99,12 @@ After deploy:
 - Arabic is fully RTL when selected; language defaults to the visitor’s browser language.
 - The 5 sample projects are examples — manage real projects from the admin.
 - Built with plain HTML/CSS/JS so it can be extended later (PWA/app/AI assistant). 
+
+## Redesign notes (editorial homepage)
+
+- Homepage, all-projects, project detail, designs, technologies, services, and experience pages use the editorial Red1 design while remaining data-driven from Supabase with `js/data.js` fallback.
+- Project fields `download_url` and `video_url`, plus settings `cv_url`, are editable in the admin. For an existing Supabase database, run the idempotent migration lines at the end of the table section in `supabase/setup.sql` (or the whole file) in the SQL Editor:
+  `alter table public.settings add column if not exists cv_url text default '';`
+  `alter table public.projects add column if not exists download_url text default '';`
+  `alter table public.projects add column if not exists video_url text default '';`
+- Until that migration runs, admin saves gracefully retry without the new fields; existing content keeps working.

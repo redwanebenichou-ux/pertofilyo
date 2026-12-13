@@ -1,178 +1,190 @@
-﻿/* ==========================================
-   Page: Home
-   ========================================== */
-(async function () {
-  function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-  function iconArrow(){ return '<svg class="icon arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; }
-  function isMobileProject(p){
-    const t = (p.type || p.category || '').toLowerCase();
-    return t === 'mobile' || t === 'app';
-  }
-  function catLabel(cat) {
-    const map = { web: I18n.t('projects.filter_web'), mobile: I18n.t('projects.filter_mobile'), software: I18n.t('projects.filter_software'), automation: I18n.t('projects.filter_automation') };
-    return map[cat] || cat || 'Project';
-  }
-  function deviceMockup(p){
-    const img = esc(p.image || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80');
-    const title = esc(I18n.pick(p.title));
-    if (isMobileProject(p)) {
-      return `<div class="device-mockup device-phone"><div class="phone-frame"><div class="phone-notch"></div><div class="phone-viewport"><img src="${img}" alt="${title}" loading="lazy"></div></div></div>`;
+/* Page: Home (editorial redesign, data-driven) */
+(function () {
+  const esc = (s) => window.R1 ? R1.esc(s) : String(s ?? '');
+  let state = { settings:null, about:null, projects:[], services:[], tech:[], experiences:[], designs:[] };
+
+  function renderHero() {
+    const settings = state.settings || window.DEFAULT_DATA.settings;
+    const name = (typeof settings.site_name === 'object' ? I18n.pick(settings.site_name) : settings.site_name)
+      || settings.owner_name || 'Redouane Benichou';
+    const nameEl = document.getElementById('heroName');
+    if (nameEl) nameEl.innerHTML = `${esc(name.replace(/\.\s*$/,''))}<span class="red-dot">.</span>`;
+    const tagline = I18n.pick(settings.tagline) || I18n.pick(state.about && state.about.subtitle) || '';
+    const tagEl = document.getElementById('heroTagline');
+    if (tagEl) {
+      const parts = tagline.split(/(?<=[.!؟])\s+/).filter(Boolean);
+      tagEl.innerHTML = parts.length > 1
+        ? `<span class="muted-part">${esc(parts[0])}</span> <span class="accent-part">${esc(parts.slice(1).join(' '))}</span>`
+        : `<span class="muted-part">${esc(tagline)}</span>`;
     }
-    return `<div class="device-mockup device-laptop">
-      <div class="laptop-screen">
-        <div class="laptop-topbar"><span class="laptop-dot"></span><span class="laptop-dot"></span><span class="laptop-dot"></span></div>
-        <div class="laptop-viewport"><img src="${img}" alt="${title}" loading="lazy"></div>
-      </div>
-      <div class="laptop-base"></div>
-    </div>`;
-  }
-
-  function projectCard(p) {
-    const title = esc(I18n.pick(p.title));
-    const summary = esc(I18n.pick(p.summary));
-    const cat = esc(p.category || '');
-    const tech = (p.tech || []).slice(0,3).map(t=>`<span>${esc(t)}</span>`).join('');
-    const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
-    return `
-      <article class="card project-card reveal visible">
-        <a class="card-link" href="${url}">
-          <div class="project-media">
-            ${deviceMockup(p)}
-          </div>
-          <div class="project-body">
-            <div class="project-meta"><span class="chip muted">${esc(catLabel(cat))}</span></div>
-            <h3 class="project-title">${title}</h3>
-            <p class="project-desc">${summary}</p>
-            <div class="project-tags">${tech}</div>
-          </div>
-        </a>
-      </article>`;
-  }
-
-  let allProjects = [];
-  let homeFilter = 'featured';
-
-  function renderProjects() {
-    const wrap = document.getElementById('featuredProjects');
-    if (!wrap) return;
-    let list = [];
-    if (homeFilter === 'latest') {
-      list = [...allProjects].sort((a,b)=> (b.sort_order ?? 0) - (a.sort_order ?? 0) || String(b.id).localeCompare(String(a.id))).slice(0,3);
-    } else {
-      list = allProjects.filter(p => p.featured).sort((a,b)=> (a.sort_order ?? 999) - (b.sort_order ?? 999));
-      if (!list.length) list = [...allProjects].slice(0,3);
-      else list = list.slice(0,3);
+    const roleEl = document.getElementById('heroRole');
+    if (roleEl) roleEl.innerHTML = `${esc(I18n.t('hero.role_prefix'))} <span class="accent">${esc(settings.studio_name || 'Red1 Studio')}</span>`;
+    const catEl = document.getElementById('heroCategories');
+    if (catEl) {
+      catEl.innerHTML = I18n.t('hero.categories').split('|')
+        .map(c => `<b>${esc(c.trim())}</b>`).join('<span class="sep">|</span>');
     }
-    if (!list.length) {
-      wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>${esc(I18n.t('projects.empty'))}</h3><p class="muted">${esc(I18n.t('home.featured_desc'))}</p></div>`;
-      return;
+    const cv = document.getElementById('cvBtn');
+    if (cv) {
+      if (settings.cv_url) {
+        cv.href = settings.cv_url; cv.removeAttribute('aria-disabled');
+        cv.innerHTML = `<span>${esc(I18n.t('home.cv'))}</span>`;
+      } else {
+        cv.href = '#'; cv.setAttribute('aria-disabled','true');
+        cv.innerHTML = `<span>${esc(I18n.t('home.cv_soon'))}</span>`;
+      }
     }
-    wrap.innerHTML = list.map(p => projectCard(p)).join('');
   }
 
-  function renderServices(services) {
-    const wrap = document.getElementById('homeServices');
-    if (!wrap) return;
-    const icons = {
-      code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>',
-      smartphone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10 17h4"/></svg>',
-      layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5-9 5-9-5 9-5Zm9 10-9 5-9-5m18 5-9 5-9-5"/></svg>',
-      bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v3M8 5h8M7 9h10a2 2 0 0 1 2 2v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a2 2 0 0 1 2-2Z"/><path d="M9 13h.01M15 13h.01"/></svg>',
-      palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18h.8a2.2 2.2 0 0 0 0-4.4h-1a2.4 2.4 0 1 1 0-4.8H14a3 3 0 0 0 3-3A5.8 5.8 0 0 0 12 3Z"/><path d="M7.5 10h.01M9 7h.01M14.5 7h.01M16.5 10h.01"/></svg>'
-    };
-    const list = (services || []).slice(0,4);
-    wrap.innerHTML = list.map((s) => `
-      <article class="card service-card reveal visible">
-        <div class="service-icon">${icons[s.icon] || icons.code}</div>
-        <h3>${esc(I18n.pick(s.title))}</h3>
-        <p>${esc(I18n.pick(s.description))}</p>
-      </article>
-    `).join('');
-  }
-
-  function renderTech(tech) {
-    const wrap = document.getElementById('homeTech');
-    if (!wrap) return;
-    const list = (tech || []).slice(0, 10);
-    wrap.innerHTML = list.map(t => `<span class="tech-tag reveal visible">${esc(t.name)}</span>`).join('');
-  }
-
-  function renderAbout(about) {
+  function renderAbout() {
+    const about = state.about || window.DEFAULT_DATA.about;
     const text = document.getElementById('homeAboutText');
-    if (text && about) {
-      const body = I18n.pick(about.body) || '';
-      text.textContent = body.length > 260 ? body.slice(0, 257) + '...' : body;
-    }
+    if (text) text.textContent = I18n.pick(about.body) || I18n.pick(about.subtitle) || '';
     const stats = document.getElementById('homeStats');
-    if (stats && about && Array.isArray(about.highlights) && about.highlights.length) {
+    if (stats && Array.isArray(about.highlights)) {
       stats.innerHTML = about.highlights.map(h => {
         const raw = String(h.value || '');
         const m = raw.match(/^(\d+)(.*)$/);
-        const num = m ? m[1] : raw;
-        const suf = m ? m[2] : '';
-        return `<div class="stat"><span class="num">${esc(num)}<span>${esc(suf)}</span></span><span class="lbl">${esc(I18n.pick(h.label))}</span></div>`;
+        return `<div class="stat"><span class="num">${esc(m ? m[1] : raw)}<span>${esc(m ? m[2] : '')}</span></span><span class="lbl">${esc(I18n.pick(h.label))}</span></div>`;
       }).join('');
     }
   }
 
-  function renderHero(settings, about) {
-    const nameEl = document.getElementById('heroName');
-    const roleEl = document.getElementById('heroRole');
-    const descEl = document.getElementById('heroDesc');
-    const brandName = (typeof settings.site_name === 'object' ? I18n.pick(settings.site_name) : settings.site_name) || settings.owner_name || 'Redouane Benichou';
-    if (nameEl) nameEl.textContent = brandName;
-    if (roleEl) {
-      const prefix = I18n.t('hero.role_prefix');
-      roleEl.innerHTML = `${esc(prefix)} <span class="accent">${esc(settings.studio_name || 'Red1 Studio')}</span>`;
-    }
-    if (descEl) {
-      const t = I18n.pick(settings.tagline) || I18n.pick(about?.subtitle) || '';
-      descEl.textContent = t;
-    }
-    // primary CTA is WhatsApp (wired by data-wa-link/main), secondary to projects
-  }
-
-  async function load() {
-    let settings = window.SITE_SETTINGS || window.DEFAULT_DATA.settings;
-    let projects = window.DEFAULT_DATA.projects;
-    let services = window.DEFAULT_DATA.services;
-    let tech = window.DEFAULT_DATA.technologies;
-    let about = window.DEFAULT_DATA.about;
-    try {
-      const [p, s, t, a] = await Promise.all([
-        DB.getAll('projects', { publishedOnly: true, orderBy: 'sort_order', asc: true }),
-        DB.getAll('services', { orderBy: 'sort_order', asc: true }),
-        DB.getAll('technologies', { orderBy: 'sort_order', asc: true }),
-        DB.getSingleton('about')
-      ]);
-      if (p && p.length) projects = p;
-      if (s && s.length) services = s;
-      if (t && t.length) tech = t;
-      if (a) about = a;
-    } catch (e) { console.warn('Home data fallback', e); }
-
-    allProjects = projects;
-    renderHero(settings, about);
-    renderProjects();
-    renderServices(services);
-    renderTech(tech);
-    renderAbout(about);
-  }
-
-  function setupTabs(){
-    document.querySelectorAll('[data-home-filter]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-home-filter]').forEach(b=>b.classList.remove('active'));
-        btn.classList.add('active');
-        homeFilter = btn.getAttribute('data-home-filter') || 'featured';
-        renderProjects();
-      });
+  const SERVICE_PREVIEWS = {
+    code:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80',
+    smartphone:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80',
+    layers:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
+    bot:'https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=800&q=80',
+    palette:'https://images.unsplash.com/photo-1616469829581-73993eb86b02?w=800&q=80'
+  };
+  function renderServices() {
+    const wrap = document.getElementById('homeServices');
+    if (!wrap) return;
+    wrap.innerHTML = (state.services || []).map((s, i) => `
+      <article class="service-row reveal visible" tabindex="0" role="button" aria-expanded="false">
+        <span class="service-num">${String(i + 1).padStart(2,'0')}</span>
+        <div><h3>${esc(I18n.pick(s.title))}</h3><p>${esc(I18n.pick(s.description))}</p></div>
+        <span class="service-preview"><img src="${esc(s.image_url || s.image || SERVICE_PREVIEWS[s.icon] || SERVICE_PREVIEWS.code)}" alt="" loading="lazy"></span>
+        <span class="service-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </article>`).join('');
+    wrap.querySelectorAll('.service-row').forEach(row => {
+      const toggle = () => {
+        const open = row.classList.toggle('open');
+        row.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     });
   }
 
-  document.addEventListener('app:ready', () => { setupTabs(); load(); });
-  document.addEventListener('langchange', () => {
-    renderHero(window.SITE_SETTINGS || window.DEFAULT_DATA.settings, window.DEFAULT_DATA.about);
-    renderProjects();
-  });
+  function renderJourney() {
+    const wrap = document.getElementById('homeJourney');
+    if (!wrap) return;
+    wrap.innerHTML = '<span class="journey-progress"></span>' + (state.experiences || []).map(item => `
+      <article class="journey-item reveal visible">
+        <div class="journey-year">${esc(item.year || '')}</div>
+        <h3>${esc(I18n.pick(item.title))}</h3>
+        <div class="journey-place">${esc(I18n.pick(item.place))}</div>
+        <p>${esc(I18n.pick(item.description))}</p>
+      </article>`).join('');
+    if (window.R1) R1.setupJourneyProgress();
+  }
+
+  function featuredList() {
+    const sorted = [...state.projects].sort((a,b)=>(a.sort_order ?? 999)-(b.sort_order ?? 999));
+    const featured = sorted.filter(p => p.featured);
+    return (featured.length ? featured : sorted).slice(0, 3);
+  }
+  function renderProjects() {
+    const wrap = document.getElementById('featuredProjects');
+    if (!wrap) return;
+    const list = featuredList();
+    wrap.innerHTML = list.length
+      ? list.map((p, i) => R1.projectRow(p, i)).join('')
+      : `<div class="empty-state"><h3>${esc(I18n.t('projects.empty'))}</h3></div>`;
+    const remaining = Math.max(state.projects.length - list.length, 0);
+    const count = document.getElementById('moreProjectsCount');
+    if (count) count.textContent = `(${remaining})`;
+    const btn = document.getElementById('moreProjectsBtn');
+    if (btn) btn.style.display = state.projects.length ? '' : 'none';
+  }
+
+  function renderDesigns() {
+    const wrap = document.getElementById('homeDesigns');
+    if (!wrap) return;
+    wrap.innerHTML = (state.designs || []).slice(0, 2).map((d, i) => {
+      const title = I18n.pick(d.title);
+      return `<article class="design-row ${i % 2 ? 'reverse' : ''} reveal visible">
+        <div class="design-visual">${R1.designDevice(d, title)}</div>
+        <div class="design-copy">
+          <span class="chip">${esc(d.category || 'UI')}</span>
+          <h3>${esc(title)}</h3>
+          <p>${esc(I18n.pick(d.description))}</p>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function techCategoryKey(cat) {
+    const c = String(cat || '').toLowerCase();
+    if (c.includes('front')) return 'frontend';
+    if (c.includes('back')) return 'backend';
+    if (c.includes('mobile') || c.includes('data') || c.includes('database')) return 'mobile_data';
+    if (c.includes('tool') || c.includes('design')) return 'tools_design';
+    return 'other';
+  }
+  function renderTech() {
+    const wrap = document.getElementById('homeTech');
+    if (!wrap) return;
+    const groups = {};
+    (state.tech || []).forEach(t => {
+      const k = techCategoryKey(t.category);
+      (groups[k] = groups[k] || []).push(t);
+    });
+    const order = ['frontend','backend','mobile_data','tools_design','other'];
+    wrap.innerHTML = order.filter(k => groups[k] && groups[k].length).map(k => `
+      <div class="tech-category reveal visible">
+        <h3>${esc(I18n.t('tech.' + k))}</h3>
+        <p>${esc(I18n.t('tech.' + k + '_desc'))}</p>
+        <div class="tech-tags">${groups[k].map(t => R1.techTag(t.name)).join('')}</div>
+      </div>`).join('');
+  }
+
+  function renderAll() {
+    renderHero(); renderAbout(); renderServices(); renderJourney();
+    renderProjects(); renderDesigns(); renderTech();
+    if (window.R1) R1.refresh();
+  }
+
+  async function load() {
+    state.settings = window.SITE_SETTINGS || window.DEFAULT_DATA.settings;
+    state.about = window.DEFAULT_DATA.about;
+    state.projects = window.DEFAULT_DATA.projects || [];
+    state.services = window.DEFAULT_DATA.services || [];
+    state.tech = window.DEFAULT_DATA.technologies || [];
+    state.experiences = window.DEFAULT_DATA.experiences || [];
+    state.designs = window.DEFAULT_DATA.designs || [];
+    const jobs = [
+      ['projects', DB.getAll('projects', { publishedOnly:true, orderBy:'sort_order', asc:true })],
+      ['services', DB.getAll('services', { publishedOnly:true, orderBy:'sort_order', asc:true })],
+      ['tech', DB.getAll('technologies', { publishedOnly:true, orderBy:'sort_order', asc:true })],
+      ['experiences', DB.getAll('experiences', { publishedOnly:true, orderBy:'sort_order', asc:true })],
+      ['designs', DB.getAll('designs', { publishedOnly:true, orderBy:'sort_order', asc:true })],
+      ['about', DB.getContent('about')]
+    ];
+    const results = await Promise.allSettled(jobs.map(j => j[1]));
+    results.forEach((res, i) => {
+      const key = jobs[i][0];
+      if (res.status === 'fulfilled' && res.value && (!Array.isArray(res.value) || res.value.length)) {
+        state[key] = res.value;
+      } else if (res.status === 'rejected') {
+        console.warn('Home fallback for', key, res.reason);
+      }
+    });
+    if (window.SITE_SETTINGS) state.settings = window.SITE_SETTINGS;
+    renderAll();
+  }
+
+  document.addEventListener('app:ready', load);
+  document.addEventListener('langchange', renderAll);
 })();
