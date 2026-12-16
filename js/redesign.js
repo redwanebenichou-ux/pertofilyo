@@ -50,23 +50,23 @@
     return (p && (p.image || p.image_url || p.cover_image)) || 'assets/images/logo.png';
   }
   function phone(img, title, cls) {
-    return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"><span class="screen-shine"></span></div></div></div>`;
+    return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
   }
   function laptop(img, title, cls) {
-    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"><span class="screen-shine"></span></div></div><div class="laptop-base"></div></div>`;
+    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div><div class="laptop-base"></div></div>`;
   }
   function device(p, title) {
     const img = imgOf(p);
-    if (isMobile(p)) return `<div class="device-stage floaty device-solo-phone">${phone(img, title)}</div>`;
-    return `<div class="device-stage floaty device-combo">${laptop(img, title)}${phone(img, title)}</div>`;
+    if (isMobile(p)) return `<div class="device-stage device-solo-phone">${phone(img, title)}</div>`;
+    return `<div class="device-stage">${laptop(img, title)}</div>`;
   }
   function designDevice(d, title) {
     const img = imgOf(d);
     const cat = String(d.category || '').toLowerCase();
     if (cat === 'mobile' || cat === 'app') {
-      return `<div class="phone-fan">${phone(img, title, 'fan-left')}${phone(img, title, 'fan-center')}${phone(img, title, 'fan-right')}</div>`;
+      return `<div class="device-stage device-solo-phone">${phone(img, title)}</div>`;
     }
-    return `<div class="device-stage floaty"><div class="design-laptop">${laptop(img, title)}</div></div>`;
+    return `<div class="device-stage"><div class="design-laptop">${laptop(img, title)}</div></div>`;
   }
   function catLabel(cat) {
     const map = { web: 'projects.filter_web', mobile: 'projects.filter_mobile', software: 'projects.filter_software', automation: 'projects.filter_automation' };
@@ -117,7 +117,7 @@
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - .5;
         const y = (e.clientY - r.top) / r.height - .5;
-        stage.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
+        stage.style.transform = `rotateY(${x * 4}deg) rotateX(${-y * 3}deg) translateY(-3px)`;
       });
       el.addEventListener('pointerleave', () => { stage.style.transform = ''; });
     });

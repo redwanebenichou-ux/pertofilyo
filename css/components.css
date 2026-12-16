@@ -64,9 +64,9 @@ html[dir="rtl"] .project-tags span:not(:last-child)::after { margin-left: 0; mar
 /* Laptop */
 .device-laptop { width: min(100%, 520px); margin-inline: auto; }
 .device-laptop .laptop-screen {
-  background: #0d0d0f; border: 2px solid #2a2a2e; border-bottom: 0;
-  border-radius: 14px 14px 0 0; padding: 10px 10px 0; position: relative;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  background: #0a0a0a; border: 1px solid rgba(255,255,255,.14); border-bottom: 0;
+  border-radius: 14px 14px 0 0; padding: 4px 4px 0; position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
 }
 .device-laptop .laptop-topbar {
   display: flex; align-items: center; gap: 6px; padding: 0 2px 10px;
@@ -92,8 +92,8 @@ html[dir="rtl"] .project-tags span:not(:last-child)::after { margin-left: 0; mar
 /* Phone */
 .device-phone { width: min(58%, 210px); margin-inline: auto; }
 .device-phone .phone-frame {
-  background: #0d0d0f; border: 2px solid #2f2f35; border-radius: 34px; padding: 10px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.4); position: relative;
+  background: #0a0a0a; border: 1px solid rgba(255,255,255,.16); border-radius: 34px; padding: 3px;
+  box-shadow: 0 22px 50px rgba(0,0,0,0.45); position: relative;
 }
 .device-phone .phone-notch {
   width: 38%; height: 18px; background: #0d0d0f; border-radius: 0 0 12px 12px;

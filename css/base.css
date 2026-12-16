@@ -5,10 +5,10 @@
   --accent: #D1001F;
   --accent-2: #FF2A3D;
   --accent-rgb: 209, 0, 31;
-  --bg: #0b0b0c;
-  --bg-elev: #141416;
-  --bg-elev-2: #1b1b1f;
-  --bg-soft: #101012;
+  --bg: #000000;
+  --bg-elev: #0a0a0b;
+  --bg-elev-2: #141416;
+  --bg-soft: #050506;
   --text: #f5f5f5;
   --text-muted: #b7b7bd;
   --text-dim: #8a8a92;

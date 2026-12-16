@@ -1,11 +1,14 @@
 // Supabase configuration
-// Replace these values after creating your Supabase project.
-// You can find them in: Supabase Dashboard > Project Settings > API
+// Project: Red1 Studio portfolio (nempbwfjbxzzwxocnuio)
+// The publishable (anon) key below is public by design — it ships in the
+// browser; real protection comes from Row Level Security in supabase/setup.sql.
+// NEVER put the service_role / secret key in this file.
 window.APP_CONFIG = {
-  SUPABASE_URL: "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE",
-  SUPABASE_ANON_KEY: "PASTE_YOUR_SUPABASE_ANON_KEY_HERE",
+  SUPABASE_URL: "https://nempbwfjbxzzwxocnuio.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_G-lsuQLKOVhmqSZArM1_KQ_Wf6CtM29",
 
   // Admin path is intentionally not linked in public navigation.
-  // After connecting Supabase, create your admin user in Supabase Auth (Email/Password).
-  ADMIN_EMAIL_HINT: "your-admin@email.com"
+  // Admin user lives in Supabase Auth (Authentication -> Users), and its
+  // email is allow-listed in public.admin_users for finance/portal access.
+  ADMIN_EMAIL_HINT: "redwanebenichou@gmail.com"
 };

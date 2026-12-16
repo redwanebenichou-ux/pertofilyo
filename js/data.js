@@ -18,6 +18,9 @@ window.DEFAULT_DATA = {
     instagram: "",
     x_url: "",
     formspree_id: "",
+    default_currency: "DZD",
+    invoice_prefix: "INV",
+    tax_default_percent: 0,
     hero_cta_primary: { ar: "ابدأ محادثة", en: "Start a chat" },
     hero_cta_secondary: { ar: "شاهد أعمالي", en: "See my work" },
     site_name: { ar: "رضوان بن يشو", en: "Redouane Benichou", fr: "Redouane Benichou" },
@@ -71,7 +74,7 @@ window.DEFAULT_DATA = {
 
   experiences: [
     { id: "e1", year: "2024 — Present", title: { ar: "مؤسس ومطور برمجيات", en: "Founder & Software Developer" }, place: { ar: "Red1 Studio", en: "Red1 Studio" }, description: { ar: "تأسيس ستوديو متخصص في تطوير الحلول الرقمية وبناء منتجات للعملاء.", en: "Founded a studio focused on building digital solutions and client products." } },
-    { id: "e2", year: "2022 — 2024", title: { ar: "مطور مستقل", en: "Freelance Developer" }, place: { ar: "عمل حر", en: "Freelance" }, description: { ar: "تطوير مواقع وتطبيقات وبرمجيات مخصصة لعملاء من مجالات مختلفة.", en: "Built custom websites, apps, and software for clients across different domains." } }
+    { id: "e2", year: "2023 — Present", title: { ar: "مطور مستقل", en: "Freelance Developer" }, place: { ar: "عمل حر", en: "Freelance" }, description: { ar: "تطوير مواقع وتطبيقات وبرمجيات مخصصة لعملاء من مجالات مختلفة.", en: "Built custom websites, apps, and software for clients across different domains." } }
   ],
 
   projects: [

@@ -125,6 +125,13 @@
     return num ? `https://wa.me/${num}` : "";
   }
 
+  function waWithText(wa) {
+    if (!wa || /[?&]text=/.test(wa)) return wa;
+    const txt = (window.I18n && I18n.t) ? I18n.t("whatsapp.prefill") : "";
+    if (!txt || txt === "whatsapp.prefill") return wa;
+    return wa + (wa.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(txt);
+  }
+
   function applyBranding(settings) {
     if (!settings) return;
     applyAccent(settings.accent_color);
@@ -139,7 +146,7 @@
     document.querySelectorAll("[data-brand-name]").forEach(el => { el.textContent = brandName; });
     document.querySelectorAll("[data-brand-tagline]").forEach(el => { el.textContent = tagline; });
 
-    const wa = normalizeWhatsapp(settings.whatsapp || "");
+    const wa = waWithText(normalizeWhatsapp(settings.whatsapp || ""));
     const emailHref = settings.email ? `mailto:${settings.email}` : "";
     const map = {
       email: emailHref,

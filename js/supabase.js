@@ -26,6 +26,8 @@
       catch { return fallback; }
     },
     _lsSet(key, val) { try { localStorage.setItem(this._lsKey(key), JSON.stringify(val)); } catch {} },
+    _saveLocalTable(table, list) { this._lsSet("table_" + table, list); return list; },
+    _newId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("local-" + Date.now() + "-" + Math.random().toString(36).slice(2,9)); },
 
     /* ---------- settings (single row) ---------- */
     async getSettings() {
@@ -35,16 +37,28 @@
       }
       return this._lsGet("settings", null) || window.DEFAULT_DATA.settings;
     },
-    async saveSettings(settings) {
-      if (!this.enabled) throw new Error("Supabase not configured");
-      const payload = { id: 1, ...settings, updated_at: new Date().toISOString() };
-      let res = await sb.from("settings").upsert(payload).select().single();
-      if (res.error && /cv_url/.test(res.error.message || '')) {
-        // Migration not run yet: keep existing settings save working.
-        console.warn('[DB] settings.cv_url column missing; run supabase/setup.sql migration. Saving without cv_url.');
-        const { cv_url, ...rest } = payload;
-        res = await sb.from("settings").upsert(rest).select().single();
+    _missingColumn(msg) {
+      const m = String(msg || '').match(/column\s+\"?([a-z0-9_]+)\"?\s+does not exist/i) || String(msg || '').match(/Could not find the '([a-z0-9_]+)' column/i) || String(msg || '').match(/'([a-z0-9_]+)' column/i);
+      return m ? m[1] : null;
+    },
+    async _retryWithoutMissingColumns(payload, run) {
+      let p = { ...payload };
+      for (let i = 0; i < 12; i++) {
+        const res = await run(p);
+        if (!res.error) return res;
+        const col = this._missingColumn(res.error.message || '');
+        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','default_currency','invoice_prefix','tax_default_percent','total_amount','tax_percent','items'].find(c => (res.error.message||'').includes(c) && (c in p));
+        const drop = col && (col in p) ? col : known;
+        if (!drop) return res;
+        console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);
+        delete p[drop];
       }
+      return run(p);
+    },
+    async saveSettings(settings) {
+      if (!this.enabled) { const cur = this._lsGet("settings", window.DEFAULT_DATA.settings) || {}; const merged = { ...cur, ...settings }; this._lsSet("settings", merged); return merged; }
+      const payload = { id: 1, ...settings, updated_at: new Date().toISOString() };
+      const res = await this._retryWithoutMissingColumns(payload, (p) => sb.from("settings").upsert(p).select().single());
       if (res.error) throw res.error;
       return res.data;
     },
@@ -66,16 +80,30 @@
     },
     async insert(table, row) { return this.upsert(table, row); },
     async update(table, id, patch) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) { const list=this._localTable(table); const idx=list.findIndex(x=>String(x.id)===String(id)); const row={ ...(idx>=0?list[idx]:{id}), ...patch, updated_at:new Date().toISOString() }; if(!('id' in row)||!row.id) row.id=id; if(idx>=0) list[idx]=row; else list.push(row); this._saveLocalTable(table,list); return row; }
       const payload = { ...patch, updated_at: new Date().toISOString() };
-      let res = await sb.from(table).update(payload).eq("id", id).select().single();
-      if (res.error && /(download_url|video_url)/.test(res.error.message || '')) {
-        console.warn('[DB] projects download/video columns missing; run supabase/setup.sql migration. Saving without them.');
-        const { download_url, video_url, ...rest } = payload;
-        res = await sb.from(table).update(rest).eq("id", id).select().single();
-      }
+      const res = await this._retryWithoutMissingColumns(payload, (p) => sb.from(table).update(p).eq("id", id).select().single());
       if (res.error) throw res.error;
       return res.data;
+    },
+    async bulkUpdate(table, ids, patch) {
+      if (!ids.length) return [];
+      if (!this.enabled) { const list= table==="messages" ? this._lsGet("messages",[]) : this._localTable(table); const out=list.map(x=> ids.some(i=>String(i)===String(x.id)) ? {...x,...patch, ...(table==="messages"?{}:{updated_at:new Date().toISOString()})} : x); if(table==="messages") this._lsSet("messages",out); else this._saveLocalTable(table,out); return out.filter(x=>ids.some(i=>String(i)===String(x.id))); }
+      const withTs = table === "messages" ? { ...patch } : { ...patch, updated_at: new Date().toISOString() };
+      let res = await sb.from(table).update(withTs).in("id", ids).select();
+      if (res.error && /updated_at/.test(res.error.message || '')) {
+        const { updated_at, ...rest } = withTs;
+        res = await sb.from(table).update(rest).in("id", ids).select();
+      }
+      if (res.error) throw res.error;
+      return res.data || [];
+    },
+    async bulkDelete(table, ids) {
+      if (!ids.length) return true;
+      if (!this.enabled) { const src= table==="messages" ? this._lsGet("messages",[]) : this._localTable(table); const list=src.filter(x=>!ids.some(i=>String(i)===String(x.id))); if(table==="messages") this._lsSet("messages",list); else this._saveLocalTable(table,list); return true; }
+      const { error } = await sb.from(table).delete().in("id", ids);
+      if (error) throw error;
+      return true;
     },
 
     async getBySlug(table, slug) {
@@ -96,21 +124,16 @@
     },
 
     async upsert(table, row) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) { const list=this._localTable(table); const payload={...row, updated_at:new Date().toISOString()}; if(!payload.id) payload.id=this._newId(); const idx=list.findIndex(x=>String(x.id)===String(payload.id)); if(idx>=0) list[idx]={...list[idx],...payload}; else list.unshift(payload); this._saveLocalTable(table,list); return payload; }
       const payload = { ...row, updated_at: new Date().toISOString() };
       if (!payload.id) delete payload.id;
-      let res = await sb.from(table).upsert(payload).select().single();
-      if (res.error && /(download_url|video_url)/.test(res.error.message || '')) {
-        console.warn('[DB] projects download/video columns missing; run supabase/setup.sql migration. Saving without them.');
-        const { download_url, video_url, ...rest } = payload;
-        res = await sb.from(table).upsert(rest).select().single();
-      }
+      const res = await this._retryWithoutMissingColumns(payload, (p) => sb.from(table).upsert(p).select().single());
       if (res.error) throw res.error;
       return res.data;
     },
 
     async remove(table, id) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) { if(table==="messages"){ this._lsSet("messages", this._lsGet("messages",[]).filter(x=>String(x.id)!==String(id))); return true; } const list=this._localTable(table).filter(x=>String(x.id)!==String(id)); this._saveLocalTable(table,list); return true; }
       const { error } = await sb.from(table).delete().eq("id", id);
       if (error) throw error;
       return true;
@@ -130,7 +153,7 @@
     },
     async getSingleton(key) { return this.getContent(key); },
     async saveContent(key, value) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) { const saved={key,...value,updated_at:new Date().toISOString()}; this._lsSet("content_"+key, saved); return saved; }
       const payload = { key, ...value, updated_at: new Date().toISOString() };
       const { data, error } = await sb.from("site_content").upsert(payload).select().single();
       if (error) throw error;
@@ -168,21 +191,81 @@
       return data || [];
     },
     async updateMessage(id, patch) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) { const list=this._lsGet("messages",[]); const idx=list.findIndex(x=>String(x.id)===String(id)); if(idx>=0){ list[idx]={...list[idx],...patch}; this._lsSet("messages",list); return list[idx]; } return patch; }
       const { data, error } = await sb.from("messages").update(patch).eq("id", id).select().single();
       if (error) throw error;
       return data;
     },
     async markMessageRead(id, isRead = true) { return this.updateMessage(id, { is_read: isRead }); },
     async deleteMessage(id) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) { const list=this._lsGet("messages",[]).filter(x=>String(x.id)!==String(id)); this._lsSet("messages",list); return; }
       const { error } = await sb.from("messages").delete().eq("id", id);
       if (error) throw error;
     },
 
     /* ---------- storage ---------- */
-    async uploadImage(file, folder = "uploads") {
+    async listStorageFiles(folder = "") {
+      if (!this.enabled) return [];
+      const { data, error } = await sb.storage.from("portfolio").list(folder, { limit: 200, sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw error;
+      return (data || []).filter(f => f.id);
+    },
+    async listAllStorageFiles() {
+      // one level deep for known folders + root
+      const folders = ["", "projects", "designs", "branding", "uploads"];
+      const out = [];
+      for (const f of folders) {
+        try { const files = await this.listStorageFiles(f); files.forEach(x => out.push({ ...x, folder: f, path: f ? `${f}/${x.name}` : x.name })); } catch(e) { console.warn(e); }
+      }
+      return out;
+    },
+    async deleteStorageFile(path) {
       if (!this.enabled) throw new Error("Supabase not configured");
+      const { error } = await sb.storage.from("portfolio").remove([path]);
+      if (error) throw error;
+      return true;
+    },
+    /* ---------- finance + client portal ---------- */
+    async getInvoices() { return this.getAll("invoices", { publishedOnly: false, orderBy: "created_at", asc: false }); },
+    async getPayments() { return this.getAll("payments", { publishedOnly: false, orderBy: "created_at", asc: false }); },
+    async getPortalTokens() { return this.getAll("portal_tokens", { publishedOnly: false, orderBy: "created_at", asc: false }); },
+    randomToken() {
+      const bytes = new Uint8Array(32);
+      (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_,i)=>bytes[i]=Math.floor(Math.random()*256));
+      return Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('');
+    },
+    async hashToken(token) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+      }
+      // Fallback (non-secure contexts): simple hash — local trial only
+      let h1=0xdeadbeef, h2=0x41c6ce57;
+      for (let i=0;i<token.length;i++){ const ch=token.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+      h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+      h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+      return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')+String(token.length).padStart(8,'0');
+    },
+    async getClientProject(token) {
+      if (!this.enabled) return null; // local fallback handled by track.js via local tables
+      const { data, error } = await sb.rpc("get_client_project", { p_token: token });
+      if (error) throw error;
+      return data || null;
+    },
+    storagePublicUrl(path) {
+      if (!this.enabled || !sb) return path;
+      return sb.storage.from("portfolio").getPublicUrl(path).data.publicUrl;
+    },
+    async getSiteContentAll() {
+      if (!this.enabled) { const keys=["about","hero","studio"]; const out=[]; keys.forEach(k=>{ const v=this._lsGet("content_"+k,null); if(v) out.push(v); }); return out; }
+      const { data, error } = await sb.from("site_content").select("*");
+      if (error) throw error;
+      return data || [];
+    },
+    async uploadImage(file, folder = "uploads") {
+      if (!this.enabled) { // local trial: return data URL so previews/db fields work without Storage
+        return await new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(r.error||new Error("Could not read file")); r.readAsDataURL(file); });
+      }
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 40);
       const path = `${folder}/${Date.now()}-${safe}`;
@@ -252,6 +335,19 @@
     out.type = out.type || (out.category === 'mobile' ? 'mobile' : 'web');
       out.published = out.published !== false;
       out.featured = !!out.featured;
+      out.client_name = out.client_name || '';
+      out.client_email = out.client_email || '';
+      out.client_phone = out.client_phone || '';
+      out.company = out.company || '';
+      out.budget = Number(out.budget || 0);
+      out.currency = out.currency || 'DZD';
+      out.status = out.status || 'inquiry';
+      out.progress_percent = Math.max(0, Math.min(100, Number(out.progress_percent || 0)));
+      out.preview_url = out.preview_url || '';
+      out.start_date = out.start_date || '';
+      out.deadline = out.deadline || '';
+      out.internal_notes = out.internal_notes || '';
+      out.milestones = Array.isArray(out.milestones) ? out.milestones : [];
       return out;
     },
     normalizeProjects(list){ return (list||[]).map(p => this.normalizeProject(p)); },

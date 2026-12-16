@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#D1001F">
+  <title>متابعة المشروع — Red1 Studio</title>
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/track.css">
+</head>
+<body>
+  <header class="track-header no-print">
+    <div class="track-header-inner">
+      <a class="track-brand" href="index.html">
+        <img src="assets/images/logo.png" alt="Red1 Studio" data-brand-logo>
+        <span><strong data-brand-name>Red1 Studio</strong><small data-track-subtitle>Project tracking</small></span>
+      </a>
+      <div class="track-lang" role="group" aria-label="Language">
+        <button type="button" data-track-lang="ar">العربية</button>
+        <button type="button" data-track-lang="fr">Français</button>
+        <button type="button" data-track-lang="en">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="track-main">
+    <div id="trackLoading" class="track-state">
+      <div class="track-spinner" aria-hidden="true"></div>
+      <p data-track-loading>جاري تحميل بيانات مشروعك…</p>
+    </div>
+
+    <div id="trackError" class="track-state hidden">
+      <div class="track-state-icon">🔒</div>
+      <h1 data-track-error-title>رابط غير صالح</h1>
+      <p data-track-error-text>عذراً، هذا الرابط غير صالح أو منتهٍ أو تم إلغاؤه. تواصل معنا للحصول على رابط جديد.</p>
+      <a class="btn btn-primary" data-wa-link href="#" data-track-contact>تواصل معنا</a>
+    </div>
+
+    <div id="trackContent" class="hidden">
+      <section class="track-hero">
+        <img id="trackImage" class="track-cover" alt="">
+        <div class="track-hero-body">
+          <div class="track-badges">
+            <span class="pill warn" id="trackStatus">—</span>
+            <span class="pill" id="trackClient"></span>
+          </div>
+          <h1 id="trackTitle">—</h1>
+          <p id="trackDesc" class="muted"></p>
+          <div class="track-progress-wrap">
+            <div class="track-progress-head"><span data-track-progress-label>نسبة الإنجاز</span><strong id="trackProgressNum">0%</strong></div>
+            <div class="track-progress"><div id="trackProgressBar"></div></div>
+          </div>
+          <div class="track-meta" id="trackMeta"></div>
+          <div class="track-actions no-print" id="trackActions"></div>
+        </div>
+      </section>
+
+      <div class="track-grid">
+        <section class="track-card">
+          <h2 data-track-milestones>مراحل المشروع</h2>
+          <ul class="track-milestones" id="trackMilestones"></ul>
+        </section>
+
+        <section class="track-card">
+          <h2 data-track-tech>التقنيات</h2>
+          <div class="track-tech" id="trackTech"></div>
+          <div id="trackGallery" class="track-gallery"></div>
+        </section>
+      </div>
+
+      <section class="track-card" id="trackInvoicesCard">
+        <div class="track-invoice-head">
+          <h2 data-track-invoices>الفواتير والمدفوعات</h2>
+          <button class="btn btn-outline btn-sm no-print" id="trackPrintBtn" type="button">طباعة / حفظ PDF</button>
+        </div>
+        <div id="trackInvoices"><p class="muted" data-track-no-invoice>لا توجد فواتير بعد.</p></div>
+        <p class="muted track-note" data-track-invoice-note>المبالغ المدفوعة والمتبقية محدّثة من لوحة إدارة Red1 Studio. لأي استفسار تواصل معنا.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="track-footer no-print">
+    <p><span data-brand-name>Red1 Studio</span> © <span id="trackYear"></span></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/track.js"></script>
+</body>
+</html>
