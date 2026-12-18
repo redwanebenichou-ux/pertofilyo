@@ -87,6 +87,7 @@ create table if not exists public.projects (
   result jsonb default '{}'::jsonb,
   featured boolean default false,
   published boolean default true,
+  is_completed boolean not null default false,  -- true only when the work is really finished
   sort_order integer default 0,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
@@ -188,6 +189,7 @@ alter table public.settings add column if not exists formspree_id text default '
 alter table public.projects add column if not exists type text default 'web';
 alter table public.projects add column if not exists download_url text default '';
 alter table public.projects add column if not exists video_url text default '';
+alter table public.projects add column if not exists is_completed boolean not null default false;
 
 -- ---------- Row Level Security (RLS) ----------
 alter table public.settings enable row level security;
@@ -207,7 +209,9 @@ drop policy if exists "Public read site_content" on public.site_content;
 create policy "Public read site_content" on public.site_content for select to anon, authenticated using (true);
 
 drop policy if exists "Public read published projects" on public.projects;
-create policy "Public read published projects" on public.projects for select to anon, authenticated using (published = true);
+-- Only finished work is public. In-progress projects are admin-only and are
+-- shared with the client through the secret tracking link (get_client_project).
+create policy "Public read published projects" on public.projects for select to anon, authenticated using (published = true and is_completed = true);
 
 drop policy if exists "Public read published services" on public.services;
 create policy "Public read published services" on public.services for select to anon, authenticated using (published = true);
@@ -296,6 +300,11 @@ alter table public.projects add column if not exists start_date date;
 alter table public.projects add column if not exists deadline date;
 alter table public.projects add column if not exists internal_notes text default '';
 alter table public.projects add column if not exists milestones jsonb default '[]'::jsonb;
+
+-- Lifecycle upgrade: projects already visible on the public site are finished
+-- work. Mark them completed so they keep showing under the stricter policy
+-- below (public = published AND is_completed).
+update public.projects set is_completed = true where published = true and is_completed = false;
 
 -- Finance defaults in settings
 alter table public.settings add column if not exists default_currency text default 'DZD';

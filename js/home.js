@@ -159,13 +159,16 @@
   async function load() {
     state.settings = window.SITE_SETTINGS || window.DEFAULT_DATA.settings;
     state.about = window.DEFAULT_DATA.about;
-    state.projects = window.DEFAULT_DATA.projects || [];
-    state.services = window.DEFAULT_DATA.services || [];
-    state.tech = window.DEFAULT_DATA.technologies || [];
-    state.experiences = window.DEFAULT_DATA.experiences || [];
-    state.designs = window.DEFAULT_DATA.designs || [];
+    // Local demo fallback only — when Supabase is configured the public site
+    // shows exactly what is published there (never the sample data).
+    const localMode = !DB.isConfigured();
+    state.projects = localMode ? (window.DEFAULT_DATA.projects || []) : [];
+    state.services = localMode ? (window.DEFAULT_DATA.services || []) : [];
+    state.tech = localMode ? (window.DEFAULT_DATA.technologies || []) : [];
+    state.experiences = localMode ? (window.DEFAULT_DATA.experiences || []) : [];
+    state.designs = localMode ? (window.DEFAULT_DATA.designs || []) : [];
     const jobs = [
-      ['projects', DB.getAll('projects', { publishedOnly:true, orderBy:'sort_order', asc:true })],
+      ['projects', DB.getAll('projects', { publishedOnly:true, completedOnly:true, orderBy:'sort_order', asc:true })],
       ['services', DB.getAll('services', { publishedOnly:true, orderBy:'sort_order', asc:true })],
       ['tech', DB.getAll('technologies', { publishedOnly:true, orderBy:'sort_order', asc:true })],
       ['experiences', DB.getAll('experiences', { publishedOnly:true, orderBy:'sort_order', asc:true })],

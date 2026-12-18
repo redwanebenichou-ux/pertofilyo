@@ -25,9 +25,11 @@
   }
 
   async function load() {
-    all = window.DEFAULT_DATA.projects || [];
+    // Local demo fallback only — with Supabase configured, show only what is
+    // published AND completed there (never the sample data).
+    all = DB.isConfigured() ? [] : (window.DEFAULT_DATA.projects || []);
     try {
-      const p = await DB.getAll('projects', { publishedOnly:true, orderBy:'sort_order', asc:true });
+      const p = await DB.getAll('projects', { publishedOnly:true, completedOnly:true, orderBy:'sort_order', asc:true });
       if (p && p.length) all = p;
     } catch (e) { console.warn('projects fallback', e); }
     render();

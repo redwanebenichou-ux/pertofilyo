@@ -164,7 +164,7 @@
                   <li><strong>Supabase:</strong> set your URL and anon key in <code>js/config.js</code> (see <code>supabase/setup.sql</code> for the database setup).</li>
                   <li><strong>Private admin:</strong> this page is not linked from the public site and has <code>noindex</code>. Real protection is Supabase Auth + RLS.</li>
                   <li><strong>Content:</strong> the public site reads from Supabase when configured, otherwise it shows the local fallback content from <code>js/data.js</code>.</li>
-                  <li><strong>Images:</strong> upload images here (Supabase Storage bucket <code>portfolio</code>) or paste an image URL manually.</li>
+                  <li><strong>Images:</strong> upload from your device in Projects, Designs and Settings — no URLs needed. Files are stored in the Supabase Storage bucket <code>portfolio</code>.</li>
                 </ul>
               </div>
             </div>
@@ -188,8 +188,24 @@
                   <div class="field"><label>Accent color 2</label><div class="color-row"><input class="input color-input" name="accent_color_2" type="color" value="#FF2A3D"><input class="input" name="accent_color_2_text" placeholder="#FF2A3D"></div></div>
                   <div class="field"><label>Default theme</label><select class="input" name="default_theme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
                   <div class="field"><label>Formspree ID (optional form fallback)</label><input class="input" name="formspree_id" placeholder="xxxxxxxx"></div>
-                  <div class="field"><label>Logo URL</label><div class="upload-row"><input class="input" name="logo_url" placeholder="assets/images/logo.png or https://..."><input type="file" id="logoFile" accept="image/*" class="file-input"><label for="logoFile" class="btn btn-outline btn-sm">Upload</label></div><img class="img-preview" id="logoPreview" alt=""></div>
-                  <div class="field"><label>Profile image URL</label><div class="upload-row"><input class="input" name="profile_image_url" placeholder="https://..."><input type="file" id="profileFile" accept="image/*" class="file-input"><label for="profileFile" class="btn btn-outline btn-sm">Upload</label></div><img class="img-preview" id="profilePreview" alt=""></div>
+                  <div class="field"><label>Logo (upload from device)</label>
+                    <div class="upload-row">
+                      <input type="hidden" name="logo_url">
+                      <input type="file" id="logoFile" accept="image/*" class="file-input">
+                      <label for="logoFile" class="btn btn-outline btn-sm">📁 Upload from device</label>
+                      <button type="button" class="btn btn-outline btn-sm" id="logoClearBtn">Remove</button>
+                    </div>
+                    <img class="img-preview" id="logoPreview" alt="">
+                  </div>
+                  <div class="field"><label>Profile image (upload from device)</label>
+                    <div class="upload-row">
+                      <input type="hidden" name="profile_image_url">
+                      <input type="file" id="profileFile" accept="image/*" class="file-input">
+                      <label for="profileFile" class="btn btn-outline btn-sm">📁 Upload from device</label>
+                      <button type="button" class="btn btn-outline btn-sm" id="profileClearBtn">Remove</button>
+                    </div>
+                    <img class="img-preview" id="profilePreview" alt="">
+                  </div>
                   <div class="field"><label>Site name (EN)</label><input class="input" name="site_name_en" placeholder="Redouane Benichou"></div>
                   <div class="field"><label>Site name (FR)</label><input class="input" name="site_name_fr" placeholder="Redouane Benichou"></div>
                   <div class="field full"><label>Site name (AR)</label><input class="input" name="site_name_ar" dir="rtl" placeholder="رضوان بن يشو"></div>
@@ -253,14 +269,23 @@
           <section id="view-projects" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Projects</h3><p class="muted">Add, edit, or remove projects. Set "Featured" to show on the home page. Use "Type" to show mobile apps in a phone frame and websites in a laptop frame.</p></div>
+                <div><h3>Projects</h3><p class="muted">Write each project once in Arabic — EN/FR translations are added automatically. In-progress projects never appear on the public site.</p></div>
                 <button class="btn btn-primary btn-sm" id="addProjectBtn">+ Add project</button>
               </div>
               <div class="panel-body">
+                <div id="projectsUpgradeBanner" class="seed-banner" style="display:none;margin-bottom:16px;">
+                  <strong>Database upgrade required</strong>
+                  <span class="muted">One step to finish: run <code>supabase/upgrade-projects.sql</code> in the Supabase SQL Editor to enable the in-progress/completed separation and device uploads storage policies.</span>
+                  <button class="btn btn-primary btn-sm" id="copyUpgradeSqlBtn">Copy SQL</button>
+                </div>
                 <div id="projectsSeedBanner" class="seed-banner" style="display:none;margin-bottom:16px;">
                   <strong>Preview only</strong>
                   <span class="muted">These are the projects currently shown on the site, but they are not saved in the database yet — editing, deleting and progress updates are disabled until you import them.</span>
                   <button class="btn btn-primary btn-sm js-import-defaults">Import current site content</button>
+                </div>
+                <div class="subtabs" id="projectTabs">
+                  <button data-ptab="active" class="active">In progress</button>
+                  <button data-ptab="done">Completed</button>
                 </div>
                 <div class="project-toolbar">
                   <input class="input project-search" id="projectSearch" placeholder="Search title / slug / client...">
@@ -269,9 +294,6 @@
                     <option value="inquiry">Inquiry</option><option value="quoted">Quoted</option><option value="deposit_paid">Deposit paid</option>
                     <option value="in_progress">In progress</option><option value="delivered">Delivered</option><option value="completed">Completed</option>
                     <option value="on_hold">On hold</option><option value="cancelled">Cancelled</option>
-                  </select>
-                  <select class="input" id="projectPubFilter">
-                    <option value="">All visibility</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="featured">Featured</option>
                   </select>
                   <select class="input" id="projectCatFilter">
                     <option value="">All categories</option><option value="web">web</option><option value="mobile">mobile</option><option value="software">software</option><option value="automation">automation</option>
@@ -283,9 +305,10 @@
                   <label class="pc-select-all"><input type="checkbox" class="row-check" id="projectSelectAll"> Select all visible</label>
                   <div class="bulk-bar" id="projectBulkBar">
                     <span class="muted" data-bulk-count>0 selected</span>
-                    <button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button>
-                    <button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button>
-                    <button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="finish">Finish selected</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="publish">Publish selected</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="unpublish">Unpublish selected</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="delete" style="color:#f87171;">Delete selected</button>
                   </div>
                 </div>
                 <div id="projectsGrid" class="projects-grid"><p class="muted">Loading...</p></div>
@@ -464,7 +487,7 @@
           <section id="view-media" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Media Library</h3><p class="muted">Files in Supabase Storage bucket <code>portfolio</code>. Copy URL to use anywhere, or delete unused files.</p></div>
+                <div><h3>Media Library</h3><p class="muted">Images uploaded from your device in Projects, Designs and Settings live in the Supabase Storage bucket <code>portfolio</code>. You can open or delete unused files here.</p></div>
                 <div class="toolbar-row"><input class="input" id="mediaSearch" placeholder="Search files..." style="max-width:260px;"><button class="btn btn-outline btn-sm" id="refreshMediaBtn">Refresh</button></div>
               </div>
               <div class="panel-body">
@@ -494,6 +517,7 @@
   <script src="/js/config.js"></script>
   <script src="/js/data.js"></script>
   <script src="/js/supabase.js"></script>
+  <script src="/js/translate.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>

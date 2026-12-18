@@ -24,14 +24,14 @@
       </div></section>`;
       return;
     }
-    const title = I18n.pick(p.title);
-    const summary = I18n.pick(p.summary || p.short_description);
-    const full = I18n.pick(p.full_description);
-    const problem = I18n.pick(p.problem);
-    const solution = I18n.pick(p.solution);
-    const role = I18n.pick(p.role);
-    const results = I18n.pick(p.results || p.result);
-    const features = I18n.pickArray(p.features);
+    const title = I18n.pickProject(p.title);
+    const summary = I18n.pickProject(p.summary || p.short_description);
+    const full = I18n.pickProject(p.full_description);
+    const problem = I18n.pickProject(p.problem);
+    const solution = I18n.pickProject(p.solution);
+    const role = I18n.pickProject(p.role);
+    const results = I18n.pickProject(p.results || p.result);
+    const features = I18n.pickProjectArray(p.features);
     const tech = p.tech || p.tech_stack || [];
     const gallery = (p.gallery || []).filter(Boolean);
     const embed = videoEmbed(p.video_url || '');
@@ -113,7 +113,12 @@
         if (!project) project = await DB.getById('projects', slug);
       }
     } catch (e) { console.warn('detail load error', e); }
-    if (!project && slug) {
+    // Public safety net (RLS is the first layer): a project that is not
+    // published AND completed never renders, even if someone has the link.
+    if (project && (project.published === false || project.is_completed === false)) {
+      project = null;
+    }
+    if (!project && slug && !DB.isConfigured()) {
       project = (window.DEFAULT_DATA.projects || []).find(p => p.slug === slug || String(p.id) === String(slug)) || null;
       if (project && DB.normalizeProject) project = DB.normalizeProject(project);
     }

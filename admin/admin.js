@@ -35,6 +35,8 @@
     portalTokens: [],
     lastGeneratedLink: null,
     finTab: 'overview',
+    projectsTab: 'active',
+    missingIsCompleted: false,
     adminLang: (function(){ const v = localStorage.getItem('r1_admin_lang'); return ['ar','en','fr'].includes(v) ? v : 'ar'; })(),
   };
 
@@ -58,6 +60,15 @@
       'Title is required (at least one language).':'العنوان مطلوب (لغة واحدة على الأقل).','Name is required.':'الاسم مطلوب.','Invoice number is required.':'رقم الفاتورة مطلوب.','Select an invoice.':'اختر فاتورة.','Amount must be greater than zero.':'يجب أن يكون المبلغ أكبر من صفر.',
       'Type a project title to create and save it automatically.':'اكتب عنوان المشروع ليُنشأ ويُحفظ تلقائيًا.','Type a service title to create and save it automatically.':'اكتب عنوان الخدمة لإنشائها وحفظها تلقائيًا.','Type a technology name to create and save it automatically.':'اكتب اسم التقنية لإنشائها وحفظها تلقائيًا.','Type an experience title to create and save it automatically.':'اكتب عنوان الخبرة لإنشائها وحفظها تلقائيًا.','Type a design title to create and save it automatically.':'اكتب عنوان التصميم لإنشائه وحفظه تلقائيًا.','Enter a client name or pick a project to create and save the invoice automatically.':'أدخل اسم العميل أو اختر مشروعًا لإنشاء الفاتورة وحفظها تلقائيًا.','Select an invoice and enter an amount to record the payment automatically.':'اختر فاتورة وأدخل المبلغ لتسجيل الدفعة تلقائيًا.',
       'Move up':'تحريك لأعلى','Move down':'تحريك لأسفل','Order updated.':'تم تحديث الترتيب.','selected':'محدد','Try clearing the search or filters.':'جرّب مسح البحث أو الفلاتر.','Click "+ Add project" to create your first project.':'اضغط «+ إضافة مشروع» لإنشاء أول مشروع.','No projects match your search/filter.':'لا توجد مشاريع تطابق البحث أو الفلتر.',
+      'Ongoing':'قيد الإنجاز','Finished':'مكتملة','Ongoing projects':'المشاريع قيد الإنجاز','Completed projects':'المشاريع المكتملة','Not shown on the site':'لا يظهر في الموقع','Published on the site':'منشور في الموقع','Unpublished':'غير منشور','Finish project':'إنهاء المشروع','Finish selected':'إنهاء المحدد','Publish selected':'نشر المحدد','Unpublish selected':'إلغاء نشر المحدد','Publish to site':'نشر في الموقع','Unpublish':'إلغاء النشر','Return to in progress':'إرجاع إلى قيد الإنجاز',
+      'Finish the selected project(s)? They will move to Completed and stay hidden until you publish them.':'إنهاء المشاريع المحددة؟ ستنتقل إلى تبويب «مكتملة» وتبقى مخفية حتى تنشرها.','Publish this project to the public site?':'نشر هذا المشروع في الموقع العام؟','Unpublish this project? Visitors will not see it anymore.':'إلغاء نشر هذا المشروع؟ لن يراه الزوار بعد الآن.','Return this project to in-progress? It will be hidden from the public site.':'إرجاع هذا المشروع إلى قيد الإنجاز؟ سيُخفى من الموقع العام.','Finish this project? It moves to Completed with progress 100% and stays hidden until you publish it.':'إنهاء هذا المشروع؟ سينتقل إلى «مكتملة» بتقدم 100% ويبقى مخفيًا حتى تنشره.',
+      'Project completed and moved to Completed.':'تم إنهاء المشروع ونقله إلى «مكتملة».','Project returned to in-progress.':'تم إرجاع المشروع إلى قيد الإنجاز.','Project published.':'تم نشر المشروع.','Project unpublished.':'تم إلغاء نشر المشروع.','Selected projects updated.':'تم تحديث المشاريع المحددة.','Only completed projects can be published.':'لا يمكن نشر إلا المشاريع المكتملة.',
+      'Database upgrade required':'الترقية مطلوبة في قاعدة البيانات','Copy SQL':'نسخ SQL','SQL copied — paste it in Supabase SQL Editor and run it.':'تم نسخ SQL — الصقه في Supabase SQL Editor ونفّذه.','Run supabase/upgrade-projects.sql in the Supabase SQL Editor to enable the in-progress/completed separation and device uploads storage policies.':'نفّذ ملف supabase/upgrade-projects.sql في Supabase SQL Editor لتفعيل فصل «قيد الإنجاز/مكتملة» وسياسات رفع الصور.',
+      'Cover image':'صورة الغلاف','Gallery images':'صور المعرض','Design image':'صورة التصميم','Choose image':'اختيار صورة','Choose images':'اختيار صور','Remove':'إزالة','Replace':'استبدال','Uploading...':'جارٍ رفع الصورة...','Image uploaded.':'تم رفع الصورة.','Files must be images (JPG/PNG/WebP/GIF/SVG).':'يجب أن تكون الملفات صورًا (JPG/PNG/WebP/GIF/SVG).','Image is too large (max 8MB).':'حجم الصورة كبير جدًا (الحد الأقصى 8 ميغابايت).','No image yet':'لا توجد صورة بعد',
+      'Title (Arabic)':'العنوان (عربي)','Short description (Arabic)':'وصف مختصر (عربي)','Full description (Arabic)':'الوصف الكامل (عربي)','Problem (Arabic)':'المشكلة (عربي)','Solution (Arabic)':'الحل (عربي)','My role (Arabic)':'دوري (عربي)','Result / outcome (Arabic)':'النتيجة (عربي)','Features — one per line (Arabic)':'المميزات — سطر لكل ميزة (عربي)','Write once in Arabic — the site translates to EN/FR automatically.':'اكتب مرة واحدة بالعربية — الموقع يترجم تلقائيًا إلى الإنجليزية والفرنسية.','Arabic title is required.':'العنوان العربي مطلوب.','Type an Arabic project title to create and save it automatically.':'اكتب عنوان المشروع بالعربية ليُنشأ ويُحفظ تلقائيًا.',
+      'Auto-translation (EN / FR)':'الترجمة التلقائية (EN / FR)','Retranslate':'إعادة الترجمة','Translating...':'جارٍ الترجمة...','Translation done':'تمت الترجمة ✓','Translation failed — Arabic will be shown to visitors.':'تعذرت الترجمة — سيظهر النص العربي للزوار.','Nothing new to translate.':'لا جديد للترجمة.','English translation':'الترجمة الإنجليزية','French translation':'الترجمة الفرنسية','Manual edits here are kept — retranslating overwrites them.':'تعديلاتك اليدوية هنا محفوظة — «إعادة الترجمة» تستبدلها.','In-progress project: hidden from the public site. The client follows it via the secret tracking link.':'مشروع قيد الإنجاز: مخفي عن الموقع العام. العميل يتابعه عبر رابط التتبع السري.','Completed project':'مشروع مكتمل','Upload images from your device — no URLs needed.':'ارفع الصور من جهازك — بدون روابط.','No completed projects yet.':'لا توجد مشاريع مكتملة بعد.','Finish an in-progress project and it will appear here.':'أنهِ مشروعًا قيد الإنجاز وسيظهر هنا.','No in-progress projects.':'لا توجد مشاريع قيد الإنجاز.',
+      'Write each project once in Arabic — EN/FR translations are added automatically. In-progress projects never appear on the public site.'
+        :'اكتب كل مشروع مرة واحدة بالعربية — تُضاف ترجمات EN/FR تلقائيًا. المشاريع قيد الإنجاز لا تظهر أبدًا في الموقع العام.',
     },
     fr: {
       'Dashboard':'Tableau de bord','Settings':'Paramètres','Projects':'Projets','UI Designs':'Designs UI','Services':'Services','Technologies':'Technologies','Experience':'Expérience','Messages':'Messages','Site Content':'Contenu du site','Media Library':'Médiathèque','Finance':'Finance','View site':'Voir le site','Logout':'Se déconnecter','Admin Dashboard':'Administration','Admin':'Administration',
@@ -77,6 +88,15 @@
       'Title is required (at least one language).':'Le titre est requis (au moins une langue).','Name is required.':'Le nom est requis.','Invoice number is required.':'Le numéro de facture est requis.','Select an invoice.':'Sélectionnez une facture.','Amount must be greater than zero.':'Le montant doit être supérieur à zéro.',
       'Type a project title to create and save it automatically.':'Saisissez un titre de projet pour le créer et l’enregistrer automatiquement.','Type a service title to create and save it automatically.':'Saisissez un titre de service pour le créer et l’enregistrer automatiquement.','Type a technology name to create and save it automatically.':'Saisissez un nom de technologie pour le créer et l’enregistrer automatiquement.','Type an experience title to create and save it automatically.':'Saisissez un titre d’expérience pour le créer et l’enregistrer automatiquement.','Type a design title to create and save it automatically.':'Saisissez un titre de design pour le créer et l’enregistrer automatiquement.','Enter a client name or pick a project to create and save the invoice automatically.':'Saisissez un client ou choisissez un projet pour créer et enregistrer la facture automatiquement.','Select an invoice and enter an amount to record the payment automatically.':'Sélectionnez une facture et saisissez un montant pour enregistrer le paiement automatiquement.',
       'Move up':'Monter','Move down':'Descendre','Order updated.':'Ordre mis à jour.','selected':'sélectionné(s)','Try clearing the search or filters.':'Essayez de vider la recherche ou les filtres.','Click "+ Add project" to create your first project.':'Cliquez sur « + Ajouter un projet » pour créer votre premier projet.','No projects match your search/filter.':'Aucun projet ne correspond à la recherche ou au filtre.',
+      'Ongoing':'En cours','Finished':'Terminés','Ongoing projects':'Projets en cours','Completed projects':'Projets terminés','Not shown on the site':'Non visible sur le site','Published on the site':'Publié sur le site','Unpublished':'Non publié','Finish project':'Terminer le projet','Finish selected':'Terminer la sélection','Publish selected':'Publier la sélection','Unpublish selected':'Dépublier la sélection','Publish to site':'Publier sur le site','Unpublish':'Dépublier','Return to in progress':'Remettre en cours',
+      'Finish the selected project(s)? They will move to Completed and stay hidden until you publish them.':'Terminer les projets sélectionnés ? Ils passeront dans « Terminés » et resteront masqués jusqu’à publication.','Publish this project to the public site?':'Publier ce projet sur le site public ?','Unpublish this project? Visitors will not see it anymore.':'Dépublier ce projet ? Les visiteurs ne le verront plus.','Return this project to in-progress? It will be hidden from the public site.':'Remettre ce projet en cours ? Il sera masqué du site public.','Finish this project? It moves to Completed with progress 100% and stays hidden until you publish it.':'Terminer ce projet ? Il passera dans « Terminés » à 100 % et restera masqué jusqu’à publication.',
+      'Project completed and moved to Completed.':'Projet terminé et déplacé dans « Terminés ».','Project returned to in-progress.':'Projet remis en cours.','Project published.':'Projet publié.','Project unpublished.':'Projet dépublié.','Selected projects updated.':'Projets sélectionnés mis à jour.','Only completed projects can be published.':'Seuls les projets terminés peuvent être publiés.',
+      'Database upgrade required':'Mise à jour de la base requise','Copy SQL':'Copier le SQL','SQL copied — paste it in Supabase SQL Editor and run it.':'SQL copié — collez-le dans Supabase SQL Editor et exécutez.','Run supabase/upgrade-projects.sql in the Supabase SQL Editor to enable the in-progress/completed separation and device uploads storage policies.':'Exécutez supabase/upgrade-projects.sql dans Supabase SQL Editor pour activer la séparation en cours/terminés et les règles de stockage.',
+      'Cover image':'Image de couverture','Gallery images':'Galerie d’images','Design image':'Image du design','Choose image':'Choisir une image','Choose images':'Choisir des images','Remove':'Retirer','Replace':'Remplacer','Uploading...':'Téléversement...','Image uploaded.':'Image téléversée.','Files must be images (JPG/PNG/WebP/GIF/SVG).':'Les fichiers doivent être des images (JPG/PNG/WebP/GIF/SVG).','Image is too large (max 8MB).':'Image trop volumineuse (max 8 Mo).','No image yet':'Aucune image',
+      'Title (Arabic)':'Titre (arabe)','Short description (Arabic)':'Description courte (arabe)','Full description (Arabic)':'Description complète (arabe)','Problem (Arabic)':'Problème (arabe)','Solution (Arabic)':'Solution (arabe)','My role (Arabic)':'Mon rôle (arabe)','Result / outcome (Arabic)':'Résultat (arabe)','Features — one per line (Arabic)':'Fonctionnalités — une par ligne (arabe)','Write once in Arabic — the site translates to EN/FR automatically.':'Écrivez une fois en arabe — le site traduit automatiquement en EN/FR.','Arabic title is required.':'Le titre arabe est requis.','Type an Arabic project title to create and save it automatically.':'Saisissez un titre arabe pour créer et enregistrer automatiquement.',
+      'Auto-translation (EN / FR)':'Traduction automatique (EN / FR)','Retranslate':'Retraduire','Translating...':'Traduction...','Translation done':'Traduction terminée ✓','Translation failed — Arabic will be shown to visitors.':'Échec de la traduction — l’arabe sera affiché aux visiteurs.','Nothing new to translate.':'Rien de nouveau à traduire.','English translation':'Traduction anglaise','French translation':'Traduction française','Manual edits here are kept — retranslating overwrites them.':'Vos modifications manuelles sont conservées — « Retraduire » les remplace.','In-progress project: hidden from the public site. The client follows it via the secret tracking link.':'Projet en cours : masqué du site public. Le client le suit via le lien secret.','Completed project':'Projet terminé','Upload images from your device — no URLs needed.':'Téléversez des images depuis votre appareil — sans URL.','No completed projects yet.':'Aucun projet terminé pour le moment.','Finish an in-progress project and it will appear here.':'Terminez un projet en cours et il apparaîtra ici.','No in-progress projects.':'Aucun projet en cours.',
+      'Write each project once in Arabic — EN/FR translations are added automatically. In-progress projects never appear on the public site.'
+        :'Écrivez chaque projet une fois en arabe — les traductions EN/FR sont ajoutées automatiquement. Les projets en cours n’apparaissent jamais sur le site public.',
     },
   };
   const VIEW_TITLES = {
@@ -515,7 +535,7 @@
       problem: typeof p.problem === 'object' ? p.problem : { en: p.problem || '', fr: '', ar: '' },
       solution: typeof p.solution === 'object' ? p.solution : { en: p.solution || '', fr: '', ar: '' },
       role: typeof p.role === 'object' ? p.role : { en: p.role || '', fr: '', ar: '' },
-      features: Array.isArray(p.features) ? p.features : (typeof p.features === 'string' ? p.features.split('\n').map(s=>s.trim()).filter(Boolean) : []),
+      features: Array.isArray(p.features) ? p.features : (p.features && typeof p.features === 'object' ? p.features : (typeof p.features === 'string' ? p.features.split('\n').map(s=>s.trim()).filter(Boolean) : [])),
       tech_stack: Array.isArray(p.tech_stack) ? p.tech_stack : (Array.isArray(p.tech) ? p.tech : (typeof p.tech_stack === 'string' ? p.tech_stack.split(',').map(s=>s.trim()).filter(Boolean) : [])),
       image_url: p.image_url || p.image || '',
       gallery: Array.isArray(p.gallery) ? p.gallery : [],
@@ -526,6 +546,7 @@
       result: (p.result && typeof p.result === 'object') ? p.result : ((p.results && typeof p.results === 'object') ? p.results : { en: p.result || p.results || '', fr: '', ar: '' }),
       featured: !!p.featured,
       published: p.published !== false,
+      is_completed: p.is_completed === true,
       sort_order: Number(p.sort_order || 0),
       client_name: p.client_name || '',
       client_email: p.client_email || '',
@@ -578,7 +599,7 @@
       image_url: p.image_url || p.image || '',
       gallery: Array.isArray(p.gallery) ? p.gallery : [],
       live_url: p.live_url || '', github_url: p.github_url || '', download_url: p.download_url || '', video_url: p.video_url || '',
-      featured: !!p.featured, published: p.published !== false, sort_order: Number(p.sort_order || 0),
+      featured: !!p.featured, published: p.published !== false, is_completed: p.is_completed === true, sort_order: Number(p.sort_order || 0),
       status: p.status || 'inquiry', progress_percent: Number(p.progress_percent || 0),
     };
   }
@@ -640,6 +661,8 @@
     const anyPreview = Object.values(state.previewOnly).some(Boolean);
     const b = document.getElementById('seedBanner'); if (b) b.style.display = anyPreview ? 'flex' : 'none';
     const pb = document.getElementById('projectsSeedBanner'); if (pb) pb.style.display = state.previewOnly.projects ? 'flex' : 'none';
+    const ub = document.getElementById('projectsUpgradeBanner');
+    if (ub) ub.style.display = (state.missingIsCompleted && !isPreviewTable('projects')) ? 'flex' : 'none';
   }
 
   // ---------- Auth ----------
@@ -832,7 +855,7 @@
     const dp = document.getElementById('dailyProjects');
     if (dp) {
       const orderW = { in_progress: 0, deposit_paid: 1, quoted: 2, inquiry: 3 };
-      const active = state.projects.filter(p => ['in_progress','deposit_paid','quoted','inquiry'].includes(p.status));
+      const active = state.projects.filter(p => !isProjectCompleted(p) && ['in_progress','deposit_paid','quoted','inquiry'].includes(p.status));
       active.sort((a, b) => (orderW[a.status] - orderW[b.status]) || (Number(b.progress_percent || 0) - Number(a.progress_percent || 0)));
       const list = active.slice(0, 6);
       dp.innerHTML = list.length ? list.map(p => {
@@ -926,13 +949,17 @@
   async function loadProjects() {
     const defaults = window.DEFAULT_DATA.projects || [];
     try {
-      const rows = (await DB.getAll('projects', { publishedOnly: false, orderBy: 'sort_order', asc: true })).map(normalizeProject);
+      const raw = await DB.getAll('projects', { publishedOnly: false, orderBy: 'sort_order', asc: true });
+      // Before supabase/upgrade-projects.sql runs, rows come back without the
+      // is_completed field — show the upgrade banner in that case.
+      state.missingIsCompleted = DB.enabled && raw.length > 0 && raw.every(r => r && r.is_completed === undefined);
+      const rows = raw.map(normalizeProject);
       if (!rows.length && DB.enabled && defaults.length && !seededFlag('projects')) {
         state.previewOnly.projects = true;
         state.projects = defaults.map(p => normalizeProject({ ...defaultProjectPayload(p), id: p.id }));
       } else { state.previewOnly.projects = false; state.projects = rows; }
     }
-    catch (e) { console.warn(e); state.previewOnly.projects = !!DB.enabled; state.projects = defaults.map(p => normalizeProject({ ...defaultProjectPayload(p), id: p.id })); }
+    catch (e) { console.warn(e); state.previewOnly.projects = !!DB.enabled; state.missingIsCompleted = false; state.projects = defaults.map(p => normalizeProject({ ...defaultProjectPayload(p), id: p.id })); }
     renderProjects();
   }
   async function loadServices() {
@@ -1046,6 +1073,18 @@
     // uploads
     $('#logoFile').addEventListener('change', (e) => handleUpload(e, 'logo_url', 'branding'));
     $('#profileFile').addEventListener('change', (e) => handleUpload(e, 'profile_image_url', 'branding'));
+    const bindImgClear = (btnId, name, previewId) => {
+      const b = document.getElementById(btnId);
+      if (!b) return;
+      b.addEventListener('click', () => {
+        const inp = document.querySelector(`[name="${name}"]`);
+        if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+        const img = document.getElementById(previewId);
+        if (img) { img.classList.remove('show'); img.removeAttribute('src'); }
+      });
+    };
+    bindImgClear('logoClearBtn', 'logo_url', 'logoPreview');
+    bindImgClear('profileClearBtn', 'profile_image_url', 'profilePreview');
 
     // settings save (button fallback + automatic save on every change)
     $('#settingsForm').addEventListener('submit', saveSettings);
@@ -1084,7 +1123,6 @@
     bindFilter('msgSearch','messages','q',renderMessages); bindSelect('msgFilter','messages','status',renderMessages);
 
     // ---- Bulk + select all ----
-    bindBulk('projects','projects',loadProjects);
     bindBulk('designs','designs',loadDesigns);
     bindBulk('services','services',loadServices);
     bindBulk('technologies','technologies',loadTech);
@@ -1110,6 +1148,20 @@
       state.filters.projects = { q:'', pub:'', cat:'', status:'' };
       ['projectSearch','projectPubFilter','projectCatFilter','projectStatusFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       renderProjects();
+    });
+    // ---- Project tabs: in-progress vs completed ----
+    $$('#projectTabs button').forEach(b => b.addEventListener('click', () => {
+      state.projectsTab = b.dataset.ptab === 'done' ? 'done' : 'active';
+      state.selected.projects.clear();
+      renderProjects();
+    }));
+    const copySqlBtn = document.getElementById('copyUpgradeSqlBtn');
+    if (copySqlBtn) copySqlBtn.addEventListener('click', async () => {
+      let sql = '';
+      try { const res = await fetch('/supabase/upgrade-projects.sql'); if (res.ok) sql = await res.text(); } catch (e) { console.warn(e); }
+      if (!sql) sql = `alter table public.projects add column if not exists is_completed boolean not null default false;\nupdate public.projects set is_completed = true where published = true;\ndrop policy if exists "Public read published projects" on public.projects;\ncreate policy "Public read published projects" on public.projects for select to anon, authenticated using (published = true and is_completed = true);`;
+      try { await navigator.clipboard.writeText(sql); showGlobalStatus('success', tUI('SQL copied — paste it in Supabase SQL Editor and run it.')); }
+      catch (e) { showGlobalStatus('error', 'Copy failed: ' + (e.message || e)); }
     });
     bindSelectAll('designSelectAll','designs',renderDesigns);
     bindSelectAll('serviceSelectAll','services',renderServices);
@@ -1186,11 +1238,12 @@
     if (!file) return;
     if (!canWrite()) { showGlobalStatus('error', 'Configure Supabase first to upload images.'); return; }
     try {
-      showGlobalStatus('', 'Uploading image...');
-      const url = await DB.uploadImage(file, folder);
+      showGlobalStatus('', tUI('Uploading...'));
+      const prepared = (DB.compressImage && !/^(image\/gif|image\/svg\+xml)$/.test(file.type)) ? await DB.compressImage(file) : file;
+      const url = await DB.uploadImage(prepared, folder);
       const input = document.querySelector(`[name="${fieldName}"]`);
       if (input) { input.value = url; input.dispatchEvent(new Event('input',{bubbles:true})); }
-      showGlobalStatus('success', 'Image uploaded.');
+      showGlobalStatus('success', tUI('Image uploaded.'));
     } catch (err) {
       console.error(err);
       showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
@@ -1268,6 +1321,10 @@
   function filteredProjects() {
     const f = state.filters.projects;
     return state.projects.filter(p => {
+      // Tab first: "Ongoing" (never public) vs "Completed".
+      const done = p.is_completed === true;
+      if (state.projectsTab === 'done' && !done) return false;
+      if (state.projectsTab !== 'done' && done) return false;
       if (f.pub==='published' && p.published===false) return false;
       if (f.pub==='hidden' && p.published!==false) return false;
       if (f.pub==='featured' && !p.featured) return false;
@@ -1286,21 +1343,51 @@
     selAll.indeterminate = selected > 0 && selected < ids.length;
     selAll.disabled = !ids.length;
   }
+  function updateProjectBulkBar() {
+    const bar = document.getElementById('projectBulkBar');
+    if (!bar) return;
+    const n = state.selected.projects.size;
+    bar.classList.toggle('show', n > 0);
+    const doneTab = state.projectsTab === 'done';
+    bar.innerHTML = `<span class="muted" data-bulk-count>${n} ${esc(tUI('selected'))}</span>`
+      + (doneTab
+        ? `<button class="btn btn-outline btn-sm" data-pbulk="publish">${esc(tUI('Publish selected'))}</button><button class="btn btn-outline btn-sm" data-pbulk="unpublish">${esc(tUI('Unpublish selected'))}</button>`
+        : `<button class="btn btn-outline btn-sm" data-pbulk="finish">${esc(tUI('Finish selected'))}</button>`)
+      + `<button class="btn btn-outline btn-sm" data-pbulk="delete" style="color:#f87171;">${esc(tUI('Delete'))} ${esc(tUI('selected'))}</button>`;
+    bar.querySelectorAll('[data-pbulk]').forEach(btn => btn.addEventListener('click', () => projectBulkAction(btn.dataset.pbulk)));
+  }
   function renderProjects() {
     const grid = document.getElementById('projectsGrid'); if (!grid) return;
+    // Tab labels with live counts
+    const doneCount = state.projects.filter(isProjectCompleted).length;
+    const activeCount = state.projects.length - doneCount;
+    $$('#projectTabs button').forEach(b => {
+      const isDone = b.dataset.ptab === 'done';
+      const n = isDone ? doneCount : activeCount;
+      b.classList.toggle('active', (state.projectsTab === 'done') === isDone);
+      b.dataset.enText = `${isDone ? 'Finished' : 'Ongoing'} (${n})`;
+      b.textContent = `${tUI(isDone ? 'Finished' : 'Ongoing')} (${n})`;
+    });
+    const doneTab = state.projectsTab === 'done';
     const list = filteredProjects();
     const countEl = document.getElementById('projectsCount');
     if (countEl) {
       countEl.dataset.enText = `Projects: ${list.length} / ${state.projects.length}`;
-      countEl.textContent = `${tUI('Projects')}: ${list.length} / ${state.projects.length}`;
+      countEl.textContent = `${tUI('Projects')}: ${list.length} / ${state.projects.length} · ${tUI(doneTab ? 'Finished' : 'Ongoing')}: ${doneTab ? doneCount : activeCount}`;
     }
-    updateBulkBar('projects', 'projectBulkBar');
+    updateProjectBulkBar();
     updateProjectSelectAll();
     syncSeedBanners();
     if (!list.length) {
+      const emptyTitle = state.projects.length
+        ? 'No projects match your search/filter.'
+        : (doneTab ? 'No completed projects yet.' : 'No in-progress projects.');
+      const emptyHint = state.projects.length
+        ? 'Try clearing the search or filters.'
+        : (doneTab ? 'Finish an in-progress project and it will appear here.' : 'Click "+ Add project" to create your first project.');
       grid.innerHTML = `<div class="projects-empty">
-        <strong>${esc(tUI(state.projects.length ? 'No projects match your search/filter.' : 'No projects yet.'))}</strong>
-        <span class="muted">${esc(tUI(state.projects.length ? 'Try clearing the search or filters.' : 'Click "+ Add project" to create your first project.'))}</span>
+        <strong>${esc(tUI(emptyTitle))}</strong>
+        <span class="muted">${esc(tUI(emptyHint))}</span>
         ${state.projects.length ? `<button type="button" class="btn btn-outline btn-sm" id="projectsEmptyReset">${esc(tUI('Reset'))}</button>` : ''}
       </div>`;
       const er = document.getElementById('projectsEmptyReset');
@@ -1316,33 +1403,21 @@
       const img = p.image_url || p.image || '';
       const idx = state.projects.findIndex(x => String(x.id) === String(p.id));
       const pct = Math.max(0, Math.min(100, Number(p.progress_percent || 0)));
-      const title = pick(p.title, state.adminLang) || pick(p.title, 'en') || p.slug || 'Untitled';
+      const title = pick(p.title, state.adminLang) || pick(p.title, 'ar') || pick(p.title, 'en') || p.slug || 'Untitled';
       const altTitle = state.adminLang === 'en' ? pick(p.title, 'fr') : pick(p.title, 'en');
       const sub = altTitle && altTitle !== title ? altTitle : (p.slug || '');
       const cur = p.currency || (state.settings && state.settings.default_currency) || 'DZD';
       const checked = state.selected.projects.has(String(p.id));
-      return `<article class="project-card${p.published === false ? ' is-hidden' : ''}" data-project-card="${esc(p.id)}">
-        <div class="pc-top">
-          <input type="checkbox" class="row-check" data-sel-project="${esc(p.id)}" aria-label="${esc(title)}" ${checked ? 'checked' : ''}>
-          <div class="pc-thumb">${img ? `<img src="${esc(img)}" alt="">` : esc((title[0] || 'P').toUpperCase())}</div>
-          <div class="pc-heading">
-            <strong dir="auto">${esc(title)}</strong>
-            <small dir="auto">${esc(sub)}${preview ? ` <span class="preview-badge">${esc(tUI('Preview'))}</span>` : ''}</small>
-            <div class="pc-chips">
+      const published = p.published !== false;
+      const chips = `
               <span class="pill">${esc(p.category || 'web')}</span>
               <span class="pill">${esc(p.type || (p.category === 'mobile' ? 'mobile' : 'web'))}</span>
-              ${p.published === false ? `<span class="pill warn">${esc(tUI('Hidden'))}</span>` : ''}
+              ${doneTab
+                ? (published ? `<span class="pill ok">${esc(tUI('Published on the site'))}</span>` : `<span class="pill warn">${esc(tUI('Unpublished'))}</span>`)
+                : `<span class="pill warn">${esc(tUI('Not shown on the site'))}</span>`}
               ${p.featured ? `<span class="pill ok">${esc(tUI('Featured'))}</span>` : ''}
-            </div>
-          </div>
-          <div class="pc-order">
-            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="-1" ${idx <= 0 ? 'disabled' : ''} title="${esc(tUI('Move up'))}">↑</button>
-            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="1" ${idx >= state.projects.length - 1 ? 'disabled' : ''} title="${esc(tUI('Move down'))}">↓</button>
-          </div>
-        </div>
-        <div class="pc-client muted">
-          <strong>${esc(tUI('Client'))}:</strong> ${esc(p.client_name || p.company || '—')}${p.company && p.client_name ? ` · ${esc(p.company)}` : ''}${p.client_email ? ` · <span dir="ltr">${esc(p.client_email)}</span>` : ''}${Number(p.budget || 0) > 0 ? ` · ${esc(fmtMoney(p.budget, cur))}` : ''}
-        </div>
+              ${preview ? `<span class="preview-badge">${esc(tUI('Preview'))}</span>` : ''}`;
+      const controls = doneTab ? '' : `
         <div class="pc-controls">
           <label>${esc(tUI('Status'))}
             <select class="inline-select" data-proj-status="${esc(p.id)}">${statusOptionsHtml(p.status)}</select>
@@ -1354,22 +1429,51 @@
             </div>
             <div class="pc-progress-bar"><div style="width:${pct}%"></div></div>
           </label>
-        </div>
-        <div class="pc-toggles">
-          <label><input type="checkbox" data-proj-featured="${esc(p.id)}" ${p.featured ? 'checked' : ''}> ${esc(tUI('Featured'))}</label>
-          <label><input type="checkbox" data-proj-published="${esc(p.id)}" ${p.published !== false ? 'checked' : ''}> ${esc(tUI('Published'))}</label>
-        </div>
-        <div class="pc-actions">
+        </div>`;
+      const actions = doneTab ? `
           <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
-          <button type="button" class="btn-icon" data-portal-project="${esc(p.id)}">${esc(tUI('Client link'))}</button>
-          <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
+          <button type="button" class="btn-icon${published ? '' : ' pc-publish'}" data-proj-publish="${esc(p.id)}">${esc(tUI(published ? 'Unpublish' : 'Publish to site'))}</button>
           <details class="pc-more">
             <summary aria-label="${esc(tUI('More'))}" title="${esc(tUI('More'))}">⋯</summary>
             <div class="pc-more-menu">
-              <a href="/project.html?slug=${encodeURIComponent(p.slug || p.id)}" target="_blank" rel="noopener">↗ ${esc(tUI('Open'))}</a>
+              ${published ? `<a href="/project.html?slug=${encodeURIComponent(p.slug || p.id)}" target="_blank" rel="noopener">↗ ${esc(tUI('Open'))}</a>` : ''}
+              <button type="button" data-proj-reopen="${esc(p.id)}">${esc(tUI('Return to in progress'))}</button>
               <button type="button" class="danger" data-del-project="${esc(p.id)}">${esc(tUI('Delete'))}</button>
             </div>
-          </details>
+          </details>` : `
+          <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
+          <button type="button" class="btn-icon" data-portal-project="${esc(p.id)}">${esc(tUI('Client link'))}</button>
+          <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
+          <button type="button" class="btn-icon pc-finish" data-proj-finish="${esc(p.id)}">✓ ${esc(tUI('Finish project'))}</button>
+          <details class="pc-more">
+            <summary aria-label="${esc(tUI('More'))}" title="${esc(tUI('More'))}">⋯</summary>
+            <div class="pc-more-menu">
+              <button type="button" class="danger" data-del-project="${esc(p.id)}">${esc(tUI('Delete'))}</button>
+            </div>
+          </details>`;
+      return `<article class="project-card${p.published === false ? ' is-hidden' : ''}${doneTab ? ' is-done' : ''}" data-project-card="${esc(p.id)}">
+        <div class="pc-top">
+          <input type="checkbox" class="row-check" data-sel-project="${esc(p.id)}" aria-label="${esc(title)}" ${checked ? 'checked' : ''}>
+          <div class="pc-thumb">${img ? `<img src="${esc(img)}" alt="">` : esc((title[0] || 'P').toUpperCase())}</div>
+          <div class="pc-heading">
+            <strong dir="auto">${esc(title)}</strong>
+            <small dir="auto">${esc(sub)}</small>
+            <div class="pc-chips">${chips}
+            </div>
+          </div>
+          <div class="pc-order">
+            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="-1" ${idx <= 0 ? 'disabled' : ''} title="${esc(tUI('Move up'))}">↑</button>
+            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="1" ${idx >= state.projects.length - 1 ? 'disabled' : ''} title="${esc(tUI('Move down'))}">↓</button>
+          </div>
+        </div>
+        <div class="pc-client muted">
+          <strong>${esc(tUI('Client'))}:</strong> ${esc(p.client_name || p.company || '—')}${p.company && p.client_name ? ` · ${esc(p.company)}` : ''}${p.client_email ? ` · <span dir="ltr">${esc(p.client_email)}</span>` : ''}${Number(p.budget || 0) > 0 ? ` · ${esc(fmtMoney(p.budget, cur))}` : ''}
+        </div>
+        ${controls}
+        <div class="pc-toggles">
+          <label><input type="checkbox" data-proj-featured="${esc(p.id)}" ${p.featured ? 'checked' : ''}> ${esc(tUI('Featured'))}</label>
+        </div>
+        <div class="pc-actions">${actions}
         </div>
       </article>`;
     }).join('');
@@ -1392,10 +1496,16 @@
       if (blockIfPreview('projects')) return;
       openInvoiceModal(null, b.dataset.invoiceProject);
     }));
+    grid.querySelectorAll('[data-proj-finish]').forEach(b => b.addEventListener('click', () => setProjectCompleted(b.dataset.projFinish, true)));
+    grid.querySelectorAll('[data-proj-publish]').forEach(b => b.addEventListener('click', () => {
+      const p = findP(b.dataset.projPublish);
+      if (p) setProjectPublished(p.id, p.published === false);
+    }));
+    grid.querySelectorAll('[data-proj-reopen]').forEach(b => b.addEventListener('click', () => setProjectCompleted(b.dataset.projReopen, false)));
     grid.querySelectorAll('[data-sel-project]').forEach(c => c.addEventListener('change', () => {
       const id = String(c.dataset.selProject);
       if (c.checked) state.selected.projects.add(id); else state.selected.projects.delete(id);
-      updateBulkBar('projects', 'projectBulkBar');
+      updateProjectBulkBar();
       updateProjectSelectAll();
     }));
 
@@ -1508,24 +1618,6 @@
         }
       });
     }));
-    grid.querySelectorAll('[data-proj-published]').forEach(c => c.addEventListener('change', () => {
-      const p = findP(c.dataset.projPublished); if (!p) return;
-      if (blockIfPreview('projects')) { c.checked = p.published !== false; return; }
-      const val = c.checked;
-      saveInline(async () => {
-        try {
-          await DB.update('projects', p.id, { published: val });
-          p.published = val;
-          showGlobalStatus('success', tUI('Saved'));
-          renderProjects();
-          renderDashboard();
-        } catch (e) {
-          c.checked = p.published !== false;
-          showGlobalStatus('error', 'Failed: ' + (e.message || e));
-          throw e;
-        }
-      });
-    }));
   }
 
   function openProjectModal(project) {
@@ -1535,8 +1627,25 @@
     const myPortalLink = (isEdit && state.lastGeneratedLink && String(state.lastGeneratedLink.projectId)===String(project.id)) ? state.lastGeneratedLink.url : '';
     const statusOpts = [['inquiry','Inquiry'],['quoted','Quoted'],['deposit_paid','Deposit paid'],['in_progress','In progress'],['delivered','Delivered'],['completed','Completed'],['on_hold','On hold'],['cancelled','Cancelled']];
     const currOpts = ['DZD','USD','EUR','GBP'];
+    const featObj = (p.features && typeof p.features === 'object' && !Array.isArray(p.features)) ? p.features : { ar: Array.isArray(p.features) ? p.features : [], en: [], fr: [] };
+    const featArText = (featObj.ar || []).join('\n');
+    const lcBox = isEdit ? `
+        <div class="lc-box${p.is_completed ? ' done' : ''}">
+          <div class="lc-info">
+            <strong>${esc(tUI(p.is_completed ? 'Completed project' : 'In-progress project'))}</strong>
+            <span class="muted">${esc(p.is_completed ? (p.published !== false ? tUI('Published on the site') : tUI('Unpublished')) : tUI('In-progress project: hidden from the public site. The client follows it via the secret tracking link.'))}</span>
+          </div>
+          <div class="lc-actions">
+            ${!p.is_completed
+              ? `<button type="button" class="btn btn-outline btn-sm" id="p_finish">✓ ${esc(tUI('Finish project'))}</button>`
+              : `<button type="button" class="btn btn-outline btn-sm" id="p_publish">${esc(tUI(p.published !== false ? 'Unpublish' : 'Publish to site'))}</button>
+                 <button type="button" class="btn btn-outline btn-sm" id="p_reopen">${esc(tUI('Return to in progress'))}</button>`}
+          </div>
+        </div>` : '';
     openModal(isEdit ? 'Edit project' : 'Add project', `
       <form id="projectForm" class="stack">
+        ${lcBox}
+        <p class="muted ar-hint">${esc(tUI('Write once in Arabic — the site translates to EN/FR automatically.'))}</p>
         <div class="form-grid">
           <div class="field"><label>Slug (URL id)</label><input class="input" id="p_slug" value="${esc(p.slug)}" placeholder="my-project"></div>
           <div class="field"><label>Category</label>
@@ -1549,39 +1658,27 @@
               ${['web','mobile'].map(c => `<option value="${c}" ${(p.type || (p.category==='mobile'?'mobile':'web'))===c?'selected':''}>${c === 'mobile' ? 'Mobile (phone frame)' : 'Web/Desktop (laptop frame)'}</option>`).join('')}
             </select>
           </div>
-          <div class="field"><label>Title (EN)</label><input class="input" id="p_title_en" value="${esc(pick(p.title,'en'))}"></div>
-          <div class="field"><label>Title (FR)</label><input class="input" id="p_title_fr" value="${esc(pick(p.title,'fr'))}"></div>
-          <div class="field full"><label>Title (AR)</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar'))}"></div>
+          <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}"></div>
 
-          <div class="field full"><label>Short description (EN)</label><textarea class="textarea" id="p_short_en" rows="2">${esc(pick(p.short_description,'en'))}</textarea></div>
-          <div class="field full"><label>Short description (FR)</label><textarea class="textarea" id="p_short_fr" rows="2">${esc(pick(p.short_description,'fr'))}</textarea></div>
-          <div class="field full"><label>Short description (AR)</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl">${esc(pick(p.short_description,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Short description (Arabic)'))}</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl">${esc(pick(p.short_description,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Full description (Arabic)'))}</label><textarea class="textarea" id="p_full_ar" rows="4" dir="rtl">${esc(pick(p.full_description,'ar'))}</textarea></div>
 
-          <div class="field full"><label>Full description (EN)</label><textarea class="textarea" id="p_full_en" rows="4">${esc(pick(p.full_description,'en'))}</textarea></div>
-          <div class="field full"><label>Full description (FR)</label><textarea class="textarea" id="p_full_fr" rows="4">${esc(pick(p.full_description,'fr'))}</textarea></div>
-          <div class="field full"><label>Full description (AR)</label><textarea class="textarea" id="p_full_ar" rows="4" dir="rtl">${esc(pick(p.full_description,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Problem (Arabic)'))}</label><textarea class="textarea" id="p_problem_ar" rows="2" dir="rtl">${esc(pick(p.problem,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Solution (Arabic)'))}</label><textarea class="textarea" id="p_solution_ar" rows="2" dir="rtl">${esc(pick(p.solution,'ar'))}</textarea></div>
 
-          <div class="field full"><label>Problem (EN)</label><textarea class="textarea" id="p_problem_en" rows="2">${esc(pick(p.problem,'en'))}</textarea></div>
-          <div class="field full"><label>Problem (FR)</label><textarea class="textarea" id="p_problem_fr" rows="2">${esc(pick(p.problem,'fr'))}</textarea></div>
-          <div class="field full"><label>Problem (AR)</label><textarea class="textarea" id="p_problem_ar" rows="2" dir="rtl">${esc(pick(p.problem,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('My role (Arabic)'))}</label><input class="input" id="p_role_ar" dir="rtl" value="${esc(pick(p.role,'ar'))}"></div>
+          <div class="field full"><label>${esc(tUI('Result / outcome (Arabic)'))}</label><textarea class="textarea" id="p_result_ar" rows="2" dir="rtl">${esc(pick(p.result,'ar'))}</textarea></div>
 
-          <div class="field full"><label>Solution (EN)</label><textarea class="textarea" id="p_solution_en" rows="2">${esc(pick(p.solution,'en'))}</textarea></div>
-          <div class="field full"><label>Solution (FR)</label><textarea class="textarea" id="p_solution_fr" rows="2">${esc(pick(p.solution,'fr'))}</textarea></div>
-          <div class="field full"><label>Solution (AR)</label><textarea class="textarea" id="p_solution_ar" rows="2" dir="rtl">${esc(pick(p.solution,'ar'))}</textarea></div>
-
-          <div class="field"><label>Role (EN)</label><input class="input" id="p_role_en" value="${esc(pick(p.role,'en'))}"></div>
-          <div class="field"><label>Role (FR)</label><input class="input" id="p_role_fr" value="${esc(pick(p.role,'fr'))}"></div>
-          <div class="field full"><label>Role (AR)</label><input class="input" id="p_role_ar" dir="rtl" value="${esc(pick(p.role,'ar'))}"></div>
-
-          <div class="field full"><label>Features (one per line)</label><textarea class="textarea" id="p_features" rows="4" placeholder="Feature 1\nFeature 2">${esc((p.features||[]).join('\n'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea></div>
           <div class="field full"><label>Tech stack (comma separated)</label><input class="input" id="p_stack" value="${esc((p.tech_stack||[]).join(', '))}" placeholder="Flutter, Firebase, Supabase"></div>
 
-          <div class="field full"><label>Image URL</label><div class="upload-row"><input class="input" id="p_image_url" value="${esc(p.image_url)}" placeholder="https://..."><input type="file" id="p_image_file" accept="image/*" class="file-input"><label for="p_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
+          <div class="field full"><label>${esc(tUI('Cover image'))}</label><div id="p_cover_mount"></div></div>
+          <div class="field full"><label>${esc(tUI('Gallery images'))}</label><div id="p_gallery_mount"></div></div>
+
           <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
           <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
           <div class="field"><label>Download URL</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://... (app/file download)"></div>
           <div class="field"><label>Video URL</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="YouTube / Vimeo / .mp4 URL"></div>
-          <div class="field full"><label>Gallery image URLs (one per line)</label><textarea class="textarea" id="p_gallery" rows="3" placeholder="https://...">${esc((p.gallery||[]).join('\n'))}</textarea></div>
 
           <div class="field full"><h3 style="margin:6px 0 0;">Client & finance</h3></div>
           <div class="field"><label>Client name</label><input class="input" id="p_client_name" value="${esc(p.client_name||'')}" placeholder="Client / person name"></div>
@@ -1596,15 +1693,41 @@
           <div class="field"><label>Start date</label><input class="input" id="p_start_date" type="date" value="${esc((p.start_date||'').slice(0,10))}"></div>
           <div class="field"><label>Deadline</label><input class="input" id="p_deadline" type="date" value="${esc((p.deadline||'').slice(0,10))}"></div>
           <div class="field full"><label>Internal notes (admin only)</label><textarea class="textarea" id="p_internal_notes" rows="2" placeholder="Private notes — never shown to the client">${esc(p.internal_notes||'')}</textarea></div>
+        </div>
 
-          <div class="field full"><label>Result / outcome (EN)</label><textarea class="textarea" id="p_result_en" rows="2">${esc(pick(p.result,'en'))}</textarea></div>
-          <div class="field full"><label>Result / outcome (FR)</label><textarea class="textarea" id="p_result_fr" rows="2">${esc(pick(p.result,'fr'))}</textarea></div>
-          <div class="field full"><label>Result / outcome (AR)</label><textarea class="textarea" id="p_result_ar" rows="2" dir="rtl">${esc(pick(p.result,'ar'))}</textarea></div>
+        <details class="tr-panel" id="p_tr_panel">
+          <summary>${esc(tUI('Auto-translation (EN / FR)'))}</summary>
+          <div class="tr-panel-body">
+            <div class="tr-head">
+              <span id="tr_status" class="form-status"></span>
+              <button type="button" class="btn btn-outline btn-sm" id="tr_retranslate">${esc(tUI('Retranslate'))}</button>
+            </div>
+            <p class="muted tr-note">${esc(tUI('Manual edits here are kept — retranslating overwrites them.'))}</p>
+            <div class="form-grid">
+              <div class="field"><label>${esc(tUI('English translation'))} — Title</label><input class="input" id="p_tr_title_en" dir="ltr"></div>
+              <div class="field"><label>${esc(tUI('French translation'))} — Title</label><input class="input" id="p_tr_title_fr" dir="ltr"></div>
+              <div class="field full"><label>EN — Short description</label><textarea class="textarea" id="p_tr_short_en" rows="2" dir="ltr"></textarea></div>
+              <div class="field full"><label>FR — Short description</label><textarea class="textarea" id="p_tr_short_fr" rows="2" dir="ltr"></textarea></div>
+              <div class="field full"><label>EN — Full description</label><textarea class="textarea" id="p_tr_full_en" rows="3" dir="ltr"></textarea></div>
+              <div class="field full"><label>FR — Full description</label><textarea class="textarea" id="p_tr_full_fr" rows="3" dir="ltr"></textarea></div>
+              <div class="field full"><label>EN — Problem</label><textarea class="textarea" id="p_tr_problem_en" rows="2" dir="ltr"></textarea></div>
+              <div class="field full"><label>FR — Problem</label><textarea class="textarea" id="p_tr_problem_fr" rows="2" dir="ltr"></textarea></div>
+              <div class="field full"><label>EN — Solution</label><textarea class="textarea" id="p_tr_solution_en" rows="2" dir="ltr"></textarea></div>
+              <div class="field full"><label>FR — Solution</label><textarea class="textarea" id="p_tr_solution_fr" rows="2" dir="ltr"></textarea></div>
+              <div class="field"><label>EN — Role</label><input class="input" id="p_tr_role_en" dir="ltr"></div>
+              <div class="field"><label>FR — Role</label><input class="input" id="p_tr_role_fr" dir="ltr"></div>
+              <div class="field"><label>EN — Result</label><input class="input" id="p_tr_result_en" dir="ltr"></div>
+              <div class="field"><label>FR — Result</label><input class="input" id="p_tr_result_fr" dir="ltr"></div>
+              <div class="field full"><label>EN — Features (one per line)</label><textarea class="textarea" id="p_tr_features_en" rows="3" dir="ltr"></textarea></div>
+              <div class="field full"><label>FR — Features (one per line)</label><textarea class="textarea" id="p_tr_features_fr" rows="3" dir="ltr"></textarea></div>
+            </div>
+          </div>
+        </details>
 
+        <div class="form-grid">
           <div class="field"><label>Sort order</label><input class="input" id="p_sort" type="number" value="${esc(p.sort_order ?? 0)}"></div>
           <div class="field" style="display:flex; gap:18px; align-items:flex-end; flex-wrap:wrap;">
             <label style="display:flex; gap:8px; align-items:center; margin:0;"><input type="checkbox" id="p_featured" ${p.featured?'checked':''}> Featured (home)</label>
-            <label style="display:flex; gap:8px; align-items:center; margin:0;"><input type="checkbox" id="p_published" ${p.published!==false?'checked':''}> Published</label>
           </div>
         </div>
 
@@ -1631,7 +1754,19 @@
     `);
 
     setupLangTabs(modalBody);
-    bindImagePreview('p_image_url');
+    // prefill the manual translation panel with existing EN/FR values
+    const setTr = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setTr('p_tr_title_en', pick(p.title, 'en')); setTr('p_tr_title_fr', pick(p.title, 'fr'));
+    setTr('p_tr_short_en', pick(p.short_description, 'en')); setTr('p_tr_short_fr', pick(p.short_description, 'fr'));
+    setTr('p_tr_full_en', pick(p.full_description, 'en')); setTr('p_tr_full_fr', pick(p.full_description, 'fr'));
+    setTr('p_tr_problem_en', pick(p.problem, 'en')); setTr('p_tr_problem_fr', pick(p.problem, 'fr'));
+    setTr('p_tr_solution_en', pick(p.solution, 'en')); setTr('p_tr_solution_fr', pick(p.solution, 'fr'));
+    setTr('p_tr_role_en', pick(p.role, 'en')); setTr('p_tr_role_fr', pick(p.role, 'fr'));
+    setTr('p_tr_result_en', pick(p.result, 'en')); setTr('p_tr_result_fr', pick(p.result, 'fr'));
+    setTr('p_tr_features_en', (featObj.en || []).join('\n')); setTr('p_tr_features_fr', (featObj.fr || []).join('\n'));
+    // device-only image uploaders (no URL fields)
+    const coverUp = mountImageUploader({ mount: 'p_cover_mount', inputId: 'p_cover_file', initial: p.image_url, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     // progress sync
     const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
     if (prgR && prgN) {
@@ -1639,10 +1774,10 @@
       prgR.addEventListener('input', () => syncFrom(prgR));
       prgN.addEventListener('input', () => syncFrom(prgN));
     }
-    // milestones editor
+    // milestones editor (Arabic titles; EN/FR translations are added automatically)
     const msWrap = $('#p_milestones_rows');
-    const normMs = (m) => typeof m === 'string' ? { title: m, done: false, due: '' } : { title: (typeof m.title === 'object' ? pick(m.title, state.adminLang) : (m.title || '')), done: !!m.done, due: (m.due || m.date || '').slice(0,10) };
-    const msRowHTML = (m) => `<div class="milestone-row"><input class="input ms-title" value="${esc(m.title)}" placeholder="e.g. Design approved"><input class="input ms-due" type="date" value="${esc(m.due||'')}"><label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="ms-done" ${m.done?'checked':''}> Done</label><button type="button" class="btn-icon danger ms-remove">×</button></div>`;
+    const normMs = (m) => typeof m === 'string' ? { title: { ar: m, en: '', fr: '' }, done: false, due: '' } : { title: (m.title && typeof m.title === 'object' ? m.title : { ar: m.title || '', en: '', fr: '' }), done: !!m.done, due: (m.due || m.date || '').slice(0,10) };
+    const msRowHTML = (m) => `<div class="milestone-row" data-en="${esc(m.title.en||'')}" data-fr="${esc(m.title.fr||'')}"><input class="input ms-title" dir="rtl" value="${esc(m.title.ar||'')}" placeholder="مثال: اعتماد التصميم"><input class="input ms-due" type="date" value="${esc(m.due||'')}"><label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="ms-done" ${m.done?'checked':''}> ${esc(tUI('Done'))}</label><button type="button" class="btn-icon danger ms-remove">×</button></div>`;
     const renderMsRows = (list) => { if (msWrap) msWrap.innerHTML = (list && list.length ? list : [{title:'',done:false,due:''}]).map(normMs).map(msRowHTML).join(''); bindMsRemove(); };
     const bindMsRemove = () => { if (!msWrap) return; msWrap.querySelectorAll('.ms-remove').forEach(b => b.addEventListener('click', () => { b.closest('.milestone-row').remove(); })); };
     renderMsRows(p.milestones);
@@ -1664,31 +1799,34 @@
     const portalCopy = $('#p_portal_copy');
     if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'Copied!'; setTimeout(()=>portalCopy.textContent='Copy link',1400); } catch(e){ showGlobalStatus('error','Copy failed'); } });
     $('#p_cancel').addEventListener('click', closeModal);
-    $('#p_image_file').addEventListener('change', (e) => handleUploadToInput(e, 'p_image_url', 'projects'));
     const collectProjectPayload = () => {
-      const slug = val('p_slug').trim() || slugify(val('p_title_en') || val('p_title_fr') || val('p_title_ar') || 'project');
+      const slug = val('p_slug').trim() || slugify(val('p_title_ar') || 'project');
+      const featAr = val('p_features').split('\n').map(s => s.trim()).filter(Boolean);
+      const featEn = val('p_tr_features_en').split('\n').map(s => s.trim()).filter(Boolean);
+      const featFr = val('p_tr_features_fr').split('\n').map(s => s.trim()).filter(Boolean);
       return {
         slug,
         category: val('p_category'),
         type: val('p_type') || 'web',
-        title: { en: val('p_title_en').trim(), fr: val('p_title_fr').trim(), ar: val('p_title_ar').trim() },
-        short_description: { en: val('p_short_en').trim(), fr: val('p_short_fr').trim(), ar: val('p_short_ar').trim() },
-        full_description: { en: val('p_full_en').trim(), fr: val('p_full_fr').trim(), ar: val('p_full_ar').trim() },
-        problem: { en: val('p_problem_en').trim(), fr: val('p_problem_fr').trim(), ar: val('p_problem_ar').trim() },
-        solution: { en: val('p_solution_en').trim(), fr: val('p_solution_fr').trim(), ar: val('p_solution_ar').trim() },
-        role: { en: val('p_role_en').trim(), fr: val('p_role_fr').trim(), ar: val('p_role_ar').trim() },
-        result: { en: val('p_result_en').trim(), fr: val('p_result_fr').trim(), ar: val('p_result_ar').trim() },
-        features: val('p_features').split('\n').map(s => s.trim()).filter(Boolean),
+        title: { ar: val('p_title_ar').trim(), en: val('p_tr_title_en').trim(), fr: val('p_tr_title_fr').trim() },
+        short_description: { ar: val('p_short_ar').trim(), en: val('p_tr_short_en').trim(), fr: val('p_tr_short_fr').trim() },
+        full_description: { ar: val('p_full_ar').trim(), en: val('p_tr_full_en').trim(), fr: val('p_tr_full_fr').trim() },
+        problem: { ar: val('p_problem_ar').trim(), en: val('p_tr_problem_en').trim(), fr: val('p_tr_problem_fr').trim() },
+        solution: { ar: val('p_solution_ar').trim(), en: val('p_tr_solution_en').trim(), fr: val('p_tr_solution_fr').trim() },
+        role: { ar: val('p_role_ar').trim(), en: val('p_tr_role_en').trim(), fr: val('p_tr_role_fr').trim() },
+        result: { ar: val('p_result_ar').trim(), en: val('p_tr_result_en').trim(), fr: val('p_tr_result_fr').trim() },
+        features: { ar: featAr, en: featEn.length ? featEn : (featObj.en || []), fr: featFr.length ? featFr : (featObj.fr || []) },
         tech_stack: val('p_stack').split(',').map(s => s.trim()).filter(Boolean),
-        image_url: val('p_image_url').trim(),
-        gallery: val('p_gallery').split('\n').map(s => s.trim()).filter(Boolean),
+        image_url: coverUp.get(),
+        gallery: galleryUp.get(),
         live_url: val('p_live').trim(),
         github_url: val('p_github').trim(),
         download_url: val('p_download').trim(),
         video_url: val('p_video').trim(),
         sort_order: Number(val('p_sort') || 0),
         featured: checked('p_featured'),
-        published: checked('p_published'),
+        published: p.published !== false,
+        is_completed: p.is_completed === true,
         client_name: val('p_client_name').trim(),
         client_email: val('p_client_email').trim(),
         client_phone: val('p_client_phone').trim(),
@@ -1701,21 +1839,98 @@
         start_date: val('p_start_date') || null,
         deadline: val('p_deadline') || null,
         internal_notes: val('p_internal_notes').trim(),
-        milestones: $$('#p_milestones_rows .milestone-row').map(row => ({ title: row.querySelector('.ms-title') ? row.querySelector('.ms-title').value.trim() : '', done: row.querySelector('.ms-done') ? row.querySelector('.ms-done').checked : false, due: row.querySelector('.ms-due') && row.querySelector('.ms-due').value ? row.querySelector('.ms-due').value : null })).filter(m => m.title),
+        milestones: $$('#p_milestones_rows .milestone-row').map(row => ({
+          title: {
+            ar: row.querySelector('.ms-title') ? row.querySelector('.ms-title').value.trim() : '',
+            en: row.dataset.en || '',
+            fr: row.dataset.fr || '',
+          },
+          done: row.querySelector('.ms-done') ? row.querySelector('.ms-done').checked : false,
+          due: row.querySelector('.ms-due') && row.querySelector('.ms-due').value ? row.querySelector('.ms-due').value : null,
+        })).filter(m => m.title.ar),
       };
+    };
+    // translation context: tracks what has already been translated
+    const msPrev = Array.isArray(p.milestones) ? p.milestones : [];
+    const lastInit = {};
+    for (const f of TR_TEXT_FIELDS) {
+      const obj = p[f[0]];
+      const has = obj && typeof obj === 'object' && ((String(obj.en || '').trim()) || (String(obj.fr || '').trim()));
+      lastInit[f[0]] = has ? String(pick(obj, 'ar') || '').trim() : undefined;
+    }
+    lastInit.features = ((featObj.en || []).length || (featObj.fr || []).length) ? featArText : undefined;
+    lastInit.milestones = msPrev.some(m => m && m.title && typeof m.title === 'object' && ((String(m.title.en || '').trim()) || (String(m.title.fr || '').trim())))
+      ? msPrev.map(m => (m.title && typeof m.title === 'object') ? (m.title.ar || '') : (m.title || '')).join('\n')
+      : undefined;
+    projectTrCtx = {
+      id: () => (modalAutoSaver ? modalAutoSaver.id : null),
+      last: lastInit,
+      collect: () => ({
+        title: val('p_title_ar'), short_description: val('p_short_ar'), full_description: val('p_full_ar'),
+        problem: val('p_problem_ar'), solution: val('p_solution_ar'), role: val('p_role_ar'), result: val('p_result_ar'),
+        features: val('p_features').split('\n').map(s => s.trim()).filter(Boolean),
+        milestones: $$('#p_milestones_rows .milestone-row').map(r => r.querySelector('.ms-title') ? r.querySelector('.ms-title').value.trim() : '').filter(s => s),
+      }),
+      fillPanel: (tr, featTr) => {
+        for (const f of TR_TEXT_FIELDS) {
+          if (!tr[f[0]]) continue;
+          const enEl = document.getElementById(f[2]), frEl = document.getElementById(f[3]);
+          if (enEl && document.activeElement !== enEl) enEl.value = tr[f[0]].en || '';
+          if (frEl && document.activeElement !== frEl) frEl.value = tr[f[0]].fr || '';
+        }
+        if (featTr) {
+          const en = document.getElementById('p_tr_features_en'), fr = document.getElementById('p_tr_features_fr');
+          if (en && document.activeElement !== en) en.value = (featTr.en || []).filter(Boolean).join('\n');
+          if (fr && document.activeElement !== fr) fr.value = (featTr.fr || []).filter(Boolean).join('\n');
+        }
+      },
     };
     modalAutoSaver = createModalAutoSave({
       table: 'projects',
       item: isEdit ? project : null,
       collect: collectProjectPayload,
-      validate: (payload) => (!payload.title.en && !payload.title.fr && !payload.title.ar) ? 'Title is required (at least one language).' : null,
-      minimum: () => !!(val('p_title_en').trim() || val('p_title_fr').trim() || val('p_title_ar').trim()),
-      createHint: tUI('Type a project title to create and save it automatically.'),
+      validate: (payload) => !payload.title.ar ? tUI('Arabic title is required.') : null,
+      minimum: () => !!val('p_title_ar').trim(),
+      createHint: tUI('Type an Arabic project title to create and save it automatically.'),
       reload: loadProjects,
       statusId: 'p_status',
-      onCreated: () => { const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); },
+      onCreated: () => { const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); queueProjectTranslation(900); },
+      afterSave: () => queueProjectTranslation(900),
     });
     modalAutoSaver.bind();
+    modalBody.addEventListener('input', (e) => {
+      if (!projectTrCtx) return;
+      const tgt = e.target;
+      if (!tgt || !tgt.id) return;
+      if (/^p_(title|short|full|problem|solution|role|result)_ar$/.test(tgt.id) || tgt.id === 'p_features' || (tgt.classList && tgt.classList.contains('ms-title'))) {
+        queueProjectTranslation();
+      }
+    });
+    const reTrBtn = document.getElementById('tr_retranslate');
+    if (reTrBtn) reTrBtn.addEventListener('click', () => runProjectTranslation(true));
+    // lifecycle actions inside the modal
+    const finBtn = document.getElementById('p_finish');
+    if (finBtn) finBtn.addEventListener('click', async () => {
+      const id = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
+      if (!id) return;
+      await setProjectCompleted(id, true);
+      if (modal.classList.contains('show')) closeModal();
+    });
+    const pubBtn = document.getElementById('p_publish');
+    if (pubBtn) pubBtn.addEventListener('click', async () => {
+      const id = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
+      if (!id) return;
+      const cur = projectById(id);
+      await setProjectPublished(id, !(cur && cur.published !== false));
+      if (modal.classList.contains('show')) closeModal();
+    });
+    const reBtn = document.getElementById('p_reopen');
+    if (reBtn) reBtn.addEventListener('click', async () => {
+      const id = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
+      if (!id) return;
+      await setProjectCompleted(id, false);
+      if (modal.classList.contains('show')) closeModal();
+    });
     if (msWrap) msWrap.addEventListener('click', (e) => {
       if (e.target && e.target.classList.contains('ms-remove') && modalAutoSaver) setTimeout(() => modalAutoSaver && modalAutoSaver.onChange(), 0);
     });
@@ -1725,6 +1940,8 @@
       modalAutoSaver.onChange();
       await modalAutoSaver.flushNow();
     });
+    // fill any missing EN/FR translations shortly after opening
+    if (isEdit) queueProjectTranslation(1200);
   }
 
   async function deleteProject(id) {
@@ -1741,20 +1958,282 @@
       .replace(/^-+|-+$/g, '') || ('project-' + Date.now());
   }
 
-  async function handleUploadToInput(e, inputId, folder) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!canWrite()) { showGlobalStatus('error', 'Configure Supabase first to upload images.'); return; }
+  // ---------- Device-only image uploads (no URL fields) ----------
+  const IMG_TYPES = /^image\/(jpeg|png|webp|gif|svg\+xml|avif)$/i;
+  async function uploadDeviceImage(file, folder) {
+    if (!IMG_TYPES.test(file.type || '')) throw new Error(tUI('Files must be images (JPG/PNG/WebP/GIF/SVG).'));
+    if (file.size > 8 * 1024 * 1024) throw new Error(tUI('Image is too large (max 8MB).'));
+    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    const prepared = (DB.compressImage && !/^(image\/gif|image\/svg\+xml)$/.test(file.type)) ? await DB.compressImage(file) : file;
+    return await DB.uploadImage(prepared, folder || 'uploads');
+  }
+  function mountImageUploader(opts) {
+    const root = typeof opts.mount === 'string' ? document.getElementById(opts.mount) : opts.mount;
+    if (!root) return { get: () => '', set: () => {}, clear: () => {} };
+    let url = opts.initial || '';
+    const inputId = opts.inputId || ('up_' + Math.random().toString(36).slice(2, 8));
+    const render = () => {
+      root.innerHTML = `
+        <div class="img-up${url ? ' has-img' : ''}">
+          <input type="file" id="${inputId}" accept="image/*" class="file-input">
+          <div class="img-up-frame">${url ? `<img src="${esc(url)}" alt="">` : `<span class="img-up-empty">${esc(opts.emptyLabel || tUI('No image yet'))}</span>`}</div>
+          <div class="img-up-actions">
+            <label class="btn btn-outline btn-sm" for="${inputId}">📁 ${esc(opts.buttonLabel || tUI('Choose image'))}</label>
+            ${url ? `<button type="button" class="btn btn-outline btn-sm" data-up-remove>${esc(tUI('Remove'))}</button>` : ''}
+          </div>
+        </div>`;
+      root.querySelector('#' + inputId).addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          showGlobalStatus('', tUI('Uploading...'));
+          const out = await uploadDeviceImage(file, opts.folder);
+          url = out;
+          render();
+          showGlobalStatus('success', tUI('Image uploaded.'));
+          if (opts.onChange) opts.onChange(url);
+        } catch (err) {
+          console.error(err);
+          showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
+        }
+      });
+      const rm = root.querySelector('[data-up-remove]');
+      if (rm) rm.addEventListener('click', () => { url = ''; render(); if (opts.onChange) opts.onChange(url); });
+    };
+    render();
+    return {
+      get: () => url,
+      set: (v) => { url = v || ''; render(); },
+      clear: () => { url = ''; render(); if (opts.onChange) opts.onChange(url); },
+    };
+  }
+  function mountGalleryUploader(opts) {
+    const root = typeof opts.mount === 'string' ? document.getElementById(opts.mount) : opts.mount;
+    if (!root) return { get: () => [], set: () => {} };
+    let urls = Array.isArray(opts.initial) ? opts.initial.filter(Boolean).slice() : [];
+    const inputId = opts.inputId || ('gal_' + Math.random().toString(36).slice(2, 8));
+    const render = () => {
+      root.innerHTML = `
+        <div class="img-up gallery">
+          <input type="file" id="${inputId}" accept="image/*" multiple class="file-input">
+          <div class="img-up-grid">
+            ${urls.map((u, i) => `<div class="img-up-cell"><img src="${esc(u)}" alt="" loading="lazy"><button type="button" class="img-up-x" data-gi-remove="${i}" aria-label="${esc(tUI('Remove'))}">×</button></div>`).join('')}
+            <label class="img-up-add" for="${inputId}" title="${esc(tUI('Choose images'))}">＋</label>
+          </div>
+        </div>`;
+      root.querySelector('#' + inputId).addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (!files.length) return;
+        let uploaded = 0;
+        try {
+          for (const file of files) {
+            showGlobalStatus('', tUI('Uploading...') + ` (${uploaded + 1}/${files.length})`);
+            urls.push(await uploadDeviceImage(file, opts.folder || 'projects'));
+            uploaded++;
+          }
+          render();
+          showGlobalStatus('success', tUI('Image uploaded.'));
+        } catch (err) {
+          console.error(err);
+          render();
+          showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
+        }
+        if (uploaded && opts.onChange) opts.onChange(urls.slice());
+      });
+      root.querySelectorAll('[data-gi-remove]').forEach(b => b.addEventListener('click', () => {
+        urls.splice(Number(b.dataset.giRemove), 1);
+        render();
+        if (opts.onChange) opts.onChange(urls.slice());
+      }));
+    };
+    render();
+    return { get: () => urls.slice(), set: (list) => { urls = Array.isArray(list) ? list.filter(Boolean).slice() : []; render(); } };
+  }
+
+  // ---------- Project lifecycle: in-progress vs completed ----------
+  function isProjectCompleted(p) { return !!(p && p.is_completed === true); }
+  async function setProjectCompleted(id, value) {
+    if (blockIfPreview('projects')) return;
+    const p = projectById(id);
+    if (!p) return;
+    if (value) {
+      if (!(await confirmDialog(tUI('Finish this project? It moves to Completed with progress 100% and stays hidden until you publish it.'), tUI('Finish project')))) return;
+    } else {
+      if (!(await confirmDialog(tUI('Return this project to in-progress? It will be hidden from the public site.'), tUI('Return to in progress')))) return;
+    }
     try {
-      showGlobalStatus('', 'Uploading image...');
-      const url = await DB.uploadImage(file, folder);
-      const input = document.getElementById(inputId);
-      if (input) { input.value = url; input.dispatchEvent(new Event('input',{bubbles:true})); }
-      showGlobalStatus('success', 'Image uploaded.');
-    } catch (err) {
-      console.error(err);
-      showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
-    } finally { e.target.value = ''; }
+      const patch = value
+        ? { is_completed: true, status: 'completed', progress_percent: 100, published: false }
+        : { is_completed: false, published: false, status: 'in_progress' };
+      await DB.update('projects', id, patch);
+      Object.assign(p, patch);
+      showGlobalStatus('success', tUI(value ? 'Project completed and moved to Completed.' : 'Project returned to in-progress.'));
+      await loadProjects();
+      renderDashboard();
+    } catch (e) {
+      console.error(e);
+      showGlobalStatus('error', 'Failed: ' + (e.message || e));
+    }
+  }
+  async function setProjectPublished(id, value) {
+    if (blockIfPreview('projects')) return;
+    const p = projectById(id);
+    if (!p) return;
+    if (value && !isProjectCompleted(p) && !state.missingIsCompleted) {
+      showGlobalStatus('error', tUI('Only completed projects can be published.'));
+      return;
+    }
+    if (!(await confirmDialog(tUI(value ? 'Publish this project to the public site?' : 'Unpublish this project? Visitors will not see it anymore.'), tUI(value ? 'Publish to site' : 'Unpublish')))) return;
+    try {
+      await DB.update('projects', id, { published: value });
+      p.published = value;
+      showGlobalStatus('success', tUI(value ? 'Project published.' : 'Project unpublished.'));
+      renderProjects();
+      renderDashboard();
+    } catch (e) {
+      console.error(e);
+      showGlobalStatus('error', 'Failed: ' + (e.message || e));
+    }
+  }
+  async function projectBulkAction(action) {
+    if (blockIfPreview('projects')) return;
+    const ids = Array.from(state.selected.projects);
+    if (!ids.length) return;
+    try {
+      if (action === 'delete') {
+        if (!(await confirmDialog(`Delete ${ids.length} selected item(s)? This cannot be undone.`, 'Delete'))) return;
+        await DB.bulkDelete('projects', ids);
+      } else if (action === 'finish') {
+        if (!(await confirmDialog(tUI('Finish the selected project(s)? They will move to Completed and stay hidden until you publish them.'), tUI('Finish selected')))) return;
+        await DB.bulkUpdate('projects', ids, { is_completed: true, status: 'completed', progress_percent: 100, published: false });
+      } else if (action === 'publish') {
+        const targets = state.projects.filter(p => ids.includes(String(p.id)) && (isProjectCompleted(p) || state.missingIsCompleted)).map(p => String(p.id));
+        if (!targets.length) { showGlobalStatus('error', tUI('Only completed projects can be published.')); return; }
+        await DB.bulkUpdate('projects', targets, { published: true });
+      } else if (action === 'unpublish') {
+        await DB.bulkUpdate('projects', ids, { published: false });
+      }
+      state.selected.projects.clear();
+      showGlobalStatus('success', action === 'delete' ? 'Deleted selected.' : tUI('Selected projects updated.'));
+      await loadProjects();
+      renderDashboard();
+    } catch (e) {
+      console.error(e);
+      showGlobalStatus('error', 'Bulk action failed: ' + (e.message || e));
+    }
+  }
+
+  // ---------- Auto-translation (Arabic -> EN / FR) ----------
+  const TR_TEXT_FIELDS = [
+    ['title', 'p_title_ar', 'p_tr_title_en', 'p_tr_title_fr'],
+    ['short_description', 'p_short_ar', 'p_tr_short_en', 'p_tr_short_fr'],
+    ['full_description', 'p_full_ar', 'p_tr_full_en', 'p_tr_full_fr'],
+    ['problem', 'p_problem_ar', 'p_tr_problem_en', 'p_tr_problem_fr'],
+    ['solution', 'p_solution_ar', 'p_tr_solution_en', 'p_tr_solution_fr'],
+    ['role', 'p_role_ar', 'p_tr_role_en', 'p_tr_role_fr'],
+    ['result', 'p_result_ar', 'p_tr_result_en', 'p_tr_result_fr'],
+  ];
+  let projectTrCtx = null;
+  let projectTrTimer = null;
+  function queueProjectTranslation(delay = 1400) {
+    clearTimeout(projectTrTimer);
+    projectTrTimer = setTimeout(() => { runProjectTranslation(false).catch(() => {}); }, delay);
+  }
+  function trStatus(kind, msg) {
+    const el = document.getElementById('tr_status');
+    if (!el) return;
+    el.className = 'form-status show' + (kind ? ' ' + kind : '');
+    el.textContent = msg || '';
+  }
+  async function runProjectTranslation(force) {
+    const T = window.R1Translate;
+    const ctx = projectTrCtx;
+    if (!T || !ctx || !state.user || !canWrite()) return;
+    const id = ctx.id();
+    if (!id) return;
+    const sources = ctx.collect();
+    const todo = [];
+    for (const f of TR_TEXT_FIELDS) {
+      const src = String(sources[f[0]] || '').trim();
+      if (!src) continue;
+      if (!force && ctx.last[f[0]] === src) continue;
+      todo.push({ key: f[0], src });
+    }
+    const featLines = sources.features;
+    const featKey = featLines.join('\n');
+    const featTodo = featLines.length > 0 && (force || ctx.last.features !== featKey);
+    const msLines = sources.milestones;
+    const msKey = msLines.join('\n');
+    const msTodo = msLines.some(s => s.trim()) && (force || ctx.last.milestones !== msKey);
+    if (!todo.length && !featTodo && !msTodo) {
+      trStatus(force ? 'success' : '', tUI(force ? 'Translation done' : 'Nothing new to translate.'));
+      return;
+    }
+    trStatus('', tUI('Translating...'));
+    const email = (state.user && state.user.email) || '';
+    try {
+      const tr = {};
+      for (const item of todo) {
+        tr[item.key] = {
+          en: await T.translate(item.src, 'ar', 'en', email),
+          fr: await T.translate(item.src, 'ar', 'fr', email),
+        };
+      }
+      let featTr = null;
+      if (featTodo) featTr = { en: await T.translateLines(featLines, 'ar', 'en', email), fr: await T.translateLines(featLines, 'ar', 'fr', email) };
+      let msTr = null;
+      if (msTodo) msTr = { en: await T.translateLines(msLines, 'ar', 'en', email), fr: await T.translateLines(msLines, 'ar', 'fr', email) };
+      // The owner may keep typing while we translate — skip stale results.
+      const now = ctx.collect();
+      const stale = todo.some(item => String(now[item.key] || '').trim() !== item.src)
+        || (featTodo && now.features.join('\n') !== featKey)
+        || (msTodo && now.milestones.join('\n') !== msKey);
+      if (stale) { queueProjectTranslation(700); return; }
+      const cur = projectById(id) || {};
+      const patch = {};
+      for (const f of TR_TEXT_FIELDS) {
+        const srcVal = String(now[f[0]] || '').trim();
+        const prev = cur[f[0]] && typeof cur[f[0]] === 'object' ? cur[f[0]] : {};
+        patch[f[0]] = {
+          ar: srcVal,
+          en: tr[f[0]] ? (tr[f[0]].en || '') : (prev.en || ''),
+          fr: tr[f[0]] ? (tr[f[0]].fr || '') : (prev.fr || ''),
+        };
+      }
+      const prevFeat = Array.isArray(cur.features) ? { ar: cur.features, en: [], fr: [] } : (cur.features && typeof cur.features === 'object' ? cur.features : { ar: [], en: [], fr: [] });
+      patch.features = {
+        ar: now.features,
+        en: featTr ? featTr.en : (prevFeat.en || []),
+        fr: featTr ? featTr.fr : (prevFeat.fr || []),
+      };
+      const curRows = $$('#p_milestones_rows .milestone-row');
+      const prevMs = Array.isArray(cur.milestones) ? cur.milestones : [];
+      if (msTr && curRows.length && curRows.length === now.milestones.length) {
+        patch.milestones = curRows.map((row, i) => {
+          const prevM = prevMs[i] || {};
+          const prevT = prevM.title && typeof prevM.title === 'object' ? prevM.title : { ar: typeof prevM.title === 'string' ? prevM.title : '', en: '', fr: '' };
+          const tAr = now.milestones[i];
+          return {
+            title: { ar: tAr, en: (tAr && msTr.en[i]) || (prevT.en || ''), fr: (tAr && msTr.fr[i]) || (prevT.fr || '') },
+            done: row.querySelector('.ms-done') ? row.querySelector('.ms-done').checked : false,
+            due: row.querySelector('.ms-due') && row.querySelector('.ms-due').value ? row.querySelector('.ms-due').value : null,
+          };
+        }).filter(m => m.title.ar);
+      }
+      await DB.update('projects', id, patch);
+      const rec = projectById(id);
+      if (rec) Object.assign(rec, patch);
+      for (const f of TR_TEXT_FIELDS) ctx.last[f[0]] = String(now[f[0]] || '').trim();
+      ctx.last.features = now.features.join('\n');
+      ctx.last.milestones = now.milestones.join('\n');
+      ctx.fillPanel(tr, featTr);
+      trStatus('success', tUI('Translation done'));
+    } catch (e) {
+      console.warn('Translation failed:', e);
+      trStatus('error', tUI('Translation failed — Arabic will be shown to visitors.'));
+    }
   }
 
   // ---------- Services ----------
@@ -2017,15 +2496,14 @@
         <div class="field full"><label>Description (EN)</label><textarea class="textarea" id="d_desc_en" rows="2">${esc(pick(d.description,'en'))}</textarea></div>
         <div class="field full"><label>Description (FR)</label><textarea class="textarea" id="d_desc_fr" rows="2">${esc(pick(d.description,'fr'))}</textarea></div>
         <div class="field full"><label>Description (AR)</label><textarea class="textarea" id="d_desc_ar" rows="2" dir="rtl">${esc(pick(d.description,'ar'))}</textarea></div>
-        <div class="field full"><label>Image URL</label><div class="upload-row"><input class="input" id="d_image_url" value="${esc(d.image_url||d.image||'')}" placeholder="https://..."><input type="file" id="d_image_file" accept="image/*" class="file-input"><label for="d_image_file" class="btn btn-outline btn-sm">Upload</label></div></div>
+        <div class="field full"><label>${esc(tUI('Design image'))}</label><div id="d_image_mount"></div></div>
         <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="d_published" ${d.published!==false?'checked':''}> Published</label></div>
       </div>
       <div id="d_status" class="form-status"></div>
     `, `<button class="btn btn-outline" id="d_cancel">Cancel</button><button class="btn btn-primary" id="d_save">Save</button>`);
     setupLangTabs(modalBody);
-    bindImagePreview('d_image_url');
+    const dImg = mountImageUploader({ mount: 'd_image_mount', inputId: 'd_image_file', initial: d.image_url || d.image || '', folder: 'designs', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     $('#d_cancel').addEventListener('click', closeModal);
-    $('#d_image_file').addEventListener('change', (e) => handleUploadToInput(e, 'd_image_url', 'designs'));
     modalAutoSaver = createModalAutoSave({
       table: 'designs',
       item: item || null,
@@ -2033,7 +2511,7 @@
         category: val('d_category').trim() || 'ui',
         sort_order: Number(val('d_sort') || 0),
         published: checked('d_published'),
-        image_url: val('d_image_url').trim(),
+        image_url: dImg.get(),
         title: { en: val('d_title_en').trim(), fr: val('d_title_fr').trim(), ar: val('d_title_ar').trim() },
         description: { en: val('d_desc_en').trim(), fr: val('d_desc_fr').trim(), ar: val('d_desc_ar').trim() },
       }),
@@ -2330,7 +2808,7 @@
     const now = new Date();
     const monthIncome = state.payments.filter(p => { const d = new Date(p.paid_at || p.created_at); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).reduce((s, p) => s + Number(p.amount || 0), 0);
     const outstanding = state.invoices.filter(i => invDerivedStatus(i) !== 'cancelled').reduce((s, i) => s + invRemaining(i), 0);
-    const pipeline = state.projects.filter(p => ['in_progress', 'deposit_paid', 'quoted'].includes(p.status)).reduce((s, p) => s + Number(p.budget || 0), 0);
+    const pipeline = state.projects.filter(p => !isProjectCompleted(p) && ['in_progress', 'deposit_paid', 'quoted'].includes(p.status)).reduce((s, p) => s + Number(p.budget || 0), 0);
     set('finTotalIncome', fmtMoney(totalIncome, cur));
     set('finMonthIncome', fmtMoney(monthIncome, cur));
     set('finOutstanding', fmtMoney(outstanding, cur));

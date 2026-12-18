@@ -47,7 +47,7 @@
         const res = await run(p);
         if (!res.error) return res;
         const col = this._missingColumn(res.error.message || '');
-        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','default_currency','invoice_prefix','tax_default_percent','total_amount','tax_percent','items'].find(c => (res.error.message||'').includes(c) && (c in p));
+        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','tax_default_percent','total_amount','tax_percent','items'].find(c => (res.error.message||'').includes(c) && (c in p));
         const drop = col && (col in p) ? col : known;
         if (!drop) return res;
         console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);
@@ -65,18 +65,40 @@
     async upsertSettings(settings) { return this.saveSettings(settings); },
 
     /* ---------- generic table helpers ---------- */
-    async getAll(table, { publishedOnly = true, orderBy = "sort_order", asc = true } = {}) {
+    async getAll(table, { publishedOnly = true, completedOnly = false, orderBy = "sort_order", asc = true } = {}) {
       if (this.enabled) {
         let q = sb.from(table).select("*");
         if (publishedOnly) q = q.eq("published", true);
+        if (completedOnly) q = q.eq("is_completed", true);
         if (orderBy) q = q.order(orderBy, { ascending: asc });
-        const { data, error } = await q;
+        let { data, error } = await q;
+        // Before the is_completed migration runs, the column does not exist.
+        // Retry without that filter so published projects stay visible (the
+        // RLS policy is the second safety layer after the migration).
+        if (error && completedOnly && this._missingColumn(error.message || '') === 'is_completed') {
+          console.warn('[DB] is_completed column missing — run supabase/upgrade-projects.sql');
+          const retry = await sb.from(table).select("*");
+          if (publishedOnly) { /* already applied to first query; reapply */ }
+          let q2 = sb.from(table).select("*");
+          if (publishedOnly) q2 = q2.eq("published", true);
+          if (orderBy) q2 = q2.order(orderBy, { ascending: asc });
+          const r2 = await q2;
+          data = r2.data; error = r2.error;
+        }
         if (!error && data) return data;
         console.warn(`[DB] getAll ${table}:`, error);
-        if (publishedOnly) return this._localTable(table);
+        if (publishedOnly) return this._filterLocal(this._localTable(table), { publishedOnly, completedOnly });
         throw error;
       }
-      return this._localTable(table);
+      return this._filterLocal(this._localTable(table), { publishedOnly, completedOnly });
+    },
+    // Local/demo fallback must respect the same visibility rules as RLS:
+    // in-progress (is_completed = false) projects never appear publicly.
+    _filterLocal(list, { publishedOnly, completedOnly }) {
+      let out = Array.isArray(list) ? list.slice() : [];
+      if (publishedOnly) out = out.filter(x => x && x.published !== false);
+      if (completedOnly) out = out.filter(x => x && x.is_completed !== false);
+      return out;
     },
     async insert(table, row) { return this.upsert(table, row); },
     async update(table, id, patch) {
@@ -270,9 +292,40 @@
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 40);
       const path = `${folder}/${Date.now()}-${safe}`;
       const { error } = await sb.storage.from("portfolio").upload(path, file, { upsert: false, cacheControl: "3600" });
-      if (error) throw error;
+      if (error) {
+        const msg = String(error.message || '');
+        if (/bucket/i.test(msg) && /not found/i.test(msg)) {
+          throw new Error('حزمة التخزين "portfolio" غير موجودة في Supabase — نفّذ supabase/setup.sql أو أنشئ الحزمة من لوحة Supabase → Storage. (' + msg + ')');
+        }
+        if (/row-level security|permission|unauthorized/i.test(msg)) {
+          throw new Error('رفض الرفع بسبب الصلاحيات — تأكد من تنفيذ سياسات التخزين في supabase/setup.sql وأنك مسجّل دخول كمسؤول. (' + msg + ')');
+        }
+        throw error;
+      }
       const { data } = sb.storage.from("portfolio").getPublicUrl(path);
       return data.publicUrl;
+    },
+
+    /* Shrink large photos in the browser before upload (faster site, smaller storage). */
+    async compressImage(file, { maxDim = 1800, quality = 0.85 } = {}) {
+      const type = file.type || '';
+      if (!/^image\/(jpeg|png|webp)$/.test(type)) return file;      // gif/svg: keep as-is
+      if (typeof file.size === 'number' && file.size < 350 * 1024) return file; // already small
+      try {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+        if (scale >= 1 && file.size < 1024 * 1024) return file;
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+        const outType = type === 'image/png' ? 'image/png' : 'image/webp';
+        const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('compress failed')), outType, quality));
+        if (!blob || blob.size >= file.size) return file;
+        const name = file.name.replace(/\.[^.]+$/, '') + (outType === 'image/png' ? '.png' : '.webp');
+        return new File([blob], name, { type: outType, lastModified: Date.now() });
+      } catch { return file; }
     },
 
     /* ---------- auth ---------- */
@@ -334,6 +387,7 @@
       out.category = out.category || 'web';
     out.type = out.type || (out.category === 'mobile' ? 'mobile' : 'web');
       out.published = out.published !== false;
+      out.is_completed = out.is_completed === true;
       out.featured = !!out.featured;
       out.client_name = out.client_name || '';
       out.client_email = out.client_email || '';

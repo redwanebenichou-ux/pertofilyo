@@ -87,8 +87,8 @@
     </div>`;
   }
   function projectRow(p, index) {
-    const title = I18n.pick(p.title);
-    const summary = I18n.pick(p.summary || p.short_description);
+    const title = I18n.pickProject(p.title);
+    const summary = I18n.pickProject(p.summary || p.short_description);
     const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
     const tech = (p.tech || p.tech_stack || []).slice(0, 5);
     return `<article class="project-row ${index % 2 ? 'reverse' : ''} reveal visible">

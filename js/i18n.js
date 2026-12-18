@@ -546,13 +546,29 @@
       if (typeof obj === "string") return obj;
       return obj[this.lang] || obj.en || obj.fr || obj.ar || "";
     },
-    pickArray(obj) {
+    // Project content: the owner writes Arabic first, so for projects the
+    // fallback order is visitor language -> Arabic -> EN -> FR. Only use this
+    // for project fields; keep pick() for the rest of the site content.
+    pickProject(obj) {
+      if (!obj) return "";
+      if (typeof obj === "string") return obj;
+      return obj[this.lang] || obj.ar || obj.en || obj.fr || "";
+    },
+    pickArray(obj, order) {
       if (!obj) return [];
       if (Array.isArray(obj)) return obj;
-      const v = obj[this.lang] || obj.en || obj.fr || obj.ar;
-      if (Array.isArray(v)) return v;
-      if (typeof v === "string") return v.split("\n").map(s => s.trim()).filter(Boolean);
+      if (typeof obj === "string") return obj.split("\n").map(s => s.trim()).filter(Boolean);
+      const seq = Array.isArray(order) && order.length ? order : [this.lang, "en", "fr", "ar"];
+      for (const k of seq) {
+        const v = obj[k];
+        if (Array.isArray(v) && v.length) return v;
+        if (typeof v === "string" && v.trim()) return v.split("\n").map(s => s.trim()).filter(Boolean);
+      }
       return [];
+    },
+    // Features list of a project: Arabic-first fallback order.
+    pickProjectArray(obj) {
+      return this.pickArray(obj, [this.lang, "ar", "en", "fr"]);
     },
   };
 
