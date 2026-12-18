@@ -54,7 +54,10 @@
       'No projects yet.':'لا توجد مشاريع بعد.','No invoices yet.':'لا توجد فواتير بعد.','No payments yet.':'لا توجد مدفوعات بعد.',
       'Subtotal':'المجموع الفرعي','Qty':'الكمية','Price':'السعر','Description':'البيان','Tax':'الضريبة','Edit invoice':'تعديل الفاتورة','New invoice':'فاتورة جديدة','Edit payment':'تعديل دفعة','Record payment':'تسجيل دفعة','Add item':'إضافة بند','Items':'البنود','Notes':'ملاحظات',
       'Generate client link':'توليد رابط العميل','Revoke link':'إلغاء الرابط','Copy link':'نسخ الرابط','Open tracking page':'فتح صفحة المتابعة',
-      'Daily work':'العمل اليومي','Website':'الموقع','System':'النظام','Quick actions':'إجراءات سريعة','Active projects':'مشاريع جارية','New messages':'رسائل جديدة','View all':'عرض الكل','All work statuses':'كل حالات العمل','Open':'فتح','Preview':'معاينة','Preview only':'معاينة فقط','View':'عرض','+ New project':'+ مشروع جديد','WhatsApp number missing':'رقم الواتساب مفقود','Open settings':'فتح الإعدادات','Site content is not in the database yet':'محتوى الموقع غير موجود في قاعدة البيانات بعد','Import current site content':'استيراد محتوى الموقع الحالي','No active projects. Create one with + New project.':'لا توجد مشاريع جارية. أنشئ واحداً بزر + مشروع جديد.','No unread messages.':'لا توجد رسائل جديدة.','No unpaid invoices.':'لا توجد فواتير مستحقة.','Progress saved.':'تم حفظ التقدم.','Status updated.':'تم تحديث الحالة.','Site content imported':'تم استيراد محتوى الموقع','Import partly failed.':'فشل استيراد بعض الصفوف — تحقق من الصلاحيات.','Preview only — import the current site content into the database first, then you can edit.':'وضع المعاينة فقط — استورد محتوى الموقع الحالي إلى قاعدة البيانات أولاً لتتمكن من التعديل.','Update progress':'تحديث التقدم',
+      'Daily work':'العمل اليومي','Website':'الموقع','System':'النظام','Quick actions':'إجراءات سريعة','Active projects':'مشاريع جارية','New messages':'رسائل جديدة','View all':'عرض الكل','All work statuses':'كل حالات العمل','Open':'فتح','Preview':'معاينة','Preview only':'معاينة فقط','View':'عرض','+ New project':'+ مشروع جديد','WhatsApp number missing':'رقم الواتساب مفقود','Open settings':'فتح الإعدادات','Site content is not in the database yet':'محتوى الموقع غير موجود في قاعدة البيانات بعد','Import current site content':'استيراد محتوى الموقع الحالي','No active projects. Create one with + New project.':'لا توجد مشاريع جارية. أنشئ واحداً بزر + مشروع جديد.','No unread messages.':'لا توجد رسائل جديدة.','No unpaid invoices.':'لا توجد فواتير مستحقة.','Progress saved.':'تم حفظ التقدم.','Status updated.':'تم تحديث الحالة.','Site content imported':'تم استيراد محتوى الموقع','Import partly failed.':'فشل استيراد بعض الصفوف — تحقق من الصلاحيات.','Preview only — import the current site content into the database first, then you can edit.':'وضع المعاينة فقط — استورد محتوى الموقع الحالي إلى قاعدة البيانات أولاً لتتمكن من التعديل.','Saving...':'جارٍ الحفظ…','Saved':'تم الحفظ','Unsaved changes':'تغييرات غير محفوظة','Auto-saved':'حُفظ تلقائيًا','Save failed — retry':'فشل الحفظ — إعادة المحاولة','All changes are saved automatically.':'كل التغييرات تُحفظ تلقائيًا.','Reset':'إعادة تعيين','All visibility':'كل حالات الظهور','All categories':'كل التصنيفات','Search title / slug / client...':'ابحث بالعنوان / الرابط / العميل...','Select all visible':'تحديد كل الظاهرين','More':'المزيد','Order':'الترتيب','Identity & branding':'الهوية والعلامة','Contact & social':'التواصل والشبكات','Finance defaults':'الإعدادات المالية','About / bio':'نبذة About','Save now':'حفظ الآن','Close':'إغلاق','Type':'النوع','Required field missing.':'حقل مطلوب ناقص.','Client name or project is required.':'اسم العميل أو المشروع مطلوب.','Update progress':'تحديث التقدم',
+      'Title is required (at least one language).':'العنوان مطلوب (لغة واحدة على الأقل).','Name is required.':'الاسم مطلوب.','Invoice number is required.':'رقم الفاتورة مطلوب.','Select an invoice.':'اختر فاتورة.','Amount must be greater than zero.':'يجب أن يكون المبلغ أكبر من صفر.',
+      'Type a project title to create and save it automatically.':'اكتب عنوان المشروع ليُنشأ ويُحفظ تلقائيًا.','Type a service title to create and save it automatically.':'اكتب عنوان الخدمة لإنشائها وحفظها تلقائيًا.','Type a technology name to create and save it automatically.':'اكتب اسم التقنية لإنشائها وحفظها تلقائيًا.','Type an experience title to create and save it automatically.':'اكتب عنوان الخبرة لإنشائها وحفظها تلقائيًا.','Type a design title to create and save it automatically.':'اكتب عنوان التصميم لإنشائه وحفظه تلقائيًا.','Enter a client name or pick a project to create and save the invoice automatically.':'أدخل اسم العميل أو اختر مشروعًا لإنشاء الفاتورة وحفظها تلقائيًا.','Select an invoice and enter an amount to record the payment automatically.':'اختر فاتورة وأدخل المبلغ لتسجيل الدفعة تلقائيًا.',
+      'Move up':'تحريك لأعلى','Move down':'تحريك لأسفل','Order updated.':'تم تحديث الترتيب.','selected':'محدد','Try clearing the search or filters.':'جرّب مسح البحث أو الفلاتر.','Click "+ Add project" to create your first project.':'اضغط «+ إضافة مشروع» لإنشاء أول مشروع.','No projects match your search/filter.':'لا توجد مشاريع تطابق البحث أو الفلتر.',
     },
     fr: {
       'Dashboard':'Tableau de bord','Settings':'Paramètres','Projects':'Projets','UI Designs':'Designs UI','Services':'Services','Technologies':'Technologies','Experience':'Expérience','Messages':'Messages','Site Content':'Contenu du site','Media Library':'Médiathèque','Finance':'Finance','View site':'Voir le site','Logout':'Se déconnecter','Admin Dashboard':'Administration','Admin':'Administration',
@@ -70,7 +73,10 @@
       'No projects yet.':'Aucun projet pour le moment.','No invoices yet.':'Aucune facture pour le moment.','No payments yet.':'Aucun paiement pour le moment.',
       'Subtotal':'Sous-total','Qty':'Qté','Price':'Prix','Description':'Désignation','Tax':'Taxe','Edit invoice':'Modifier la facture','New invoice':'Nouvelle facture','Edit payment':'Modifier le paiement','Record payment':'Enregistrer un paiement','Add item':'Ajouter une ligne','Items':'Lignes','Notes':'Notes',
       'Generate client link':'Générer le lien client','Revoke link':'Révoquer le lien','Copy link':'Copier le lien','Open tracking page':'Ouvrir le suivi',
-      'Daily work':'Travail quotidien','Website':'Site web','System':'Système','Quick actions':'Actions rapides','Active projects':'Projets actifs','New messages':'Nouveaux messages','View all':'Tout voir','All work statuses':'Tous les statuts de travail','Open':'Ouvrir','Preview':'Aperçu','Preview only':'Aperçu uniquement','View':'Voir','+ New project':'+ Nouveau projet','WhatsApp number missing':'Numéro WhatsApp manquant','Open settings':'Ouvrir les paramètres','Site content is not in the database yet':'Le contenu du site n’est pas encore dans la base','Import current site content':'Importer le contenu actuel du site','No active projects. Create one with + New project.':'Aucun projet actif. Créez-en un avec + Nouveau projet.','No unread messages.':'Aucun nouveau message.','No unpaid invoices.':'Aucune facture impayée.','Progress saved.':'Progression enregistrée.','Status updated.':'Statut mis à jour.','Site content imported':'Contenu du site importé','Import partly failed.':'Import partiel échoué — vérifiez les permissions.','Preview only — import the current site content into the database first, then you can edit.':'Aperçu uniquement — importez d’abord le contenu actuel du site dans la base de données.','Update progress':'Mettre à jour',
+      'Daily work':'Travail quotidien','Website':'Site web','System':'Système','Quick actions':'Actions rapides','Active projects':'Projets actifs','New messages':'Nouveaux messages','View all':'Tout voir','All work statuses':'Tous les statuts de travail','Open':'Ouvrir','Preview':'Aperçu','Preview only':'Aperçu uniquement','View':'Voir','+ New project':'+ Nouveau projet','WhatsApp number missing':'Numéro WhatsApp manquant','Open settings':'Ouvrir les paramètres','Site content is not in the database yet':'Le contenu du site n’est pas encore dans la base','Import current site content':'Importer le contenu actuel du site','No active projects. Create one with + New project.':'Aucun projet actif. Créez-en un avec + Nouveau projet.','No unread messages.':'Aucun nouveau message.','No unpaid invoices.':'Aucune facture impayée.','Progress saved.':'Progression enregistrée.','Status updated.':'Statut mis à jour.','Site content imported':'Contenu du site importé','Import partly failed.':'Import partiel échoué — vérifiez les permissions.','Preview only — import the current site content into the database first, then you can edit.':'Aperçu uniquement — importez d’abord le contenu actuel du site dans la base de données.','Saving...':'Enregistrement…','Saved':'Enregistré','Unsaved changes':'Modifications non enregistrées','Auto-saved':'Enregistré automatiquement','Save failed — retry':'Échec — réessayer','All changes are saved automatically.':'Toutes les modifications sont enregistrées automatiquement.','Reset':'Réinitialiser','All visibility':'Toutes les visibilités','All categories':'Toutes les catégories','Search title / slug / client...':'Rechercher titre / slug / client...','Select all visible':'Tout sélectionner (visibles)','More':'Plus','Order':'Ordre','Identity & branding':'Identité & marque','Contact & social':'Contact & réseaux','Finance defaults':'Paramètres financiers','About / bio':'À propos / bio','Save now':'Enregistrer','Close':'Fermer','Type':'Type','Required field missing.':'Champ obligatoire manquant.','Client name or project is required.':'Le nom du client ou le projet est requis.','Update progress':'Mettre à jour',
+      'Title is required (at least one language).':'Le titre est requis (au moins une langue).','Name is required.':'Le nom est requis.','Invoice number is required.':'Le numéro de facture est requis.','Select an invoice.':'Sélectionnez une facture.','Amount must be greater than zero.':'Le montant doit être supérieur à zéro.',
+      'Type a project title to create and save it automatically.':'Saisissez un titre de projet pour le créer et l’enregistrer automatiquement.','Type a service title to create and save it automatically.':'Saisissez un titre de service pour le créer et l’enregistrer automatiquement.','Type a technology name to create and save it automatically.':'Saisissez un nom de technologie pour le créer et l’enregistrer automatiquement.','Type an experience title to create and save it automatically.':'Saisissez un titre d’expérience pour le créer et l’enregistrer automatiquement.','Type a design title to create and save it automatically.':'Saisissez un titre de design pour le créer et l’enregistrer automatiquement.','Enter a client name or pick a project to create and save the invoice automatically.':'Saisissez un client ou choisissez un projet pour créer et enregistrer la facture automatiquement.','Select an invoice and enter an amount to record the payment automatically.':'Sélectionnez une facture et saisissez un montant pour enregistrer le paiement automatiquement.',
+      'Move up':'Monter','Move down':'Descendre','Order updated.':'Ordre mis à jour.','selected':'sélectionné(s)','Try clearing the search or filters.':'Essayez de vider la recherche ou les filtres.','Click "+ Add project" to create your first project.':'Cliquez sur « + Ajouter un projet » pour créer votre premier projet.','No projects match your search/filter.':'Aucun projet ne correspond à la recherche ou au filtre.',
     },
   };
   const VIEW_TITLES = {
@@ -82,14 +88,22 @@
   function translateStatic(root) {
     const scope = root || document.body; if (!scope || !scope.querySelectorAll) return;
     const dict = UI_TEXT[state.adminLang] || {};
+    // If the element already holds text produced by tUI() in the current
+    // language, never capture it as the English source (that would make
+    // switching back to English restore the wrong language later).
+    const translated = state.adminLang === 'en' ? null : new Set(Object.values(dict));
     scope.querySelectorAll('*').forEach(el => {
       if (el.children.length === 0) {
         const raw = el.textContent;
         if (raw && raw.trim()) {
-          if (el.dataset.enText === undefined) el.dataset.enText = raw;
-          const en = el.dataset.enText.trim();
-          if (state.adminLang === 'en') el.textContent = el.dataset.enText;
-          else if (dict[en] !== undefined) el.textContent = dict[en];
+          if (el.dataset.enText === undefined) {
+            if (!translated || !translated.has(raw.trim())) el.dataset.enText = raw;
+          }
+          if (el.dataset.enText !== undefined) {
+            const en = el.dataset.enText.trim();
+            if (state.adminLang === 'en') el.textContent = el.dataset.enText;
+            else if (dict[en] !== undefined) el.textContent = dict[en];
+          }
         }
       }
       if ('placeholder' in el && el.placeholder) {
@@ -129,6 +143,9 @@
     }
     translateStatic(document.body);
     refreshViewTitle();
+    if (saveInd && saveInd.dataset.state && saveInd.dataset.state !== 'idle') {
+      setSaveIndicator(saveInd.dataset.state, saveInd.dataset.state === 'error' ? lastFailedSave ? new Error(saveInd.title) : null : undefined);
+    }
   }
   function fmtMoney(amount, currency) {
     const cur = currency || (state.settings && state.settings.default_currency) || 'DZD';
@@ -167,18 +184,197 @@
     loginStatus.textContent = msg;
   }
 
+  // ---------- Auto-save engine (changes are saved without pressing Save) ----------
+  const SAVE_DELAY = 600;
+  const pendingSaves = new Map();
+  let saveQueue = Promise.resolve();
+  let saveInFlight = 0;
+  let lastFailedSave = null;
+  const saveInd = document.getElementById('saveIndicator');
+  const saveIndText = document.getElementById('saveIndicatorText');
+  function saveTimeLabel(d) {
+    try { return d.toLocaleTimeString(state.adminLang === 'ar' ? 'ar-DZ' : state.adminLang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); }
+    catch { return ''; }
+  }
+  function setSaveIndicator(kind, detail) {
+    if (!saveInd || !saveIndText) return;
+    const labels = { pending: tUI('Unsaved changes'), saving: tUI('Saving...'), saved: tUI('Saved'), error: tUI('Save failed — retry') };
+    const enLabels = { pending: 'Unsaved changes', saving: 'Saving...', saved: 'Saved', error: 'Save failed — retry' };
+    saveInd.dataset.state = kind;
+    saveIndText.dataset.enText = enLabels[kind] || '';
+    saveIndText.textContent = labels[kind] || '';
+    if (kind === 'saved') {
+      const when = detail instanceof Date ? detail : new Date();
+      saveInd.title = tUI('All changes are saved automatically.') + ' ' + saveTimeLabel(when);
+    } else if (kind === 'error') {
+      saveInd.title = detail && detail.message ? detail.message : tUI('Save failed — retry');
+    } else {
+      saveInd.title = labels[kind] || '';
+    }
+  }
+  if (saveInd) saveInd.addEventListener('click', () => {
+    if (lastFailedSave) { const fn = lastFailedSave; lastFailedSave = null; enqueueAutoSave(fn); }
+  });
+  function enqueueAutoSave(run) {
+    saveInFlight++;
+    setSaveIndicator('saving');
+    saveQueue = saveQueue.then(async () => {
+      try {
+        await run();
+        lastFailedSave = null;
+        if (saveInFlight === 1 && pendingSaves.size === 0) setSaveIndicator('saved', new Date());
+      } catch (err) {
+        console.error('Auto-save failed:', err);
+        lastFailedSave = run;
+        setSaveIndicator('error', err);
+        showGlobalStatus('error', tUI('Save failed — retry') + ': ' + (err && err.message ? err.message : err));
+      } finally {
+        saveInFlight = Math.max(0, saveInFlight - 1);
+      }
+    });
+    return saveQueue;
+  }
+  function scheduleAutoSave(key, run, delay = SAVE_DELAY) {
+    const existing = pendingSaves.get(key);
+    if (existing) clearTimeout(existing.timer);
+    const timer = setTimeout(() => {
+      const cur = pendingSaves.get(key);
+      if (!cur || cur.timer !== timer) return;
+      pendingSaves.delete(key);
+      enqueueAutoSave(run);
+    }, delay);
+    pendingSaves.set(key, { timer, run });
+    setSaveIndicator('pending');
+  }
+  function flushAutoSaveKey(key) {
+    const entry = pendingSaves.get(key);
+    if (!entry) return saveQueue;
+    clearTimeout(entry.timer);
+    pendingSaves.delete(key);
+    return enqueueAutoSave(entry.run);
+  }
+  async function flushAllPendingSaves() {
+    const keys = Array.from(pendingSaves.keys());
+    await Promise.all(keys.map(k => flushAutoSaveKey(k)));
+  }
+  function cancelAutoSave(key) {
+    const entry = pendingSaves.get(key);
+    if (entry) { clearTimeout(entry.timer); pendingSaves.delete(key); }
+  }
+  // Run an inline table/card change through the save indicator.
+  function saveInline(run) { return enqueueAutoSave(run); }
+  function resetSaveIndicatorIfIdle() {
+    if (saveInFlight === 0 && pendingSaves.size === 0 && !lastFailedSave) setSaveIndicator('idle');
+  }
+
+  // Modal forms: every edit is captured and saved automatically.
+  // - A new row is created as soon as the minimum fields exist (never on close).
+  // - Later edits update the same row by id (no duplicates).
+  // - Closing the modal flushes any debounced draft immediately.
+  let modalAutoSaver = null;
+  function createModalAutoSave(opts) {
+    const { table, item, collect, validate, minimum, createHint, reload, statusId, afterSave, onCreated } = opts;
+    let recordId = item && item.id ? item.id : null;
+    let pending = null;
+    const setStatus = (kind, msg) => {
+      const s = statusId ? document.getElementById(statusId) : null;
+      if (!s) return;
+      s.className = 'form-status show' + (kind ? ' ' + kind : '');
+      s.textContent = msg || '';
+    };
+    const write = async (payload) => {
+      if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+      if (isPreviewTable(table)) throw new Error(tUI('Preview only — import the current site content into the database first, then you can edit.'));
+      if (recordId) {
+        const res = await DB.update(table, recordId, payload);
+        if (res && res.id) recordId = res.id;
+      } else {
+        const res = await DB.insert(table, payload);
+        const row = Array.isArray(res) ? res[0] : res;
+        if (row && row.id) recordId = row.id;
+        else if (!row) throw new Error('Insert did not return the new row id.');
+        if (onCreated) { try { onCreated(recordId); } catch (e) { console.warn(e); } }
+        const footBtn = modalFoot ? modalFoot.querySelector('.btn-primary') : null;
+        if (footBtn) { footBtn.dataset.enText = 'Save now'; footBtn.textContent = tUI('Save now'); }
+      }
+      if (reload) { try { await reload(); } catch (e) { console.warn(e); } }
+      if (afterSave) { try { await afterSave(payload, recordId); } catch (e) { console.warn(e); } }
+      try { if (typeof renderDashboard === 'function') renderDashboard(); } catch {}
+    };
+    const runWrite = async (payload) => {
+      try {
+        await write(payload);
+        setStatus('success', tUI('Auto-saved'));
+      } catch (err) {
+        console.error(err);
+        setStatus('error', tUI('Save failed — retry') + ': ' + (err.message || err));
+        throw err;
+      }
+    };
+    const onChange = () => {
+      if (!state.user) return;
+      if (!canWrite()) { setStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
+      if (isPreviewTable(table)) { setStatus('error', tUI('Preview only — import the current site content into the database first, then you can edit.')); return; }
+      if (!recordId && minimum && !minimum()) {
+        pending = null;
+        cancelAutoSave('modal');
+        setStatus('', createHint || '');
+        return;
+      }
+      let payload;
+      try { payload = collect(); } catch (err) { setStatus('error', (err && err.message) || String(err)); return; }
+      const problem = validate ? validate(payload) : null;
+      if (problem) {
+        pending = null;
+        cancelAutoSave('modal');
+        setStatus('error', problem);
+        return;
+      }
+      pending = payload;
+      setStatus('', tUI('Saving...'));
+      scheduleAutoSave('modal', () => {
+        const p = pending; pending = null;
+        return runWrite(p);
+      });
+    };
+    const flushNow = () => {
+      if (!pending) return Promise.resolve();
+      const payload = pending; pending = null;
+      cancelAutoSave('modal');
+      return enqueueAutoSave(() => runWrite(payload));
+    };
+    const flushOnClose = () => {
+      if (!pending) return;
+      const payload = pending; pending = null;
+      cancelAutoSave('modal');
+      enqueueAutoSave(() => runWrite(payload));
+    };
+    const bind = () => {
+      modalBody.oninput = onChange;
+      modalBody.onchange = onChange;
+    };
+    return { bind, onChange, flushNow, flushOnClose, get id() { return recordId; } };
+  }
+
   function openModal(title, bodyHTML, footHTML) {
+    if (modalAutoSaver) { modalAutoSaver.flushOnClose(); modalAutoSaver = null; }
+    modalBody.oninput = null;
+    modalBody.onchange = null;
     const mc=document.getElementById('modalClose'); if(mc) mc.onclick=null;
     const mb=document.getElementById('modalBackdrop'); if(mb) mb.onclick=null;
     modalTitle.textContent = title;
+    modalTitle.dataset.enText = title;
     modalBody.innerHTML = bodyHTML;
     modalFoot.innerHTML = footHTML || '';
-    modalTitle.textContent = tUI(title);
     translateStatic(modal);
+    modalTitle.textContent = tUI(title);
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
   }
   function closeModal() {
+    if (modalAutoSaver) { modalAutoSaver.flushOnClose(); modalAutoSaver = null; }
+    modalBody.oninput = null;
+    modalBody.onchange = null;
     modal.classList.remove('show');
     document.body.style.overflow = '';
   }
@@ -263,7 +459,7 @@
       if (aOrder === bOrder) {
         for (let i=0;i<list.length;i++) { const it=list[i]; const target = i===idx? otherIdx : (i===otherIdx? idx : i); if (Number(it.sort_order||0)!==(target+1)*10) await DB.update(table, it.id, {sort_order:(target+1)*10}); }
       }
-      showGlobalStatus('success','Order updated.');
+      showGlobalStatus('success', tUI('Order updated.'));
       await reloadFn();
     } catch(e){ console.error(e); showGlobalStatus('error','Reorder failed: '+(e.message||e)); }
   }
@@ -271,7 +467,7 @@
     const bar = document.getElementById(barId); if(!bar) return;
     const n = state.selected[key].size;
     bar.classList.toggle('show', n>0);
-    const c = bar.querySelector('[data-bulk-count]'); if(c) c.textContent = n+' selected';
+    const c = bar.querySelector('[data-bulk-count]'); if(c) { c.dataset.enText = n + ' selected'; c.textContent = n + ' ' + tUI('selected'); }
   }
   function bindBulk(key, table, reloadFn) {
     const map = { projects:'projectBulkBar', designs:'designBulkBar', services:'serviceBulkBar', technologies:'techBulkBar', experiences:'expBulkBar' };
@@ -570,6 +766,7 @@
   }
 
   function switchView(name) {
+    flushAllPendingSaves();
     state.currentView = name;
     $$('#sidebarNav .nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
     $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + name));
@@ -655,20 +852,25 @@
       }).join('') : `<p class="muted">${esc(tUI('No active projects. Create one with + New project.'))}</p>`;
       dp.querySelectorAll('[data-daily-edit]').forEach(b => b.addEventListener('click', () => { const p = projectById(b.dataset.dailyEdit); if (p) openProjectModal(p); }));
       dp.querySelectorAll('[data-daily-link]').forEach(b => b.addEventListener('click', () => { const p = projectById(b.dataset.dailyLink); if (p) { if (blockIfPreview('projects')) return; openPortalModal(p); } }));
-      dp.querySelectorAll('[data-daily-status]').forEach(sel => sel.addEventListener('change', async () => {
+      dp.querySelectorAll('[data-daily-status]').forEach(sel => sel.addEventListener('change', () => {
         const p = projectById(sel.dataset.dailyStatus); if (!p) return;
         if (blockIfPreview('projects')) { sel.value = p.status; return; }
-        try { await DB.update('projects', p.id, { status: sel.value }); p.status = sel.value; showGlobalStatus('success', tUI('Status updated.')); renderProjects(); renderDaily(); }
-        catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); sel.value = p.status; }
+        const next = sel.value;
+        saveInline(async () => {
+          try { await DB.update('projects', p.id, { status: next }); p.status = next; showGlobalStatus('success', tUI('Status updated.')); renderProjects(); renderDaily(); }
+          catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); sel.value = p.status; throw e; }
+        });
       }));
       dp.querySelectorAll('[data-daily-progress]').forEach(rg => {
         rg.addEventListener('input', () => { const row = rg.closest('.daily-row'); const lab = row ? row.querySelector('[data-daily-pct]') : null; if (lab) lab.textContent = rg.value + '%'; });
-        rg.addEventListener('change', async () => {
+        rg.addEventListener('change', () => {
           const p = projectById(rg.dataset.dailyProgress); if (!p) return;
           if (blockIfPreview('projects')) { rg.value = p.progress_percent || 0; return; }
           const v = Math.max(0, Math.min(100, Number(rg.value || 0)));
-          try { await DB.update('projects', p.id, { progress_percent: v }); p.progress_percent = v; showGlobalStatus('success', tUI('Progress saved.')); renderProjects(); }
-          catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); }
+          saveInline(async () => {
+            try { await DB.update('projects', p.id, { progress_percent: v }); p.progress_percent = v; showGlobalStatus('success', tUI('Progress saved.')); renderProjects(); }
+            catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); rg.value = p.progress_percent || 0; throw e; }
+          });
         });
       });
     }
@@ -793,7 +995,7 @@
     set('cta2_fr', pick(s.hero_cta_secondary,'fr'));
     set('cta2_ar', pick(s.hero_cta_secondary,'ar'));
     // image previews
-    [['logo_url','logoPreview'],['profile_image_url','profilePreview']].forEach(([n,pid])=>{ const img=document.getElementById(pid); const inp=f.elements[n]; if(img&&inp){ const v=(inp.value||'').trim(); img.src = v.startsWith('assets/') ? '../' + v : v; img.classList.toggle('show', !!v); } });
+    [['logo_url','logoPreview'],['profile_image_url','profilePreview']].forEach(([n,pid])=>{ const img=document.getElementById(pid); const inp=f.elements[n]; if(img&&inp){ const v=(inp.value||'').trim(); img.src = v.startsWith('assets/') ? '/' + v : v; img.classList.toggle('show', !!v); } });
     set('default_currency', s.default_currency || 'DZD');
     set('invoice_prefix', s.invoice_prefix || 'INV');
     set('tax_default_percent', s.tax_default_percent ?? 0);
@@ -838,15 +1040,29 @@
     // image previews for settings
     [['logo_url','logoPreview'],['profile_image_url','profilePreview']].forEach(([n,pid])=>{
       const inp=document.querySelector(`[name="${n}"]`); const img=document.getElementById(pid);
-      if(inp&&img) inp.addEventListener('input',()=>{ const v=inp.value.trim(); img.src = v.startsWith('assets/') ? '../' + v : v; img.classList.toggle('show', !!v); });
+      if(inp&&img) inp.addEventListener('input',()=>{ const v=inp.value.trim(); img.src = v.startsWith('assets/') ? '/' + v : v; img.classList.toggle('show', !!v); });
     });
 
     // uploads
     $('#logoFile').addEventListener('change', (e) => handleUpload(e, 'logo_url', 'branding'));
     $('#profileFile').addEventListener('change', (e) => handleUpload(e, 'profile_image_url', 'branding'));
 
-    // settings save
+    // settings save (button fallback + automatic save on every change)
     $('#settingsForm').addEventListener('submit', saveSettings);
+    const settingsFormEl = $('#settingsForm');
+    if (settingsFormEl) {
+      const queueSettingsAutoSave = () => {
+        if (!state.user || !canWrite()) return;
+        scheduleAutoSave('settings', () => performSaveSettings({ silent: true }));
+      };
+      settingsFormEl.addEventListener('input', queueSettingsAutoSave);
+      settingsFormEl.addEventListener('change', queueSettingsAutoSave);
+    }
+    $$('#settingsJump [data-jump]').forEach(btn => btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.jump);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $$('#settingsJump [data-jump]').forEach(x => x.classList.toggle('active', x === btn));
+    }));
 
     // add buttons
     $('#addProjectBtn').addEventListener('click', () => openProjectModal());
@@ -882,7 +1098,19 @@
         render(); updateBulkBar(key, barMap[key]);
       });
     };
-    bindSelectAll('projectSelectAll','projects',renderProjects);
+    const projSelectAll = document.getElementById('projectSelectAll');
+    if (projSelectAll) projSelectAll.addEventListener('change', () => {
+      const visible = filteredProjects();
+      if (projSelectAll.checked) visible.forEach(p => state.selected.projects.add(String(p.id)));
+      else visible.forEach(p => state.selected.projects.delete(String(p.id)));
+      renderProjects();
+    });
+    const projReset = document.getElementById('projectResetFilters');
+    if (projReset) projReset.addEventListener('click', () => {
+      state.filters.projects = { q:'', pub:'', cat:'', status:'' };
+      ['projectSearch','projectPubFilter','projectCatFilter','projectStatusFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      renderProjects();
+    });
     bindSelectAll('designSelectAll','designs',renderDesigns);
     bindSelectAll('serviceSelectAll','services',renderServices);
     bindSelectAll('techSelectAll','technologies',renderTech);
@@ -911,13 +1139,24 @@
       try{ await DB.bulkUpdate('messages', unread.map(m=>m.id), {is_read:true}); showGlobalStatus('success','All messages marked as read.'); await loadMessages(); }catch(e){ showGlobalStatus('error','Failed: '+(e.message||e)); }
     });
 
-    // ---- Site Content ----
-    $$('#contentTabs button').forEach(b=>b.addEventListener('click',()=>{
+    // ---- Site Content (button fallback + automatic save on every change) ----
+    $$('#contentTabs button').forEach(b=>b.addEventListener('click', async()=>{
+      await flushAutoSaveKey('content');
       $$('#contentTabs button').forEach(x=>x.classList.toggle('active',x===b));
       state.currentContentKey=b.dataset.contentKey; loadSiteContent(state.currentContentKey);
     }));
     const cf=document.getElementById('contentForm'); if(cf) cf.addEventListener('submit', saveSiteContent);
-    const reloadC=document.getElementById('reloadContentBtn'); if(reloadC) reloadC.addEventListener('click',()=>loadSiteContent(state.currentContentKey));
+    if (cf) {
+      const queueContentAutoSave = () => {
+        if (!state.user || !canWrite()) return;
+        const key = state.currentContentKey;
+        scheduleAutoSave('content', () => performSaveSiteContent(key, { silent: true }));
+      };
+      cf.addEventListener('input', queueContentAutoSave);
+      cf.addEventListener('change', queueContentAutoSave);
+    }
+    const reloadC=document.getElementById('reloadContentBtn'); if(reloadC) reloadC.addEventListener('click', async()=>{ cancelAutoSave('content'); await loadSiteContent(state.currentContentKey); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAllPendingSaves(); });
 
     // ---- Media ----
     const rm=document.getElementById('refreshMediaBtn'); if(rm) rm.addEventListener('click', loadMedia);
@@ -960,13 +1199,10 @@
     }
   }
 
-  async function saveSettings(e) {
-    e.preventDefault();
-    if (!canWrite()) { showGlobalStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
+  function collectSettingsPayload() {
     const f = $('#settingsForm');
-    const g = (name) => (f.elements[name] ? f.elements[name].value.trim() : '');
+    const g = (name) => (f && f.elements[name] ? f.elements[name].value.trim() : '');
     const accent = g('accent_color_text') || g('accent_color') || '#D1001F';
-
     const payload = {
       owner_name: g('owner_name'),
       studio_name: g('studio_name'),
@@ -992,26 +1228,39 @@
       hero_cta_secondary: { en: g('cta2_en'), fr: g('cta2_fr'), ar: g('cta2_ar') },
       tagline: { en: g('tagline_en'), fr: g('tagline_fr'), ar: g('tagline_ar') },
     };
-
     const aboutPayload = {
       key: 'about',
       title: { en: g('about_title_en'), fr: g('about_title_fr'), ar: g('about_title_ar') },
       subtitle: { en: g('about_subtitle_en'), fr: g('about_subtitle_fr'), ar: g('about_subtitle_ar') },
       body: { en: g('about_body_en'), fr: g('about_body_fr'), ar: g('about_body_ar') },
     };
-
+    return { payload, aboutPayload };
+  }
+  async function performSaveSettings({ silent = false } = {}) {
+    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    const { payload, aboutPayload } = collectSettingsPayload();
+    await DB.upsertSettings(payload);
+    await DB.upsertContent(aboutPayload);
+    state.settings = { ...(state.settings || {}), ...payload };
+    state.about = { ...(state.about || {}), key: 'about', title: aboutPayload.title, subtitle: aboutPayload.subtitle, body: aboutPayload.body };
+    applyAccentPreview(payload.accent_color);
+    if (!silent) showGlobalStatus('success', tUI('Saved'));
+    return payload;
+  }
+  async function saveSettings(e) {
+    if (e) e.preventDefault();
+    cancelAutoSave('settings');
+    if (!canWrite()) { showGlobalStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
     const btn = $('#saveSettingsBtn');
-    btn.disabled = true; btn.textContent = 'Saving...';
+    if (btn) { btn.disabled = true; btn.textContent = tUI('Saving...'); }
     try {
-      await DB.upsertSettings(payload);
-      await DB.upsertContent(aboutPayload);
-      showGlobalStatus('success', 'Settings saved.');
-      await loadSettings();
+      await enqueueAutoSave(() => performSaveSettings({ silent: true }));
+      showGlobalStatus('success', tUI('Saved'));
     } catch (err) {
       console.error(err);
       showGlobalStatus('error', 'Save failed: ' + (err.message || err));
     } finally {
-      btn.disabled = false; btn.textContent = 'Save settings';
+      if (btn) { btn.disabled = false; btn.textContent = state.adminLang === 'ar' ? 'حفظ الإعدادات' : state.adminLang === 'fr' ? 'Enregistrer les paramètres' : 'Save settings'; }
     }
   }
 
@@ -1027,57 +1276,256 @@
       return matchesQuery(p, f.q, [x=>x.title, 'slug', 'client_name', 'company', 'client_email', 'status']);
     });
   }
-  function renderProjects() {
-    const tb = $('#projectsTbody'); if(!tb) return;
+  function updateProjectSelectAll() {
+    const selAll = document.getElementById('projectSelectAll');
+    if (!selAll) return;
     const list = filteredProjects();
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="11" class="muted">${state.projects.length?'No projects match your search/filter.':'No projects yet.'}</td></tr>`; updateBulkBar('projects','projectBulkBar'); syncSeedBanners(); return; }
-    tb.innerHTML = list.map((p,i) => {
-      const img = p.image_url || p.image || '';
-      const realIdx = state.projects.findIndex(x=>String(x.id)===String(p.id));
-      const pct = Math.max(0, Math.min(100, Number(p.progress_percent || 0)));
-      return `<tr>
-        <td><input type="checkbox" class="row-check" data-sel-project="${esc(p.id)}" ${state.selected.projects.has(String(p.id))?'checked':''}></td>
-        <td>${img?`<img class="thumb" src="${esc(img)}" alt="">`:'<span class="muted">—</span>'}</td>
-        <td class="title-cell"><strong>${esc(pick(p.title,'en')||p.slug||'Untitled')}</strong>${isPreviewTable('projects') ? ' <span class="preview-badge">' + esc(tUI('Preview')) + '</span>' : ''}<small>${esc(pick(p.title,'fr'))}</small><small dir="rtl">${esc(pick(p.title,'ar'))}</small><small>${esc(p.slug||'')}</small></td>
-        <td><span class="pill">${esc(p.category||'-')}</span></td>
-        <td><span class="pill">${esc(p.type||(p.category==='mobile'?'mobile':'web'))}</span></td>
-        <td class="title-cell"><strong>${esc(p.client_name || p.company || '-')}</strong>${p.company && p.client_name?`<small>${esc(p.company)}</small>`:''}${p.client_email?`<small dir="ltr">${esc(p.client_email)}</small>`:''}</td>
-        <td><select class="inline-select" data-proj-status="${esc(p.id)}" aria-label="${esc(tUI('Status'))}">${statusOptionsHtml(p.status)}</select><div class="progress-cell"><div class="progress-mini"><div style="width:${pct}%"></div></div><div style="display:flex;gap:6px;align-items:center;margin-top:6px;"><input type="number" class="inline-num" data-proj-progress="${esc(p.id)}" min="0" max="100" value="${pct}" aria-label="${esc(tUI('Progress'))}"><small>%</small></div></div></td>
-        <td>${p.featured?'<span class="pill ok">Yes</span>':'<span class="pill no">No</span>'}</td>
-        <td>${p.published!==false?'<span class="pill ok">Published</span>':'<span class="pill warn">Hidden</span>'}</td>
-        <td>${esc(p.sort_order??0)}</td>
-        <td class="actions">
-          <button class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="-1" ${realIdx<=0?'disabled':''} title="Move up">↑</button>
-          <button class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="1" ${realIdx>=state.projects.length-1?'disabled':''} title="Move down">↓</button>
-          <button class="btn-icon" data-portal-project="${esc(p.id)}" title="Client tracking link">Client link</button>
-          <button class="btn-icon" data-invoice-project="${esc(p.id)}" title="New invoice">Invoice</button>
-          <a class="btn-icon" href="../project.html?slug=${encodeURIComponent(p.slug || p.id)}" target="_blank" rel="noopener">Open</a>
-          <button class="btn-icon" data-edit-project="${esc(p.id)}">Edit</button>
-          <button class="btn-icon danger" data-del-project="${esc(p.id)}">Delete</button>
-        </td>
-      </tr>`;
-    }).join('');
-    tb.querySelectorAll('[data-portal-project]').forEach(b=>b.addEventListener('click',()=>{ if(blockIfPreview('projects')) return; const p=state.projects.find(x=>String(x.id)===String(b.dataset.portalProject)); if(p) openPortalModal(p); }));
-    tb.querySelectorAll('[data-invoice-project]').forEach(b=>b.addEventListener('click',()=>{ if(blockIfPreview('projects')) return; openInvoiceModal(null, b.dataset.invoiceProject); }));
-    tb.querySelectorAll('[data-edit-project]').forEach(b=>b.addEventListener('click',()=>{ const p=state.projects.find(x=>String(x.id)===String(b.dataset.editProject)); if(p) openProjectModal(p); }));
-    tb.querySelectorAll('[data-del-project]').forEach(b=>b.addEventListener('click',()=>deleteProject(b.dataset.delProject)));
-    tb.querySelectorAll('[data-move-project]').forEach(b=>b.addEventListener('click',()=>moveItem('projects', state.projects, b.dataset.moveProject, Number(b.dataset.dir), loadProjects)));
-    tb.querySelectorAll('[data-sel-project]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked) state.selected.projects.add(String(c.dataset.selProject)); else state.selected.projects.delete(String(c.dataset.selProject)); updateBulkBar('projects','projectBulkBar'); }));
-    tb.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', async()=>{
-      const p=state.projects.find(x=>String(x.id)===String(sel.dataset.projStatus)); if(!p) return;
-      if(blockIfPreview('projects')){ sel.value=p.status; return; }
-      try{ await DB.update('projects',p.id,{status:sel.value}); p.status=sel.value; showGlobalStatus('success', tUI('Status updated.')); renderDaily(); }
-      catch(e){ console.error(e); showGlobalStatus('error','Failed: '+(e.message||e)); sel.value=p.status; }
-    }));
-    tb.querySelectorAll('[data-proj-progress]').forEach(inp=>inp.addEventListener('change', async()=>{
-      const p=state.projects.find(x=>String(x.id)===String(inp.dataset.projProgress)); if(!p) return;
-      if(blockIfPreview('projects')){ inp.value=p.progress_percent||0; return; }
-      const v=Math.max(0,Math.min(100,Number(inp.value||0))); inp.value=v;
-      try{ await DB.update('projects',p.id,{progress_percent:v}); p.progress_percent=v; const cell=inp.closest('td'); const bar=cell?cell.querySelector('.progress-mini > div'):null; if(bar) bar.style.width=v+'%'; showGlobalStatus('success', tUI('Progress saved.')); renderDaily(); }
-      catch(e){ console.error(e); showGlobalStatus('error','Failed: '+(e.message||e)); inp.value=p.progress_percent||0; }
-    }));
-    updateBulkBar('projects','projectBulkBar');
+    const ids = list.map(p => String(p.id));
+    const selected = ids.filter(id => state.selected.projects.has(id)).length;
+    selAll.checked = ids.length > 0 && selected === ids.length;
+    selAll.indeterminate = selected > 0 && selected < ids.length;
+    selAll.disabled = !ids.length;
+  }
+  function renderProjects() {
+    const grid = document.getElementById('projectsGrid'); if (!grid) return;
+    const list = filteredProjects();
+    const countEl = document.getElementById('projectsCount');
+    if (countEl) {
+      countEl.dataset.enText = `Projects: ${list.length} / ${state.projects.length}`;
+      countEl.textContent = `${tUI('Projects')}: ${list.length} / ${state.projects.length}`;
+    }
+    updateBulkBar('projects', 'projectBulkBar');
+    updateProjectSelectAll();
     syncSeedBanners();
+    if (!list.length) {
+      grid.innerHTML = `<div class="projects-empty">
+        <strong>${esc(tUI(state.projects.length ? 'No projects match your search/filter.' : 'No projects yet.'))}</strong>
+        <span class="muted">${esc(tUI(state.projects.length ? 'Try clearing the search or filters.' : 'Click "+ Add project" to create your first project.'))}</span>
+        ${state.projects.length ? `<button type="button" class="btn btn-outline btn-sm" id="projectsEmptyReset">${esc(tUI('Reset'))}</button>` : ''}
+      </div>`;
+      const er = document.getElementById('projectsEmptyReset');
+      if (er) er.addEventListener('click', () => {
+        state.filters.projects = { q: '', pub: '', cat: '', status: '' };
+        ['projectSearch', 'projectPubFilter', 'projectCatFilter', 'projectStatusFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        renderProjects();
+      });
+      return;
+    }
+    const preview = isPreviewTable('projects');
+    grid.innerHTML = list.map(p => {
+      const img = p.image_url || p.image || '';
+      const idx = state.projects.findIndex(x => String(x.id) === String(p.id));
+      const pct = Math.max(0, Math.min(100, Number(p.progress_percent || 0)));
+      const title = pick(p.title, state.adminLang) || pick(p.title, 'en') || p.slug || 'Untitled';
+      const altTitle = state.adminLang === 'en' ? pick(p.title, 'fr') : pick(p.title, 'en');
+      const sub = altTitle && altTitle !== title ? altTitle : (p.slug || '');
+      const cur = p.currency || (state.settings && state.settings.default_currency) || 'DZD';
+      const checked = state.selected.projects.has(String(p.id));
+      return `<article class="project-card${p.published === false ? ' is-hidden' : ''}" data-project-card="${esc(p.id)}">
+        <div class="pc-top">
+          <input type="checkbox" class="row-check" data-sel-project="${esc(p.id)}" aria-label="${esc(title)}" ${checked ? 'checked' : ''}>
+          <div class="pc-thumb">${img ? `<img src="${esc(img)}" alt="">` : esc((title[0] || 'P').toUpperCase())}</div>
+          <div class="pc-heading">
+            <strong dir="auto">${esc(title)}</strong>
+            <small dir="auto">${esc(sub)}${preview ? ` <span class="preview-badge">${esc(tUI('Preview'))}</span>` : ''}</small>
+            <div class="pc-chips">
+              <span class="pill">${esc(p.category || 'web')}</span>
+              <span class="pill">${esc(p.type || (p.category === 'mobile' ? 'mobile' : 'web'))}</span>
+              ${p.published === false ? `<span class="pill warn">${esc(tUI('Hidden'))}</span>` : ''}
+              ${p.featured ? `<span class="pill ok">${esc(tUI('Featured'))}</span>` : ''}
+            </div>
+          </div>
+          <div class="pc-order">
+            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="-1" ${idx <= 0 ? 'disabled' : ''} title="${esc(tUI('Move up'))}">↑</button>
+            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="1" ${idx >= state.projects.length - 1 ? 'disabled' : ''} title="${esc(tUI('Move down'))}">↓</button>
+          </div>
+        </div>
+        <div class="pc-client muted">
+          <strong>${esc(tUI('Client'))}:</strong> ${esc(p.client_name || p.company || '—')}${p.company && p.client_name ? ` · ${esc(p.company)}` : ''}${p.client_email ? ` · <span dir="ltr">${esc(p.client_email)}</span>` : ''}${Number(p.budget || 0) > 0 ? ` · ${esc(fmtMoney(p.budget, cur))}` : ''}
+        </div>
+        <div class="pc-controls">
+          <label>${esc(tUI('Status'))}
+            <select class="inline-select" data-proj-status="${esc(p.id)}">${statusOptionsHtml(p.status)}</select>
+          </label>
+          <label>${esc(tUI('Progress'))} — <span data-proj-progress-val="${esc(p.id)}">${pct}%</span>
+            <div class="pc-progress-row">
+              <input type="range" min="0" max="100" step="5" value="${pct}" data-proj-progress-range="${esc(p.id)}" aria-label="${esc(tUI('Progress'))}">
+              <input type="number" class="inline-num" min="0" max="100" value="${pct}" data-proj-progress="${esc(p.id)}" aria-label="${esc(tUI('Progress'))}">
+            </div>
+            <div class="pc-progress-bar"><div style="width:${pct}%"></div></div>
+          </label>
+        </div>
+        <div class="pc-toggles">
+          <label><input type="checkbox" data-proj-featured="${esc(p.id)}" ${p.featured ? 'checked' : ''}> ${esc(tUI('Featured'))}</label>
+          <label><input type="checkbox" data-proj-published="${esc(p.id)}" ${p.published !== false ? 'checked' : ''}> ${esc(tUI('Published'))}</label>
+        </div>
+        <div class="pc-actions">
+          <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
+          <button type="button" class="btn-icon" data-portal-project="${esc(p.id)}">${esc(tUI('Client link'))}</button>
+          <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
+          <details class="pc-more">
+            <summary aria-label="${esc(tUI('More'))}" title="${esc(tUI('More'))}">⋯</summary>
+            <div class="pc-more-menu">
+              <a href="/project.html?slug=${encodeURIComponent(p.slug || p.id)}" target="_blank" rel="noopener">↗ ${esc(tUI('Open'))}</a>
+              <button type="button" class="danger" data-del-project="${esc(p.id)}">${esc(tUI('Delete'))}</button>
+            </div>
+          </details>
+        </div>
+      </article>`;
+    }).join('');
+
+    const findP = id => state.projects.find(x => String(x.id) === String(id));
+
+    grid.querySelectorAll('[data-edit-project]').forEach(b => b.addEventListener('click', () => {
+      const p = findP(b.dataset.editProject); if (p) openProjectModal(p);
+    }));
+    grid.querySelectorAll('[data-del-project]').forEach(b => b.addEventListener('click', () => deleteProject(b.dataset.delProject)));
+    grid.querySelectorAll('[data-move-project]').forEach(b => b.addEventListener('click', () => {
+      if (blockIfPreview('projects')) return;
+      moveItem('projects', state.projects, b.dataset.moveProject, Number(b.dataset.dir), loadProjects);
+    }));
+    grid.querySelectorAll('[data-portal-project]').forEach(b => b.addEventListener('click', () => {
+      if (blockIfPreview('projects')) return;
+      const p = findP(b.dataset.portalProject); if (p) openPortalModal(p);
+    }));
+    grid.querySelectorAll('[data-invoice-project]').forEach(b => b.addEventListener('click', () => {
+      if (blockIfPreview('projects')) return;
+      openInvoiceModal(null, b.dataset.invoiceProject);
+    }));
+    grid.querySelectorAll('[data-sel-project]').forEach(c => c.addEventListener('change', () => {
+      const id = String(c.dataset.selProject);
+      if (c.checked) state.selected.projects.add(id); else state.selected.projects.delete(id);
+      updateBulkBar('projects', 'projectBulkBar');
+      updateProjectSelectAll();
+    }));
+
+    grid.querySelectorAll('[data-proj-status]').forEach(sel => sel.addEventListener('change', () => {
+      const p = findP(sel.dataset.projStatus); if (!p) return;
+      if (blockIfPreview('projects')) { sel.value = p.status; return; }
+      const next = sel.value;
+      saveInline(async () => {
+        try {
+          await DB.update('projects', p.id, { status: next });
+          p.status = next;
+          showGlobalStatus('success', tUI('Status updated.'));
+          renderDaily();
+          renderProjects();
+        } catch (e) {
+          sel.value = p.status;
+          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          throw e;
+        }
+      });
+    }));
+
+    const setProgressUI = (card, pct) => {
+      if (!card) return;
+      const r = card.querySelector('[data-proj-progress-range]');
+      const n = card.querySelector('[data-proj-progress]');
+      const lbl = card.querySelector('[data-proj-progress-val]');
+      const bar = card.querySelector('.pc-progress-bar > div');
+      if (r) r.value = pct;
+      if (n) n.value = pct;
+      if (lbl) lbl.textContent = pct + '%';
+      if (bar) bar.style.width = pct + '%';
+    };
+    const saveProgressNow = (p, v) => {
+      if (blockIfPreview('projects')) { renderProjects(); return; }
+      cancelAutoSave('proj-progress:' + p.id);
+      saveInline(async () => {
+        try {
+          await DB.update('projects', p.id, { progress_percent: v });
+          p.progress_percent = v;
+          showGlobalStatus('success', tUI('Progress saved.'));
+          renderDaily();
+        } catch (e) {
+          renderProjects();
+          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          throw e;
+        }
+      });
+    };
+    const queueProgress = (p, v) => {
+      if (blockIfPreview('projects')) { renderProjects(); return; }
+      scheduleAutoSave('proj-progress:' + p.id, async () => {
+        try {
+          await DB.update('projects', p.id, { progress_percent: v });
+          p.progress_percent = v;
+          showGlobalStatus('success', tUI('Progress saved.'));
+          renderDaily();
+        } catch (e) {
+          renderProjects();
+          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          throw e;
+        }
+      });
+    };
+    grid.querySelectorAll('[data-proj-progress-range]').forEach(r => {
+      const card = r.closest('.project-card');
+      r.addEventListener('input', () => {
+        const p = findP(r.dataset.projProgressRange); if (!p) return;
+        const v = Math.max(0, Math.min(100, Math.round(Number(r.value || 0))));
+        setProgressUI(card, v);
+        queueProgress(p, v);
+      });
+      r.addEventListener('change', () => {
+        const p = findP(r.dataset.projProgressRange); if (!p) return;
+        const v = Math.max(0, Math.min(100, Math.round(Number(r.value || 0))));
+        setProgressUI(card, v);
+        saveProgressNow(p, v);
+      });
+    });
+    grid.querySelectorAll('[data-proj-progress]').forEach(n => {
+      const card = n.closest('.project-card');
+      n.addEventListener('input', () => {
+        const p = findP(n.dataset.projProgress); if (!p) return;
+        const v = Math.max(0, Math.min(100, Math.round(Number(n.value || 0))));
+        setProgressUI(card, v);
+        queueProgress(p, v);
+      });
+      n.addEventListener('change', () => {
+        const p = findP(n.dataset.projProgress); if (!p) return;
+        const v = Math.max(0, Math.min(100, Math.round(Number(n.value || 0))));
+        setProgressUI(card, v);
+        saveProgressNow(p, v);
+      });
+    });
+    grid.querySelectorAll('[data-proj-featured]').forEach(c => c.addEventListener('change', () => {
+      const p = findP(c.dataset.projFeatured); if (!p) return;
+      if (blockIfPreview('projects')) { c.checked = !!p.featured; return; }
+      const val = c.checked;
+      saveInline(async () => {
+        try {
+          await DB.update('projects', p.id, { featured: val });
+          p.featured = val;
+          showGlobalStatus('success', tUI('Saved'));
+          renderProjects();
+          renderDashboard();
+        } catch (e) {
+          c.checked = !!p.featured;
+          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          throw e;
+        }
+      });
+    }));
+    grid.querySelectorAll('[data-proj-published]').forEach(c => c.addEventListener('change', () => {
+      const p = findP(c.dataset.projPublished); if (!p) return;
+      if (blockIfPreview('projects')) { c.checked = p.published !== false; return; }
+      const val = c.checked;
+      saveInline(async () => {
+        try {
+          await DB.update('projects', p.id, { published: val });
+          p.published = val;
+          showGlobalStatus('success', tUI('Saved'));
+          renderProjects();
+          renderDashboard();
+        } catch (e) {
+          c.checked = p.published !== false;
+          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          throw e;
+        }
+      });
+    }));
   }
 
   function openProjectModal(project) {
@@ -1202,15 +1650,24 @@
     if (addMsBtn) addMsBtn.addEventListener('click', () => { if (msWrap) { msWrap.insertAdjacentHTML('beforeend', msRowHTML({title:'',done:false,due:''})); bindMsRemove(); const inp = msWrap.querySelector('.milestone-row:last-child .ms-title'); if (inp) inp.focus(); } });
     // portal box actions
     const portalManage = $('#p_portal_manage');
-    if (portalManage) portalManage.addEventListener('click', async () => { if (!(await confirmDialog('Opening the client-link manager will discard unsaved changes in this form. Save first, or continue anyway?', 'Continue without saving'))) return; openPortalModal(project); });
+    if (portalManage) portalManage.addEventListener('click', async () => {
+      if (modalAutoSaver) await modalAutoSaver.flushNow();
+      const curId = modalAutoSaver ? modalAutoSaver.id : (project && project.id);
+      if (!curId) {
+        const s = document.getElementById('p_status');
+        if (s) { s.className = 'form-status show error'; s.textContent = tUI('Title is required (at least one language).'); }
+        return;
+      }
+      const cur = state.projects.find(x => String(x.id) === String(curId)) || project;
+      if (cur) openPortalModal(cur);
+    });
     const portalCopy = $('#p_portal_copy');
     if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'Copied!'; setTimeout(()=>portalCopy.textContent='Copy link',1400); } catch(e){ showGlobalStatus('error','Copy failed'); } });
     $('#p_cancel').addEventListener('click', closeModal);
     $('#p_image_file').addEventListener('change', (e) => handleUploadToInput(e, 'p_image_url', 'projects'));
-    $('#p_save').addEventListener('click', async () => {
-      const status = $('#p_status');
-      const slug = val('p_slug').trim() || slugify(val('p_title_en') || val('p_title_fr') || 'project');
-      const payload = {
+    const collectProjectPayload = () => {
+      const slug = val('p_slug').trim() || slugify(val('p_title_en') || val('p_title_fr') || val('p_title_ar') || 'project');
+      return {
         slug,
         category: val('p_category'),
         type: val('p_type') || 'web',
@@ -1246,20 +1703,27 @@
         internal_notes: val('p_internal_notes').trim(),
         milestones: $$('#p_milestones_rows .milestone-row').map(row => ({ title: row.querySelector('.ms-title') ? row.querySelector('.ms-title').value.trim() : '', done: row.querySelector('.ms-done') ? row.querySelector('.ms-done').checked : false, due: row.querySelector('.ms-due') && row.querySelector('.ms-due').value ? row.querySelector('.ms-due').value : null })).filter(m => m.title),
       };
-      if (!payload.title.en && !payload.title.fr && !payload.title.ar) { status.className='form-status show error'; status.textContent='Title is required (at least one language).'; return; }
-      if (!canWrite()) { status.className='form-status show error'; status.textContent='Supabase is not configured.'; return; }
-      if (isEdit && isPreviewTable('projects')) { status.className='form-status show error'; status.textContent=tUI('Preview only — import the current site content into the database first, then you can edit.'); return; }
-      $('#p_save').disabled = true;
-      try {
-        if (isEdit) await DB.update('projects', project.id, payload);
-        else await DB.insert('projects', payload);
-        closeModal();
-        showGlobalStatus('success', isEdit ? 'Project updated.' : 'Project created.');
-        await loadProjects(); renderDashboard();
-      } catch (err) {
-        console.error(err);
-        status.className='form-status show error'; status.textContent = 'Save failed: ' + (err.message || err);
-      } finally { $('#p_save').disabled = false; }
+    };
+    modalAutoSaver = createModalAutoSave({
+      table: 'projects',
+      item: isEdit ? project : null,
+      collect: collectProjectPayload,
+      validate: (payload) => (!payload.title.en && !payload.title.fr && !payload.title.ar) ? 'Title is required (at least one language).' : null,
+      minimum: () => !!(val('p_title_en').trim() || val('p_title_fr').trim() || val('p_title_ar').trim()),
+      createHint: tUI('Type a project title to create and save it automatically.'),
+      reload: loadProjects,
+      statusId: 'p_status',
+      onCreated: () => { const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); },
+    });
+    modalAutoSaver.bind();
+    if (msWrap) msWrap.addEventListener('click', (e) => {
+      if (e.target && e.target.classList.contains('ms-remove') && modalAutoSaver) setTimeout(() => modalAutoSaver && modalAutoSaver.onChange(), 0);
+    });
+    if (addMsBtn) addMsBtn.addEventListener('click', () => { if (modalAutoSaver) setTimeout(() => modalAutoSaver && modalAutoSaver.onChange(), 0); });
+    $('#p_save').addEventListener('click', async () => {
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
 
@@ -1336,13 +1800,26 @@
     `, `<button class="btn btn-outline" id="s_cancel">Cancel</button><button class="btn btn-primary" id="s_save">Save</button>`);
     setupLangTabs(modalBody);
     $('#s_cancel').addEventListener('click', closeModal);
+    modalAutoSaver = createModalAutoSave({
+      table: 'services',
+      item: item || null,
+      collect: () => ({
+        icon: val('s_icon'), sort_order: Number(val('s_sort') || 0), published: checked('s_published'),
+        title: { en: val('s_title_en').trim(), fr: val('s_title_fr').trim(), ar: val('s_title_ar').trim() },
+        description: { en: val('s_desc_en').trim(), fr: val('s_desc_fr').trim(), ar: val('s_desc_ar').trim() },
+      }),
+      validate: (payload) => (!payload.title.en && !payload.title.fr && !payload.title.ar) ? 'Title is required (at least one language).' : null,
+      minimum: () => !!(val('s_title_en').trim() || val('s_title_fr').trim() || val('s_title_ar').trim()),
+      createHint: tUI('Type a service title to create and save it automatically.'),
+      reload: loadServices,
+      statusId: 's_status',
+      onCreated: () => { const b = document.getElementById('s_save'); if (b) b.textContent = tUI('Save now'); },
+    });
+    modalAutoSaver.bind();
     $('#s_save').addEventListener('click', async () => {
-      const payload = {
-        icon: val('s_icon'), sort_order: Number(val('s_sort')||0), published: checked('s_published'),
-        title: {en:val('s_title_en').trim(), fr:val('s_title_fr').trim(), ar:val('s_title_ar').trim()},
-        description: {en:val('s_desc_en').trim(), fr:val('s_desc_fr').trim(), ar:val('s_desc_ar').trim()},
-      };
-      await saveSimple('services', item, payload, 's_status', 's_save', loadServices);
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
 
@@ -1384,10 +1861,22 @@
       <div id="t_status" class="form-status"></div>
     `, `<button class="btn btn-outline" id="t_cancel">Cancel</button><button class="btn btn-primary" id="t_save">Save</button>`);
     $('#t_cancel').addEventListener('click', closeModal);
+    modalAutoSaver = createModalAutoSave({
+      table: 'technologies',
+      item: item || null,
+      collect: () => ({ name: val('t_name').trim(), category: val('t_category').trim(), sort_order: Number(val('t_sort') || 0), published: checked('t_published') }),
+      validate: (payload) => !payload.name ? 'Name is required.' : null,
+      minimum: () => !!val('t_name').trim(),
+      createHint: tUI('Type a technology name to create and save it automatically.'),
+      reload: loadTech,
+      statusId: 't_status',
+      onCreated: () => { const b = document.getElementById('t_save'); if (b) b.textContent = tUI('Save now'); },
+    });
+    modalAutoSaver.bind();
     $('#t_save').addEventListener('click', async () => {
-      const payload = { name: val('t_name').trim(), category: val('t_category').trim(), sort_order: Number(val('t_sort')||0), published: checked('t_published') };
-      if (!payload.name) { const s=$('#t_status'); s.className='form-status show error'; s.textContent='Name is required.'; return; }
-      await saveSimple('technologies', item, payload, 't_status', 't_save', loadTech);
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
 
@@ -1435,14 +1924,27 @@
     `, `<button class="btn btn-outline" id="e_cancel">Cancel</button><button class="btn btn-primary" id="e_save">Save</button>`);
     setupLangTabs(modalBody);
     $('#e_cancel').addEventListener('click', closeModal);
+    modalAutoSaver = createModalAutoSave({
+      table: 'experiences',
+      item: item || null,
+      collect: () => ({
+        year: val('e_year').trim(), sort_order: Number(val('e_sort') || 0), published: checked('e_published'),
+        title: { en: val('e_title_en').trim(), fr: val('e_title_fr').trim(), ar: val('e_title_ar').trim() },
+        place: { en: val('e_place_en').trim(), fr: val('e_place_fr').trim(), ar: val('e_place_ar').trim() },
+        description: { en: val('e_desc_en').trim(), fr: val('e_desc_fr').trim(), ar: val('e_desc_ar').trim() },
+      }),
+      validate: (payload) => (!payload.title.en && !payload.title.fr && !payload.title.ar) ? 'Title is required (at least one language).' : null,
+      minimum: () => !!(val('e_title_en').trim() || val('e_title_fr').trim() || val('e_title_ar').trim()),
+      createHint: tUI('Type an experience title to create and save it automatically.'),
+      reload: loadExperience,
+      statusId: 'e_status',
+      onCreated: () => { const b = document.getElementById('e_save'); if (b) b.textContent = tUI('Save now'); },
+    });
+    modalAutoSaver.bind();
     $('#e_save').addEventListener('click', async () => {
-      const payload = {
-        year: val('e_year').trim(), sort_order: Number(val('e_sort')||0), published: checked('e_published'),
-        title: {en:val('e_title_en').trim(), fr:val('e_title_fr').trim(), ar:val('e_title_ar').trim()},
-        place: {en:val('e_place_en').trim(), fr:val('e_place_fr').trim(), ar:val('e_place_ar').trim()},
-        description: {en:val('e_desc_en').trim(), fr:val('e_desc_fr').trim(), ar:val('e_desc_ar').trim()},
-      };
-      await saveSimple('experiences', item, payload, 'e_status', 'e_save', loadExperience);
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
 
@@ -1524,16 +2026,29 @@
     bindImagePreview('d_image_url');
     $('#d_cancel').addEventListener('click', closeModal);
     $('#d_image_file').addEventListener('change', (e) => handleUploadToInput(e, 'd_image_url', 'designs'));
-    $('#d_save').addEventListener('click', async () => {
-      const payload = {
+    modalAutoSaver = createModalAutoSave({
+      table: 'designs',
+      item: item || null,
+      collect: () => ({
         category: val('d_category').trim() || 'ui',
-        sort_order: Number(val('d_sort')||0),
+        sort_order: Number(val('d_sort') || 0),
         published: checked('d_published'),
         image_url: val('d_image_url').trim(),
-        title: {en:val('d_title_en').trim(), fr:val('d_title_fr').trim(), ar:val('d_title_ar').trim()},
-        description: {en:val('d_desc_en').trim(), fr:val('d_desc_fr').trim(), ar:val('d_desc_ar').trim()},
-      };
-      await saveSimple('designs', item, payload, 'd_status', 'd_save', loadDesigns);
+        title: { en: val('d_title_en').trim(), fr: val('d_title_fr').trim(), ar: val('d_title_ar').trim() },
+        description: { en: val('d_desc_en').trim(), fr: val('d_desc_fr').trim(), ar: val('d_desc_ar').trim() },
+      }),
+      validate: (payload) => (!payload.title.en && !payload.title.fr && !payload.title.ar) ? 'Title is required (at least one language).' : null,
+      minimum: () => !!(val('d_title_en').trim() || val('d_title_fr').trim() || val('d_title_ar').trim()),
+      createHint: tUI('Type a design title to create and save it automatically.'),
+      reload: loadDesigns,
+      statusId: 'd_status',
+      onCreated: () => { const b = document.getElementById('d_save'); if (b) b.textContent = tUI('Save now'); },
+    });
+    modalAutoSaver.bind();
+    $('#d_save').addEventListener('click', async () => {
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
 
@@ -1630,21 +2145,47 @@
     set('c_data', c.data && Object.keys(c.data).length ? JSON.stringify(c.data,null,2) : '');
     $$('#contentTabs button').forEach(b=>b.classList.toggle('active', b.dataset.contentKey===key));
   }
-  async function saveSiteContent(e) {
-    e.preventDefault();
-    if (!canWrite()) { showGlobalStatus('error','Supabase is not configured. Set js/config.js first.'); return; }
-    const f=document.getElementById('contentForm'); const g=n=>(f.elements[n]?f.elements[n].value.trim():'');
-    let data={}; const raw=g('c_data');
-    if(raw){ try{ data=JSON.parse(raw); }catch(err){ showGlobalStatus('error','Extra data is not valid JSON: '+err.message); return; } }
-    const payload={ key: state.currentContentKey,
-      title:{en:g('c_title_en'),fr:g('c_title_fr'),ar:g('c_title_ar')},
-      subtitle:{en:g('c_subtitle_en'),fr:g('c_subtitle_fr'),ar:g('c_subtitle_ar')},
-      body:{en:g('c_body_en'),fr:g('c_body_fr'),ar:g('c_body_ar')},
+  function collectSiteContentPayload(key) {
+    const f = document.getElementById('contentForm');
+    if (!f) throw new Error('Content form not found.');
+    const g = n => (f.elements[n] ? f.elements[n].value.trim() : '');
+    let data = {};
+    const raw = g('c_data');
+    if (raw) {
+      try { data = JSON.parse(raw); }
+      catch (err) { throw new Error('Extra data is not valid JSON: ' + err.message); }
+    }
+    return { key,
+      title: { en: g('c_title_en'), fr: g('c_title_fr'), ar: g('c_title_ar') },
+      subtitle: { en: g('c_subtitle_en'), fr: g('c_subtitle_fr'), ar: g('c_subtitle_ar') },
+      body: { en: g('c_body_en'), fr: g('c_body_fr'), ar: g('c_body_ar') },
       data };
-    const btn=document.getElementById('saveContentBtn'); if(btn){btn.disabled=true;btn.textContent='Saving...';}
-    try{ await DB.upsertContent(payload); showGlobalStatus('success',`Saved "${payload.key}" content.`); await loadSiteContent(payload.key); }
-    catch(err){ console.error(err); showGlobalStatus('error','Save failed: '+(err.message||err)); }
-    finally{ if(btn){btn.disabled=false;btn.textContent='Save content';} }
+  }
+  async function performSaveSiteContent(key, { silent = false } = {}) {
+    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    const payload = collectSiteContentPayload(key);
+    await DB.upsertContent(payload);
+    state.contentCache = state.contentCache || {};
+    state.contentCache[key] = payload;
+    if (!silent) showGlobalStatus('success', `Saved "${payload.key}" content.`);
+    return payload;
+  }
+  async function saveSiteContent(e) {
+    if (e) e.preventDefault();
+    cancelAutoSave('content');
+    if (!canWrite()) { showGlobalStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
+    const key = state.currentContentKey;
+    const btn = document.getElementById('saveContentBtn');
+    if (btn) { btn.disabled = true; btn.textContent = tUI('Saving...'); }
+    try {
+      await enqueueAutoSave(() => performSaveSiteContent(key, { silent: true }));
+      showGlobalStatus('success', `Saved "${key}" content.`);
+    } catch (err) {
+      console.error(err);
+      showGlobalStatus('error', 'Save failed: ' + (err.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = state.adminLang === 'ar' ? 'حفظ المحتوى' : state.adminLang === 'fr' ? 'Enregistrer le contenu' : 'Save content'; }
+    }
   }
 
   // ---------- Media Library ----------
@@ -1934,17 +2475,25 @@
       const total = sub * (1 + tax / 100);
       const cur = val('inv_currency') || curDef;
       const el = document.getElementById('inv_totals_preview');
-      if (el) el.innerHTML = `Subtotal: <strong>${esc(fmtMoney(sub, cur))}</strong> · Tax ${esc(tax)}%: <strong>${esc(fmtMoney(total - sub, cur))}</strong> · Total: <strong>${esc(fmtMoney(total, cur))}</strong>`;
+      if (el) el.innerHTML = `${esc(tUI('Subtotal'))}: <strong>${esc(fmtMoney(sub, cur))}</strong> · ${esc(tUI('Tax'))} ${esc(tax)}%: <strong>${esc(fmtMoney(total - sub, cur))}</strong> · ${esc(tUI('Total'))}: <strong>${esc(fmtMoney(total, cur))}</strong>`;
       return { sub, total };
     };
     const wrap = document.getElementById('inv_items_rows');
-    const bindRemove = () => wrap.querySelectorAll('.it-remove').forEach(b => b.addEventListener('click', () => b.closest('.invoice-item-row').remove()));
+    const bindRemove = () => wrap.querySelectorAll('.it-remove').forEach(b => { b.onclick = () => {
+      const row = b.closest('.invoice-item-row'); if (row) row.remove();
+      updTotals();
+      if (modalAutoSaver) setTimeout(() => modalAutoSaver && modalAutoSaver.onChange(), 0);
+    }; });
     bindRemove();
     if (wrap) wrap.addEventListener('input', updTotals);
     const taxEl = document.getElementById('inv_tax'); if (taxEl) taxEl.addEventListener('input', updTotals);
     const curEl = document.getElementById('inv_currency'); if (curEl) curEl.addEventListener('change', updTotals);
     const addBtn = document.getElementById('inv_add_item');
-    if (addBtn) addBtn.addEventListener('click', () => { wrap.insertAdjacentHTML('beforeend', itemRow({ description: '', qty: 1, price: 0 })); bindRemove(); updTotals(); });
+    if (addBtn) addBtn.addEventListener('click', () => {
+      wrap.insertAdjacentHTML('beforeend', itemRow({ description: '', qty: 1, price: 0 }));
+      bindRemove(); updTotals();
+      if (modalAutoSaver) setTimeout(() => modalAutoSaver && modalAutoSaver.onChange(), 0);
+    });
     const projSel = document.getElementById('inv_project');
     if (projSel) projSel.addEventListener('change', () => {
       const p = projectById(projSel.value); if (!p) return;
@@ -1958,14 +2507,12 @@
       updTotals();
     });
     updTotals();
-    document.getElementById('inv_cancel').addEventListener('click', closeModal);
-    document.getElementById('inv_save').addEventListener('click', async () => {
-      const statusBox = document.getElementById('inv_status_box');
+    const collectInvoicePayload = () => {
       const items = $$('#inv_items_rows .invoice-item-row').map(r => ({ description: r.querySelector('.it-desc').value.trim(), qty: Number(r.querySelector('.it-qty').value || 1), price: Number(r.querySelector('.it-price').value || 0) })).filter(it => it.description || it.price > 0);
       const sub = items.reduce((s, it) => s + it.qty * it.price, 0);
       const tax = Number(val('inv_tax') || 0);
       const total = Math.round(sub * (1 + tax / 100) * 100) / 100;
-      const payload = {
+      return {
         number: val('inv_number').trim(),
         project_id: val('inv_project') || null,
         client_name: val('inv_client_name').trim(),
@@ -1980,19 +2527,28 @@
         due_at: val('inv_due') || null,
         notes: val('inv_notes').trim(),
       };
-      if (!payload.number) { statusBox.className = 'form-status show error'; statusBox.textContent = 'Invoice number is required.'; return; }
-      if (!payload.client_name && !payload.project_id) { statusBox.className = 'form-status show error'; statusBox.textContent = 'Enter a client name or select a project.'; return; }
-      if (!canWrite()) { statusBox.className = 'form-status show error'; statusBox.textContent = 'Supabase is not configured.'; return; }
-      const btn = document.getElementById('inv_save'); btn.disabled = true;
-      try {
-        if (isEdit) await DB.update('invoices', inv.id, payload); else await DB.insert('invoices', payload);
-        closeModal();
-        showGlobalStatus('success', isEdit ? 'Invoice updated.' : 'Invoice created.');
-        await loadFinance();
-      } catch (err) {
-        console.error(err);
-        statusBox.className = 'form-status show error'; statusBox.textContent = 'Save failed: ' + (err.message || err);
-      } finally { btn.disabled = false; }
+    };
+    modalAutoSaver = createModalAutoSave({
+      table: 'invoices',
+      item: inv || null,
+      collect: collectInvoicePayload,
+      validate: (payload) => {
+        if (!payload.number) return 'Invoice number is required.';
+        if (!payload.client_name && !payload.project_id) return tUI('Client name or project is required.');
+        return null;
+      },
+      minimum: () => !!(val('inv_number').trim() && (val('inv_client_name').trim() || val('inv_project'))),
+      createHint: tUI('Enter a client name or pick a project to create and save the invoice automatically.'),
+      reload: loadFinance,
+      statusId: 'inv_status_box',
+      onCreated: () => { const b = document.getElementById('inv_save'); if (b) b.textContent = tUI('Save now'); },
+    });
+    modalAutoSaver.bind();
+    document.getElementById('inv_cancel').addEventListener('click', closeModal);
+    document.getElementById('inv_save').addEventListener('click', async () => {
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
   function openPaymentModal(payment, presetInvoiceId) {
@@ -2014,47 +2570,50 @@
       <div id="pay_status_box" class="form-status"></div>
     `, `<button class="btn btn-outline" id="pay_cancel">Cancel</button><button class="btn btn-primary" id="pay_save">${isEdit ? 'Save changes' : 'Record payment'}</button>`);
     const invSel = document.getElementById('pay_invoice');
-    if (invSel) invSel.addEventListener('change', () => {
+    if (invSel) invSel.addEventListener('change', (e) => {
       const inv = state.invoices.find(x => String(x.id) === String(invSel.value)); if (!inv) return;
       const amt = document.getElementById('pay_amount'); if (amt && !isEdit) amt.value = invRemaining(inv);
       const cur = document.getElementById('pay_currency'); if (cur && inv.currency) cur.value = inv.currency;
+      // Choosing an invoice only pre-fills the remaining balance. Do not record a
+      // payment until the user edits a field (amount, date, method, note...) or clicks Save now.
+      if (!isEdit) e.stopPropagation();
     });
-    document.getElementById('pay_cancel').addEventListener('click', closeModal);
-    document.getElementById('pay_save').addEventListener('click', async () => {
-      const statusBox = document.getElementById('pay_status_box');
-      const invoiceId = val('pay_invoice');
-      const amount = Number(val('pay_amount') || 0);
-      if (!invoiceId) { statusBox.className = 'form-status show error'; statusBox.textContent = 'Select an invoice.'; return; }
-      if (!(amount > 0)) { statusBox.className = 'form-status show error'; statusBox.textContent = 'Amount must be greater than zero.'; return; }
-      const inv = state.invoices.find(x => String(x.id) === String(invoiceId));
-      if (inv && amount > invRemaining(inv) + 0.001 && !isEdit) {
-        if (!(await confirmDialog(`This payment (${fmtMoney(amount, val('pay_currency'))}) exceeds the remaining balance (${fmtMoney(invRemaining(inv), inv.currency)}) on invoice ${inv.number}. Record it anyway?`, 'Record anyway'))) return;
-      }
-      const payload = {
-        invoice_id: invoiceId,
-        project_id: inv ? (inv.project_id || null) : null,
-        amount,
+    const originalInvoiceId = initPay.invoice_id || null;
+    modalAutoSaver = createModalAutoSave({
+      table: 'payments',
+      item: payment || null,
+      collect: () => ({
+        invoice_id: val('pay_invoice'),
+        project_id: (() => { const inv = state.invoices.find(x => String(x.id) === String(val('pay_invoice'))); return inv ? (inv.project_id || null) : null; })(),
+        amount: Number(val('pay_amount') || 0),
         currency: val('pay_currency') || curDef,
         paid_at: val('pay_paid_at') || todayISO(),
         method: val('pay_method') || 'bank',
         reference: val('pay_reference').trim(),
         note: val('pay_note').trim(),
-      };
-      if (!canWrite()) { statusBox.className = 'form-status show error'; statusBox.textContent = 'Supabase is not configured.'; return; }
-      const btn = document.getElementById('pay_save'); btn.disabled = true;
-      try {
-        if (isEdit) await DB.update('payments', payment.id, payload); else await DB.insert('payments', payload);
-        closeModal();
-        showGlobalStatus('success', 'Payment saved. Income updated.');
-        const affected = new Set([invoiceId, initPay.invoice_id].filter(Boolean));
-        affected.forEach(id => { const inv2 = state.invoices.find(x => String(x.id) === String(id)); if (inv2) {} });
-        await loadFinance();
+      }),
+      validate: (payload) => {
+        if (!payload.invoice_id) return 'Select an invoice.';
+        if (!(payload.amount > 0)) return 'Amount must be greater than zero.';
+        return null;
+      },
+      minimum: () => !!(val('pay_invoice') && Number(val('pay_amount') || 0) > 0),
+      createHint: tUI('Select an invoice and enter an amount to record the payment automatically.'),
+      reload: loadFinance,
+      statusId: 'pay_status_box',
+      onCreated: () => { const b = document.getElementById('pay_save'); if (b) b.textContent = tUI('Save now'); },
+      afterSave: async (payload) => {
+        const affected = new Set([payload.invoice_id, originalInvoiceId].filter(Boolean));
         for (const id of affected) await recalcInvoiceStatus(id);
         await loadFinance();
-      } catch (err) {
-        console.error(err);
-        statusBox.className = 'form-status show error'; statusBox.textContent = 'Save failed: ' + (err.message || err);
-      } finally { btn.disabled = false; }
+      },
+    });
+    modalAutoSaver.bind();
+    document.getElementById('pay_cancel').addEventListener('click', closeModal);
+    document.getElementById('pay_save').addEventListener('click', async () => {
+      if (!modalAutoSaver) return;
+      modalAutoSaver.onChange();
+      await modalAutoSaver.flushNow();
     });
   }
   function invoicePrintHTML(inv) {
@@ -2098,7 +2657,7 @@
 
   // ---------- Client portal links (secret token, hashed at rest) ----------
   function buildPortalUrl(token) {
-    try { const u = new URL('../track.html', location.href); u.searchParams.set('t', token); u.searchParams.set('lang', state.adminLang || 'ar'); return u.href; }
+    try { const u = new URL('/track.html', location.href); u.searchParams.set('t', token); u.searchParams.set('lang', state.adminLang || 'ar'); return u.href; }
     catch { return `${location.origin}/track.html?t=${token}`; }
   }
   function activePortalToken(projectId) {

@@ -6,12 +6,12 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#D1001F">
   <title>Red1 Studio â€” Admin</title>
-  <link rel="icon" href="../assets/images/logo.png">
+  <link rel="icon" href="/assets/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/base.css">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
   <div class="admin-shell">
@@ -19,7 +19,7 @@
     <div id="loginView" class="login-wrap">
       <div class="login-card">
         <div class="login-brand">
-          <img src="../assets/images/logo.png" alt="Red1 Studio">
+          <img src="/assets/images/logo.png" alt="Red1 Studio">
           <div>
             <h1>Red1 Studio</h1>
             <p>Admin Dashboard</p>
@@ -46,7 +46,7 @@
     <div id="appView" class="app hidden">
       <aside class="sidebar">
         <div class="sidebar-brand">
-          <img src="../assets/images/logo.png" alt="Red1">
+          <img src="/assets/images/logo.png" alt="Red1">
           <div><strong>Red1 Studio</strong><span>Admin</span></div>
         </div>
         <nav class="sidebar-nav" id="sidebarNav">
@@ -66,7 +66,7 @@
           <button class="nav-item" data-view="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Media Library</span></button>
         </nav>
         <div class="sidebar-foot">
-          <a class="nav-item" href="../index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>View site</span></a>
+          <a class="nav-item" href="/index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>View site</span></a>
           <button class="nav-item" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
         </div>
       </aside>
@@ -79,6 +79,9 @@
             <p id="viewSubtitle" class="muted">Manage your portfolio content.</p>
           </div>
           <div class="topbar-right">
+            <span id="saveIndicator" class="save-indicator" data-state="idle" role="status" aria-live="polite">
+              <span class="save-dot"></span><span id="saveIndicatorText"></span>
+            </span>
             <select class="input admin-lang-sel" id="adminLangSel" aria-label="Admin language">
               <option value="ar">العربية</option>
               <option value="en">English</option>
@@ -169,9 +172,15 @@
 
           <!-- Settings -->
           <section id="view-settings" class="view hidden">
+            <div class="settings-jump" id="settingsJump">
+              <button type="button" data-jump="setProfile">Identity &amp; branding</button>
+              <button type="button" data-jump="setContact">Contact &amp; social</button>
+              <button type="button" data-jump="setFinance">Finance defaults</button>
+              <button type="button" data-jump="setAbout">About / bio</button>
+            </div>
             <form id="settingsForm" class="stack">
-              <div class="panel">
-                <div class="panel-head"><h3>Profile & branding</h3><p class="muted">These values appear across the whole site.</p></div>
+              <div class="panel" id="setProfile">
+                <div class="panel-head"><h3>Profile &amp; branding</h3><p class="muted">These values appear across the whole site.</p></div>
                 <div class="panel-body form-grid">
                   <div class="field"><label>Brand / owner name</label><input class="input" name="owner_name" placeholder="Redouane Benichou"></div>
                   <div class="field"><label>Studio name</label><input class="input" name="studio_name" placeholder="Red1 Studio"></div>
@@ -196,8 +205,8 @@
                 </div>
               </div>
 
-              <div class="panel">
-                <div class="panel-head"><h3>Contact & social links</h3></div>
+              <div class="panel" id="setContact">
+                <div class="panel-head"><h3>Contact &amp; social links</h3></div>
                 <div class="panel-body form-grid">
                   <div class="field"><label>Email</label><input class="input" name="email" type="email" placeholder="contact@red1studio.com"></div>
                   <div class="field"><label>WhatsApp (number or full link)</label><input class="input" name="whatsapp" placeholder="+213... or https://wa.me/..."></div>
@@ -210,7 +219,7 @@
                 </div>
               </div>
 
-              <div class="panel">
+              <div class="panel" id="setFinance">
                 <div class="panel-head"><h3>Finance defaults</h3><p class="muted">Used when creating new invoices. Amounts per invoice/project can override currency.</p></div>
                 <div class="panel-body form-grid">
                   <div class="field"><label>Default currency</label><select class="input" name="default_currency"><option value="DZD">DZD — Algerian Dinar</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div>
@@ -219,7 +228,7 @@
                 </div>
               </div>
 
-              <div class="panel">
+              <div class="panel" id="setAbout">
                 <div class="panel-head"><h3>About / bio</h3></div>
                 <div class="panel-body form-grid">
                   <div class="field"><label>About title (EN)</label><input class="input" name="about_title_en"></div>
@@ -248,19 +257,38 @@
                 <button class="btn btn-primary btn-sm" id="addProjectBtn">+ Add project</button>
               </div>
               <div class="panel-body">
-                                <div id="projectsSeedBanner" class="seed-banner" style="display:none;margin-bottom:16px;">
+                <div id="projectsSeedBanner" class="seed-banner" style="display:none;margin-bottom:16px;">
                   <strong>Preview only</strong>
                   <span class="muted">These are the projects currently shown on the site, but they are not saved in the database yet — editing, deleting and progress updates are disabled until you import them.</span>
                   <button class="btn btn-primary btn-sm js-import-defaults">Import current site content</button>
                 </div>
-                <div class="table-tools"><input class="input" id="projectSearch" placeholder="Search title / slug (EN, FR, AR)..."><select class="input" id="projectPubFilter"><option value="">All status</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="featured">Featured</option></select><select class="input" id="projectCatFilter"><option value="">All categories</option><option>web</option><option>mobile</option><option>software</option><option>automation</option></select><select class="input" id="projectStatusFilter"><option value="">All work statuses</option><option value="inquiry">Inquiry</option><option value="quoted">Quoted</option><option value="deposit_paid">Deposit paid</option><option value="in_progress">In progress</option><option value="delivered">Delivered</option><option value="completed">Completed</option><option value="on_hold">On hold</option><option value="cancelled">Cancelled</option></select></div>
-                <div class="bulk-bar" id="projectBulkBar"><span class="muted" data-bulk-count>0 selected</span><button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button><button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button></div>
-                <div class="table-wrap">
-                  <table class="table" id="projectsTable">
-                    <thead><tr><th><input type="checkbox" class="row-check" id="projectSelectAll"></th><th>Image</th><th>Title (EN / FR / AR)</th><th>Category</th><th>Type</th><th>Client</th><th>Progress</th><th>Featured</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead>
-                    <tbody id="projectsTbody"><tr><td colspan="11" class="muted">Loading...</td></tr></tbody>
-                  </table>
+                <div class="project-toolbar">
+                  <input class="input project-search" id="projectSearch" placeholder="Search title / slug / client...">
+                  <select class="input" id="projectStatusFilter">
+                    <option value="">All work statuses</option>
+                    <option value="inquiry">Inquiry</option><option value="quoted">Quoted</option><option value="deposit_paid">Deposit paid</option>
+                    <option value="in_progress">In progress</option><option value="delivered">Delivered</option><option value="completed">Completed</option>
+                    <option value="on_hold">On hold</option><option value="cancelled">Cancelled</option>
+                  </select>
+                  <select class="input" id="projectPubFilter">
+                    <option value="">All visibility</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="featured">Featured</option>
+                  </select>
+                  <select class="input" id="projectCatFilter">
+                    <option value="">All categories</option><option value="web">web</option><option value="mobile">mobile</option><option value="software">software</option><option value="automation">automation</option>
+                  </select>
+                  <button class="btn btn-outline btn-sm" id="projectResetFilters" type="button">Reset</button>
                 </div>
+                <div class="project-summary">
+                  <span class="muted" id="projectsCount"></span>
+                  <label class="pc-select-all"><input type="checkbox" class="row-check" id="projectSelectAll"> Select all visible</label>
+                  <div class="bulk-bar" id="projectBulkBar">
+                    <span class="muted" data-bulk-count>0 selected</span>
+                    <button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button>
+                    <button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button>
+                    <button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button>
+                  </div>
+                </div>
+                <div id="projectsGrid" class="projects-grid"><p class="muted">Loading...</p></div>
               </div>
             </div>
           </section>
@@ -463,10 +491,10 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="../js/config.js"></script>
-  <script src="../js/data.js"></script>
-  <script src="../js/supabase.js"></script>
-  <script src="admin.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/supabase.js"></script>
+  <script src="/admin/admin.js"></script>
 </body>
 </html>
 
