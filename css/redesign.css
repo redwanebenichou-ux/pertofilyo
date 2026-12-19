@@ -183,14 +183,13 @@ html[dir="rtl"] .project-copy h3::after{transform-origin:right}
 .filter-count{opacity:.75;font-size:12px;margin-inline-start:4px}
 
 /* Devices */
-.device-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.device-stage{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:24px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .device-mockup{position:relative;transition:transform .55s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .device-laptop{width:min(100%,560px)}
 .laptop-frame{background:#0a0a0a;border:1px solid rgba(255,255,255,.14);border-bottom:0;border-radius:14px 14px 0 0;padding:4px 4px 0;position:relative;box-shadow:0 22px 50px rgba(0,0,0,.45)}
 .laptop-camera{width:4px;height:4px;border-radius:50%;background:#2c2c30;margin:0 auto 3px}
 .laptop-viewport{aspect-ratio:16/10;border-radius:10px 10px 0 0;overflow:hidden;background:#0a0a0a;position:relative}
-.laptop-base{height:10px;margin:0 -3.5%;border-radius:2px 2px 12px 12px;background:linear-gradient(180deg,#2b2b2e,#141416);position:relative;box-shadow:0 14px 28px rgba(0,0,0,.4)}
-.laptop-base::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:17%;height:4px;border-radius:0 0 6px 6px;background:#0d0d0f}
+/* Removed laptop-base for cleaner look */
 .device-phone{width:min(58%,225px);flex-shrink:0;margin-inline:auto}
 .phone-frame{background:#0a0a0a;border:1px solid rgba(255,255,255,.16);border-radius:34px;padding:3px;position:relative;box-shadow:0 22px 50px rgba(0,0,0,.48)}
 .phone-viewport{aspect-ratio:9/19.2;border-radius:31px;overflow:hidden;background:#0a0a0a;position:relative}
@@ -201,6 +200,12 @@ html[dir="rtl"] .project-copy h3::after{transform-origin:right}
 
 /* Project Logo */
 .project-logo{width:28px;height:28px;border-radius:6px;object-fit:cover;margin-inline-end:8px;vertical-align:middle;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+/* Project Type Badge */
+.type-badge{font-size:11px;padding:2px 8px;font-weight:600}
+.type-prototype{background:rgba(245,158,11,.15);color:#f59e0b;border-color:#f59e0b}
+.type-mvp{background:rgba(59,130,246,.15);color:#3b82f6;border-color:#3b82f6}
+.type-full{background:rgba(34,197,94,.15);color:#22c55e;border-color:#22c55e}
 
 /* Cover Carousel */
 .cover-carousel{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;opacity:0;transition:opacity .2s}

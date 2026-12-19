@@ -59,7 +59,7 @@
     return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
   }
   function laptop(img, title, cls) {
-    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div><div class="laptop-base"></div></div>`;
+    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
   }
   function device(p, title) {
     const covers = getCoverImages(p);
@@ -105,7 +105,6 @@
   function projectActions(p, includeDetails) {
     const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
     return `<div class="project-actions">
-      ${includeDetails ? `<a class="btn btn-primary" href="${url}">${esc(I18n.t('project.read_details'))}</a>` : ''}
       ${actionBtn(p.live_url, I18n.t('project.live'))}
       ${actionBtn(p.download_url, I18n.t('project.download'))}
       ${p.video_url ? `<a class="btn btn-outline" href="${url}#video">${esc(I18n.t('project.video'))}</a>` : `<span class="btn btn-outline" aria-disabled="true">${esc(I18n.t('project.video'))} · ${esc(I18n.t('project.coming_soon'))}</span>`}
@@ -118,16 +117,20 @@
     const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
     const tech = (p.tech || p.tech_stack || []).slice(0, 5);
     const projectLogo = p.logo ? `<img class="project-logo" src="${esc(p.logo)}" alt="" loading="lazy">` : '';
+    // Determine project type badge
+    const typeLabel = p.project_type === 'prototype' ? 'Prototype' : p.project_type === 'mvp' ? 'MVP' : 'Full Project';
+    const typeClass = p.project_type === 'prototype' ? 'type-prototype' : p.project_type === 'mvp' ? 'type-mvp' : 'type-full';
     return `<article class="project-row ${index % 2 ? 'reverse' : ''} reveal visible">
-      <a class="project-visual" href="${url}" aria-label="${esc(I18n.t('home.view_project'))}: ${esc(title)}">
+      <a class="project-visual" href="${url}" aria-label="${esc(title)}">
         ${device(p, title)}
       </a>
       <div class="project-copy">
         <span class="chip">${esc(catLabel(p.category))}</span>
+        <span class="chip type-badge ${typeClass}">${esc(typeLabel)}</span>
         <h3>${projectLogo}${esc(title)}</h3>
         <p>${esc(summary)}</p>
         <div class="project-tech">${tech.map(techTag).join('')}</div>
-        ${projectActions(p, true)}
+        ${projectActions(p, false)}
       </div>
     </article>`;
   }

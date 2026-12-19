@@ -1645,15 +1645,20 @@
           </div>
           <div class="lc-actions">
             ${!p.is_completed
-              ? `<button type="button" class="btn btn-outline btn-sm" id="p_finish">✓ ${esc(tUI('Finish project'))}</button>`
+              ? `<button type="button" class="btn btn-primary btn-sm" id="p_finish">✓ ${esc(tUI('Finish project'))}</button>`
               : `<button type="button" class="btn btn-outline btn-sm" id="p_publish">${esc(tUI(p.published !== false ? 'Unpublish' : 'Publish to site'))}</button>
                  <button type="button" class="btn btn-outline btn-sm" id="p_reopen">${esc(tUI('Return to in progress'))}</button>`}
           </div>
         </div>` : '';
-    openModal(isEdit ? 'Edit project' : 'Add project', `
-      <form id="projectForm" class="stack">
-        ${lcBox}
-        <p class="muted ar-hint">${esc(tUI('Write once in Arabic — the site translates to EN/FR automatically.'))}</p>
+    
+    // Determine which fields to show based on project state
+    const isCompleted = p.is_completed === true;
+    const showPublishFields = isCompleted || isEdit; // Show all fields when editing or completed
+    
+    // Essential fields for initial creation (client tracking)
+    const essentialFields = `
+      <div class="form-section" id="essentialSection">
+        <h4 style="margin:0 0 12px; color:var(--accent);">${esc(tUI('Essential Info (Client Tracking)'))}</h4>
         <div class="form-grid">
           <div class="field"><label>Slug (URL id)</label><input class="input" id="p_slug" value="${esc(p.slug)}" placeholder="my-project"></div>
           <div class="field"><label>Category</label>
@@ -1671,20 +1676,8 @@
               ${['prototype','mvp','full'].map(t => `<option value="${t}" ${(p.project_type || 'full')===t?'selected':''}>${t === 'prototype' ? 'Prototype' : t === 'mvp' ? 'MVP' : 'Full Project'}</option>`).join('')}
             </select>
           </div>
-          <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}"></div>
-
-          <div class="field full"><label>${esc(tUI('Short description (Arabic)'))}</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl">${esc(pick(p.short_description,'ar'))}</textarea></div>
-          <div class="field full"><label>${esc(tUI('Full description (Arabic)'))}</label><textarea class="textarea" id="p_full_ar" rows="4" dir="rtl">${esc(pick(p.full_description,'ar'))}</textarea></div>
-
-          <div class="field full"><label>${esc(tUI('Problem (Arabic)'))}</label><textarea class="textarea" id="p_problem_ar" rows="2" dir="rtl">${esc(pick(p.problem,'ar'))}</textarea></div>
-          <div class="field full"><label>${esc(tUI('Solution (Arabic)'))}</label><textarea class="textarea" id="p_solution_ar" rows="2" dir="rtl">${esc(pick(p.solution,'ar'))}</textarea></div>
-
-          <div class="field full"><label>${esc(tUI('My role (Arabic)'))}</label><input class="input" id="p_role_ar" dir="rtl" value="${esc(pick(p.role,'ar'))}"></div>
-          <div class="field full"><label>${esc(tUI('Result / outcome (Arabic)'))}</label><textarea class="textarea" id="p_result_ar" rows="2" dir="rtl">${esc(pick(p.result,'ar'))}</textarea></div>
-
-          <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea></div>
-          <div class="field full"><label>Tech stack (comma separated)</label><input class="input" id="p_stack" value="${esc((p.tech_stack||[]).join(', '))}" placeholder="Flutter, Firebase, Supabase"></div>
-
+          <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}" required></div>
+          
           <div class="field full"><label>Project Logo</label><div id="p_logo_mount"></div></div>
           
           <div class="field full"><label>Cover Images (up to 3, will rotate)</label><div id="p_covers_mount"></div></div>
@@ -1694,13 +1687,10 @@
               ${['auto','phone','laptop','both'].map(m => `<option value="${m}" ${(p.cover_display_mode || 'auto')===m?'selected':''}>${m === 'auto' ? 'Auto (based on type)' : m === 'phone' ? 'Phone only' : m === 'laptop' ? 'Laptop only' : 'Phone + Laptop'}</option>`).join('')}
             </select>
           </div>
-
-          <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
-          <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
-          <div class="field"><label>Download URL</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://... (app/file download)"></div>
-          <div class="field"><label>Video URL</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="YouTube / Vimeo / .mp4 URL"></div>
-
-          <div class="field full"><h3 style="margin:6px 0 0;">Client & finance</h3></div>
+          
+          <div class="field"><label>Preview URL (client sees this)</label><input class="input" id="p_preview_url" value="${esc(p.preview_url||'')}" placeholder="https://preview..."></div>
+          
+          <div class="field full"><h3 style="margin:6px 0 0;">${esc(tUI('Client & Finance'))}</h3></div>
           <div class="field"><label>Client name</label><input class="input" id="p_client_name" value="${esc(p.client_name||'')}" placeholder="Client / person name"></div>
           <div class="field"><label>Company</label><input class="input" id="p_company" value="${esc(p.company||'')}" placeholder="Company (optional)"></div>
           <div class="field"><label>Client email</label><input class="input" id="p_client_email" type="email" value="${esc(p.client_email||'')}" placeholder="client@email.com"></div>
@@ -1708,64 +1698,91 @@
           <div class="field"><label>Budget</label><input class="input" id="p_budget" type="number" step="0.01" min="0" value="${esc(p.budget||0)}"></div>
           <div class="field"><label>Currency</label><select class="input" id="p_currency">${currOpts.map(c=>`<option value="${c}" ${(p.currency||'DZD')===c?'selected':''}>${c}</option>`).join('')}</select></div>
           <div class="field"><label>Status</label><select class="input" id="p_status_sel">${statusOpts.map(([v,l])=>`<option value="${v}" ${(p.status||'inquiry')===v?'selected':''}>${l}</option>`).join('')}</select></div>
-          <div class="field"><label>Preview URL</label><input class="input" id="p_preview_url" value="${esc(p.preview_url||'')}" placeholder="https://preview... (client sees this)"></div>
           <div class="field full"><label>Progress — <span id="p_progress_val">${esc(p.progress_percent||0)}%</span></label><div class="range-row"><input type="range" id="p_progress_range" min="0" max="100" step="5" value="${esc(p.progress_percent||0)}"><input class="input" id="p_progress" type="number" min="0" max="100" value="${esc(p.progress_percent||0)}" style="width:90px;"></div></div>
           <div class="field"><label>Start date</label><input class="input" id="p_start_date" type="date" value="${esc((p.start_date||'').slice(0,10))}"></div>
           <div class="field"><label>Deadline</label><input class="input" id="p_deadline" type="date" value="${esc((p.deadline||'').slice(0,10))}"></div>
           <div class="field full"><label>Internal notes (admin only)</label><textarea class="textarea" id="p_internal_notes" rows="2" placeholder="Private notes — never shown to the client">${esc(p.internal_notes||'')}</textarea></div>
         </div>
-
-        <details class="tr-panel" id="p_tr_panel">
-          <summary>${esc(tUI('Auto-translation (EN / FR)'))}</summary>
-          <div class="tr-panel-body">
-            <div class="tr-head">
-              <span id="tr_status" class="form-status"></span>
-              <button type="button" class="btn btn-outline btn-sm" id="tr_retranslate">${esc(tUI('Retranslate'))}</button>
-            </div>
-            <p class="muted tr-note">${esc(tUI('Manual edits here are kept — retranslating overwrites them.'))}</p>
-            <div class="form-grid">
-              <div class="field"><label>${esc(tUI('English translation'))} — Title</label><input class="input" id="p_tr_title_en" dir="ltr"></div>
-              <div class="field"><label>${esc(tUI('French translation'))} — Title</label><input class="input" id="p_tr_title_fr" dir="ltr"></div>
-              <div class="field full"><label>EN — Short description</label><textarea class="textarea" id="p_tr_short_en" rows="2" dir="ltr"></textarea></div>
-              <div class="field full"><label>FR — Short description</label><textarea class="textarea" id="p_tr_short_fr" rows="2" dir="ltr"></textarea></div>
-              <div class="field full"><label>EN — Full description</label><textarea class="textarea" id="p_tr_full_en" rows="3" dir="ltr"></textarea></div>
-              <div class="field full"><label>FR — Full description</label><textarea class="textarea" id="p_tr_full_fr" rows="3" dir="ltr"></textarea></div>
-              <div class="field full"><label>EN — Problem</label><textarea class="textarea" id="p_tr_problem_en" rows="2" dir="ltr"></textarea></div>
-              <div class="field full"><label>FR — Problem</label><textarea class="textarea" id="p_tr_problem_fr" rows="2" dir="ltr"></textarea></div>
-              <div class="field full"><label>EN — Solution</label><textarea class="textarea" id="p_tr_solution_en" rows="2" dir="ltr"></textarea></div>
-              <div class="field full"><label>FR — Solution</label><textarea class="textarea" id="p_tr_solution_fr" rows="2" dir="ltr"></textarea></div>
-              <div class="field"><label>EN — Role</label><input class="input" id="p_tr_role_en" dir="ltr"></div>
-              <div class="field"><label>FR — Role</label><input class="input" id="p_tr_role_fr" dir="ltr"></div>
-              <div class="field"><label>EN — Result</label><input class="input" id="p_tr_result_en" dir="ltr"></div>
-              <div class="field"><label>FR — Result</label><input class="input" id="p_tr_result_fr" dir="ltr"></div>
-              <div class="field full"><label>EN — Features (one per line)</label><textarea class="textarea" id="p_tr_features_en" rows="3" dir="ltr"></textarea></div>
-              <div class="field full"><label>FR — Features (one per line)</label><textarea class="textarea" id="p_tr_features_fr" rows="3" dir="ltr"></textarea></div>
-            </div>
+      </div>
+    `;
+    
+    // Publish fields (shown after completion or when editing)
+    const publishFields = `
+      <details class="publish-section" id="publishSection" ${showPublishFields ? 'open' : ''}>
+        <summary style="cursor:pointer; font-weight:700; color:var(--accent); margin:20px 0 12px; display:flex; align-items:center; gap:8px;">
+          <span>${isCompleted ? '✓' : '+'}</span> ${esc(tUI('Publishing Details (shown on public site)'))}
+        </summary>
+        <div class="form-grid" style="margin-top:12px; padding:16px; background:var(--surface-2); border-radius:12px; border:1px dashed var(--border-strong);">
+          <div class="field full"><label>${esc(tUI('Short description (Arabic)'))}</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl">${esc(pick(p.short_description,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Full description (Arabic)'))}</label><textarea class="textarea" id="p_full_ar" rows="4" dir="rtl">${esc(pick(p.full_description,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Problem (Arabic)'))}</label><textarea class="textarea" id="p_problem_ar" rows="2" dir="rtl">${esc(pick(p.problem,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Solution (Arabic)'))}</label><textarea class="textarea" id="p_solution_ar" rows="2" dir="rtl">${esc(pick(p.solution,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('My role (Arabic)'))}</label><input class="input" id="p_role_ar" dir="rtl" value="${esc(pick(p.role,'ar'))}"></div>
+          <div class="field full"><label>${esc(tUI('Result / outcome (Arabic)'))}</label><textarea class="textarea" id="p_result_ar" rows="2" dir="rtl">${esc(pick(p.result,'ar'))}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea></div>
+          
+          <div class="field full">
+            <label>Technologies</label>
+            <div id="p_tech_stack_container" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
+            <input type="hidden" id="p_stack" value="${esc((p.tech_stack||[]).join(','))}">
+            <p class="muted" style="font-size:12px; margin-top:4px;">${esc(tUI('Select technologies used in this project'))}</p>
           </div>
-        </details>
-
-        <div class="form-grid">
-          <div class="field"><label>Sort order</label><input class="input" id="p_sort" type="number" value="${esc(p.sort_order ?? 0)}"></div>
-          <div class="field" style="display:flex; gap:18px; align-items:flex-end; flex-wrap:wrap;">
-            <label style="display:flex; gap:8px; align-items:center; margin:0;"><input type="checkbox" id="p_featured" ${p.featured?'checked':''}> Featured (home)</label>
+          
+          <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
+          <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
+          <div class="field"><label>Download URL</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://... (app/file download)"></div>
+          <div class="field"><label>Video URL</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="YouTube / Vimeo / .mp4 URL"></div>
+          
+          <div class="field full"><label>Gallery image URLs (one per line)</label><textarea class="textarea" id="p_gallery" rows="3" placeholder="https://...">${esc((p.gallery||[]).join('\n'))}</textarea></div>
+          <div class="field" style="display:flex; align-items:center; gap:8px;">
+            <label style="display:flex; align-items:center; gap:8px; margin:0;">
+              <input type="checkbox" id="p_published" ${p.published !== false ? 'checked' : ''}>
+              ${esc(tUI('Published on site'))}
+            </label>
           </div>
         </div>
-
-        <div>
-          <h3 style="margin:4px 0 10px;">Milestones</h3>
-          <div id="p_milestones_rows"></div>
-          <button type="button" class="btn btn-outline btn-sm" id="p_add_milestone">Add milestone</button>
-          <p class="muted" style="font-size:12px; margin-top:8px;">Milestones are shown to the client on their tracking link (title, due date, done).</p>
+      </details>
+    `;
+    
+    // Translation panel
+    const translationPanel = `
+      <details class="tr-panel" id="p_tr_panel">
+        <summary>${esc(tUI('Auto-translation (EN / FR)'))}</summary>
+        <div class="tr-panel-body">
+          <div class="tr-head">
+            <span id="tr_status" class="form-status"></span>
+            <button type="button" class="btn btn-outline btn-sm" id="tr_retranslate">${esc(tUI('Retranslate'))}</button>
+          </div>
+          <p class="muted tr-note">${esc(tUI('Manual edits here are kept — retranslating overwrites them.'))}</p>
+          <div class="form-grid">
+            <div class="field"><label>${esc(tUI('English translation'))} — Title</label><input class="input" id="p_tr_title_en" dir="ltr"></div>
+            <div class="field"><label>${esc(tUI('French translation'))} — Title</label><input class="input" id="p_tr_title_fr" dir="ltr"></div>
+            <div class="field full"><label>EN — Short description</label><textarea class="textarea" id="p_tr_short_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Short description</label><textarea class="textarea" id="p_tr_short_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>EN — Full description</label><textarea class="textarea" id="p_tr_full_en" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Full description</label><textarea class="textarea" id="p_tr_full_fr" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>EN — Problem</label><textarea class="textarea" id="p_tr_problem_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Problem</label><textarea class="textarea" id="p_tr_problem_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>EN — Solution</label><textarea class="textarea" id="p_tr_solution_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Solution</label><textarea class="textarea" id="p_tr_solution_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field"><label>EN — Role</label><input class="input" id="p_tr_role_en" dir="ltr"></div>
+            <div class="field"><label>FR — Role</label><input class="input" id="p_tr_role_fr" dir="ltr"></div>
+            <div class="field"><label>EN — Result</label><input class="input" id="p_tr_result_en" dir="ltr"></div>
+            <div class="field"><label>FR — Result</label><input class="input" id="p_tr_result_fr" dir="ltr"></div>
+            <div class="field full"><label>EN — Features (one per line)</label><textarea class="textarea" id="p_tr_features_en" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Features (one per line)</label><textarea class="textarea" id="p_tr_features_fr" rows="3" dir="ltr"></textarea></div>
+          </div>
         </div>
+      </details>
+    `;
 
-        <div class="portal-box">
-          <strong>Client tracking link</strong>
-          ${isEdit ? `
-            <div class="muted" style="font-size:13px;">${portalActive ? 'An active link exists for this project. Generating a new one revokes the old link immediately.' : 'No active link yet. Generate one from the Projects table (Client link button), or below.'}</div>
-            ${myPortalLink ? `<div class="portal-link-row"><input class="input" id="p_portal_url" readonly value="${esc(myPortalLink)}"><button type="button" class="btn btn-outline btn-sm" id="p_portal_copy">Copy link</button></div>` : ''}
-            <div><button type="button" class="btn btn-outline btn-sm" id="p_portal_manage">Generate / revoke client link</button></div>
-          ` : '<div class="muted" style="font-size:13px;">Save the project first, then generate a client tracking link from the Projects table.</div>'}
-        </div>
+    openModal(isEdit ? 'Edit project' : 'Add project', `
+      <form id="projectForm" class="stack">
+        ${lcBox}
+        <p class="muted ar-hint">${esc(tUI('Write once in Arabic — the site translates to EN/FR automatically.'))}</p>
+        ${essentialFields}
+        ${publishFields}
+        ${translationPanel}
         <div id="p_status" class="form-status"></div>
       </form>
     `, `
@@ -1795,15 +1812,92 @@
       prgR.addEventListener('input', () => syncFrom(prgR));
       prgN.addEventListener('input', () => syncFrom(prgN));
     }
-    // milestones editor (Arabic titles; EN/FR translations are added automatically)
+    // Predefined technologies for selection
+    const TECH_OPTIONS = [
+      { id: 'html', label: 'HTML' }, { id: 'css', label: 'CSS' }, { id: 'javascript', label: 'JavaScript' },
+      { id: 'typescript', label: 'TypeScript' }, { id: 'react', label: 'React' }, { id: 'vue', label: 'Vue.js' },
+      { id: 'svelte', label: 'Svelte' }, { id: 'flutter', label: 'Flutter' }, { id: 'dart', label: 'Dart' },
+      { id: 'node', label: 'Node.js' }, { id: 'express', label: 'Express' }, { id: 'nestjs', label: 'NestJS' },
+      { id: 'python', label: 'Python' }, { id: 'django', label: 'Django' }, { id: 'fastapi', label: 'FastAPI' },
+      { id: 'php', label: 'PHP' }, { id: 'laravel', label: 'Laravel' }, { id: 'go', label: 'Go' },
+      { id: 'rust', label: 'Rust' }, { id: 'java', label: 'Java' }, { id: 'spring', label: 'Spring Boot' },
+      { id: 'postgresql', label: 'PostgreSQL' }, { id: 'mysql', label: 'MySQL' }, { id: 'mongodb', label: 'MongoDB' },
+      { id: 'redis', label: 'Redis' }, { id: 'firebase', label: 'Firebase' }, { id: 'supabase', label: 'Supabase' },
+      { id: 'docker', label: 'Docker' }, { id: 'kubernetes', label: 'Kubernetes' }, { id: 'aws', label: 'AWS' },
+      { id: 'gcp', label: 'Google Cloud' }, { id: 'azure', label: 'Azure' }, { id: 'git', label: 'Git' },
+      { id: 'figma', label: 'Figma' }, { id: 'tailwind', label: 'Tailwind CSS' }, { id: 'nextjs', label: 'Next.js' },
+      { id: 'nuxt', label: 'Nuxt.js' }, { id: 'vite', label: 'Vite' }, { id: 'graphql', label: 'GraphQL' },
+      { id: 'rest', label: 'REST API' }, { id: 'websocket', label: 'WebSockets' }, { id: 'custom', label: 'Other (custom)' },
+    ];
+    
+    // Render tech stack checkboxes
+    const techContainer = document.getElementById('p_tech_stack_container');
+    const techInput = document.getElementById('p_stack');
+    const selectedTechs = new Set((p.tech_stack || []).map(s => s.trim().toLowerCase()));
+    if (techContainer) {
+      techContainer.innerHTML = TECH_OPTIONS.map(t => `
+        <label style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface); cursor:pointer; transition:all .2s; font-size:13px;"
+          class="${selectedTechs.has(t.id) ? 'selected' : ''}"
+          data-tech="${t.id}">
+          <input type="checkbox" value="${t.id}" ${selectedTechs.has(t.id) ? 'checked' : ''} style="width:16px; height:16px; accent-color:var(--accent);">
+          <span>${esc(t.label)}</span>
+        </label>
+      `).join('');
+      // Update hidden input when checkboxes change
+      techContainer.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const selected = Array.from(techContainer.querySelectorAll('input[type=checkbox]:checked')).map(c => c.value);
+          techInput.value = selected.join(',');
+          if (modalAutoSaver) modalAutoSaver.onChange();
+        });
+      });
+    }
+    
+    // Predefined milestone templates
     const msWrap = $('#p_milestones_rows');
     const normMs = (m) => typeof m === 'string' ? { title: { ar: m, en: '', fr: '' }, done: false, due: '' } : { title: (m.title && typeof m.title === 'object' ? m.title : { ar: m.title || '', en: '', fr: '' }), done: !!m.done, due: (m.due || m.date || '').slice(0,10) };
     const msRowHTML = (m) => `<div class="milestone-row" data-en="${esc(m.title.en||'')}" data-fr="${esc(m.title.fr||'')}"><input class="input ms-title" dir="rtl" value="${esc(m.title.ar||'')}" placeholder="مثال: اعتماد التصميم"><input class="input ms-due" type="date" value="${esc(m.due||'')}"><label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="ms-done" ${m.done?'checked':''}> ${esc(tUI('Done'))}</label><button type="button" class="btn-icon danger ms-remove">×</button></div>`;
-    const renderMsRows = (list) => { if (msWrap) msWrap.innerHTML = (list && list.length ? list : [{title:'',done:false,due:''}]).map(normMs).map(msRowHTML).join(''); bindMsRemove(); };
-    const bindMsRemove = () => { if (!msWrap) return; msWrap.querySelectorAll('.ms-remove').forEach(b => b.addEventListener('click', () => { b.closest('.milestone-row').remove(); })); };
+    
+    // Auto-calculate progress from milestones
+    const updateProgressFromMilestones = () => {
+      const rows = $$('#p_milestones_rows .milestone-row');
+      if (rows.length === 0) return;
+      const done = rows.filter(r => r.querySelector('.ms-done')?.checked).length;
+      const total = rows.length;
+      const pct = Math.round((done / total) * 100);
+      const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
+      if (prgR) prgR.value = pct;
+      if (prgN) prgN.value = pct;
+      if (prgV) prgV.textContent = pct + '%';
+      if (modalAutoSaver) modalAutoSaver.onChange();
+    };
+    
+    const renderMsRows = (list) => { 
+      if (msWrap) msWrap.innerHTML = (list && list.length ? list : [{title:'',done:false,due:''}]).map(normMs).map(msRowHTML).join(''); 
+      bindMsRemove(); 
+      // Add change listeners for done checkboxes
+      $$('#p_milestones_rows .ms-done').forEach(cb => {
+        cb.addEventListener('change', updateProgressFromMilestones);
+      });
+    };
+    
+    const bindMsRemove = () => { if (!msWrap) return; msWrap.querySelectorAll('.ms-remove').forEach(b => b.addEventListener('click', () => { b.closest('.milestone-row').remove(); updateProgressFromMilestones(); })); };
+    
+    // Template selector
+    const templateSel = document.getElementById('p_milestone_template');
+    if (templateSel) {
+      templateSel.addEventListener('change', () => {
+        const template = MILESTONE_TEMPLATES[templateSel.value];
+        if (template) {
+          renderMsRows(template);
+          templateSel.value = 'custom'; // Reset to custom after applying
+        }
+      });
+    };
+    
     renderMsRows(p.milestones);
     const addMsBtn = $('#p_add_milestone');
-    if (addMsBtn) addMsBtn.addEventListener('click', () => { if (msWrap) { msWrap.insertAdjacentHTML('beforeend', msRowHTML({title:'',done:false,due:''})); bindMsRemove(); const inp = msWrap.querySelector('.milestone-row:last-child .ms-title'); if (inp) inp.focus(); } });
+    if (addMsBtn) addMsBtn.addEventListener('click', () => { if (msWrap) { msWrap.insertAdjacentHTML('beforeend', msRowHTML({title:'',done:false,due:''})); bindMsRemove(); const inp = msWrap.querySelector('.milestone-row:last-child .ms-title'); if (inp) inp.focus(); updateProgressFromMilestones(); } });
     // portal box actions
     const portalManage = $('#p_portal_manage');
     if (portalManage) portalManage.addEventListener('click', async () => {
@@ -1822,48 +1916,53 @@
     $('#p_cancel').addEventListener('click', closeModal);
     const collectProjectPayload = () => {
       const slug = val('p_slug').trim() || slugify(val('p_title_ar') || 'project');
-      const featAr = val('p_features').split('\n').map(s => s.trim()).filter(Boolean);
-      const featEn = val('p_tr_features_en').split('\n').map(s => s.trim()).filter(Boolean);
-      const featFr = val('p_tr_features_fr').split('\n').map(s => s.trim()).filter(Boolean);
+      // Handle fields that might be in publish section (could be hidden)
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
+      const featAr = getVal('p_features').split('\n').map(s => s.trim()).filter(Boolean);
+      const featEn = getVal('p_tr_features_en').split('\n').map(s => s.trim()).filter(Boolean);
+      const featFr = getVal('p_tr_features_fr').split('\n').map(s => s.trim()).filter(Boolean);
       return {
         slug,
-        category: val('p_category'),
-        type: val('p_type') || 'web',
-        title: { ar: val('p_title_ar').trim(), en: val('p_tr_title_en').trim(), fr: val('p_tr_title_fr').trim() },
-        short_description: { ar: val('p_short_ar').trim(), en: val('p_tr_short_en').trim(), fr: val('p_tr_short_fr').trim() },
-        full_description: { ar: val('p_full_ar').trim(), en: val('p_tr_full_en').trim(), fr: val('p_tr_full_fr').trim() },
-        problem: { ar: val('p_problem_ar').trim(), en: val('p_tr_problem_en').trim(), fr: val('p_tr_problem_fr').trim() },
-        solution: { ar: val('p_solution_ar').trim(), en: val('p_tr_solution_en').trim(), fr: val('p_tr_solution_fr').trim() },
-        role: { ar: val('p_role_ar').trim(), en: val('p_tr_role_en').trim(), fr: val('p_tr_role_fr').trim() },
-        result: { ar: val('p_result_ar').trim(), en: val('p_tr_result_en').trim(), fr: val('p_tr_result_fr').trim() },
+        category: getVal('p_category'),
+        type: getVal('p_type') || 'web',
+        title: { ar: getVal('p_title_ar').trim(), en: getVal('p_tr_title_en').trim(), fr: getVal('p_tr_title_fr').trim() },
+        short_description: { ar: getVal('p_short_ar').trim(), en: getVal('p_tr_short_en').trim(), fr: getVal('p_tr_short_fr').trim() },
+        full_description: { ar: getVal('p_full_ar').trim(), en: getVal('p_tr_full_en').trim(), fr: getVal('p_tr_full_fr').trim() },
+        problem: { ar: getVal('p_problem_ar').trim(), en: getVal('p_tr_problem_en').trim(), fr: getVal('p_tr_problem_fr').trim() },
+        solution: { ar: getVal('p_solution_ar').trim(), en: getVal('p_tr_solution_en').trim(), fr: getVal('p_tr_solution_fr').trim() },
+        role: { ar: getVal('p_role_ar').trim(), en: getVal('p_tr_role_en').trim(), fr: getVal('p_tr_role_fr').trim() },
+        result: { ar: getVal('p_result_ar').trim(), en: getVal('p_tr_result_en').trim(), fr: getVal('p_tr_result_fr').trim() },
         features: { ar: featAr, en: featEn.length ? featEn : (featObj.en || []), fr: featFr.length ? featFr : (featObj.fr || []) },
-        tech_stack: val('p_stack').split(',').map(s => s.trim()).filter(Boolean),
+        tech_stack: getVal('p_stack').split(',').map(s => s.trim()).filter(Boolean),
         logo: logoUp.get(),
         cover_images: coversUp.get(),
-        cover_display_mode: val('p_cover_mode') || 'auto',
-        project_type: val('p_project_type') || 'full',
+        cover_display_mode: getVal('p_cover_mode') || 'auto',
+        project_type: getVal('p_project_type') || 'full',
         image_url: coversUp.get() ? coversUp.get()[0] : '',
         gallery: galleryUp.get(),
-        live_url: val('p_live').trim(),
-        github_url: val('p_github').trim(),
-        download_url: val('p_download').trim(),
-        video_url: val('p_video').trim(),
-        sort_order: Number(val('p_sort') || 0),
+        live_url: getVal('p_live').trim(),
+        github_url: getVal('p_github').trim(),
+        download_url: getVal('p_download').trim(),
+        video_url: getVal('p_video').trim(),
+        sort_order: Number(getVal('p_sort') || 0),
         featured: checked('p_featured'),
-        published: p.published !== false,
+        published: getVal('p_published') !== 'false',
         is_completed: p.is_completed === true,
-        client_name: val('p_client_name').trim(),
-        client_email: val('p_client_email').trim(),
-        client_phone: val('p_client_phone').trim(),
-        company: val('p_company').trim(),
-        budget: Number(val('p_budget') || 0),
-        currency: val('p_currency') || 'DZD',
-        status: val('p_status_sel') || 'inquiry',
-        progress_percent: Math.max(0, Math.min(100, Number(val('p_progress') || 0))),
-        preview_url: val('p_preview_url').trim(),
-        start_date: val('p_start_date') || null,
-        deadline: val('p_deadline') || null,
-        internal_notes: val('p_internal_notes').trim(),
+        client_name: getVal('p_client_name').trim(),
+        client_email: getVal('p_client_email').trim(),
+        client_phone: getVal('p_client_phone').trim(),
+        company: getVal('p_company').trim(),
+        budget: Number(getVal('p_budget') || 0),
+        currency: getVal('p_currency') || 'DZD',
+        status: getVal('p_status_sel') || 'inquiry',
+        progress_percent: Math.max(0, Math.min(100, Number(getVal('p_progress') || 0))),
+        preview_url: getVal('p_preview_url').trim(),
+        start_date: getVal('p_start_date') || null,
+        deadline: getVal('p_deadline') || null,
+        internal_notes: getVal('p_internal_notes').trim(),
         milestones: $$('#p_milestones_rows .milestone-row').map(row => ({
           title: {
             ar: row.querySelector('.ms-title') ? row.querySelector('.ms-title').value.trim() : '',
@@ -1914,7 +2013,14 @@
       table: 'projects',
       item: isEdit ? project : null,
       collect: collectProjectPayload,
-      validate: (payload) => !payload.title.ar ? tUI('Arabic title is required.') : null,
+      validate: (payload) => {
+        // For new projects, only essential fields are required
+        // For editing/publishing, more fields may be required
+        if (!payload.title.ar) return tUI('Arabic title is required.');
+        if (!isEdit && !payload.project_type) return tUI('Project type is required.');
+        if (!isEdit && !payload.category) return tUI('Category is required.');
+        return null;
+      },
       minimum: () => !!val('p_title_ar').trim(),
       createHint: tUI('Type an Arabic project title to create and save it automatically.'),
       reload: loadProjects,
@@ -2942,14 +3048,45 @@
     try { await DB.remove('payments', id); if (p) await recalcInvoiceStatus(p.invoice_id); showGlobalStatus('success', 'Payment deleted.'); await loadFinance(); }
     catch (e) { showGlobalStatus('error', 'Delete failed: ' + (e.message || e)); }
   }
+  // Predefined programming services for invoices
+  const INVOICE_SERVICES = [
+    { id: 'web_dev', label: { ar: 'تطوير مواقع الويب', en: 'Web Development', fr: 'Développement Web' }, default_qty: 1 },
+    { id: 'mobile_app', label: { ar: 'تطوير تطبيقات الهاتف', en: 'Mobile App Development', fr: 'Développement Application Mobile' }, default_qty: 1 },
+    { id: 'backend_api', label: { ar: 'تطوير واجهات برمجية (API)', en: 'Backend API Development', fr: 'Développement API Backend' }, default_qty: 1 },
+    { id: 'database', label: { ar: 'تصميم وتطوير قواعد البيانات', en: 'Database Design & Development', fr: 'Conception & Développement Base de Données' }, default_qty: 1 },
+    { id: 'automation', label: { ar: 'الأتمتة والبوتات', en: 'Automation & Bots', fr: 'Automatisation & Bots' }, default_qty: 1 },
+    { id: 'ui_design', label: { ar: 'تصميم واجهات المستخدم', en: 'UI/UX Design', fr: 'Design UI/UX' }, default_qty: 1 },
+    { id: 'maintenance', label: { ar: 'الصيانة والدعم الفني', en: 'Maintenance & Support', fr: 'Maintenance & Support' }, default_qty: 1 },
+    { id: 'consulting', label: { ar: 'الاستشارات التقنية', en: 'Technical Consulting', fr: 'Conseil Technique' }, default_qty: 1 },
+    { id: 'custom', label: { ar: 'خدمة مخصصة', en: 'Custom Service', fr: 'Service Personnalisé' }, default_qty: 1 },
+  ];
+  
   function openInvoiceModal(inv, presetProjectId) {
     const isEdit = !!inv;
     const curDef = (state.settings && state.settings.default_currency) || 'DZD';
     const taxDef = (state.settings && state.settings.tax_default_percent) || 0;
     const initInv = inv || {};
     const presetProj = presetProjectId ? projectById(presetProjectId) : null;
-    const items0 = invItems(inv).length ? invItems(inv) : [{ description: presetProj ? projectTitle(presetProj) : '', qty: 1, price: presetProj ? Number(presetProj.budget || 0) : 0 }];
-    const itemRow = (it) => `<div class="invoice-item-row"><input class="input it-desc" value="${esc(it.description || it.title || '')}" placeholder="Description / service"><input class="input it-qty" type="number" step="1" min="0" value="${esc(it.qty ?? 1)}" placeholder="Qty"><input class="input it-price" type="number" step="0.01" min="0" value="${esc(it.price ?? it.unit_price ?? 0)}" placeholder="Unit price"><button type="button" class="btn-icon danger it-remove">×</button></div>`;
+    const items0 = invItems(inv).length ? invItems(inv) : [{ service_id: 'web_dev', description: '', qty: 1, price: presetProj ? Number(presetProj.budget || 0) : 0 }];
+    
+    const serviceOptions = INVOICE_SERVICES.map(s => {
+      const label = I18n.pick(s.label);
+      return `<option value="${s.id}" data-default-qty="${s.default_qty}">${esc(label)}</option>`;
+    }).join('');
+    
+    const itemRow = (it) => {
+      const service = INVOICE_SERVICES.find(s => s.id === it.service_id) || INVOICE_SERVICES[0];
+      const label = I18n.pick(service.label);
+      const desc = it.description || I18n.pick(service.label);
+      return `<div class="invoice-item-row" data-service-id="${it.service_id}">
+        <select class="input it-service">${serviceOptions}</select>
+        <input class="input it-desc" value="${esc(desc)}" placeholder="Description / service" style="flex:1;">
+        <input class="input it-qty" type="number" step="1" min="0" value="${esc(it.qty ?? 1)}" placeholder="Qty" style="width:80px;">
+        <input class="input it-price" type="number" step="0.01" min="0" value="${esc(it.price ?? it.unit_price ?? 0)}" placeholder="Price" style="width:120px;">
+        <button type="button" class="btn-icon danger it-remove">×</button>
+      </div>`;
+    };
+    
     openModal(isEdit ? 'Edit invoice' : 'New invoice', `
       <div class="form-grid">
         <div class="field"><label>Project</label><select class="input" id="inv_project"><option value="">— No project (manual client) —</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${String(initInv.project_id || presetProjectId || '') === String(p.id) ? 'selected' : ''}>${esc(projectTitle(p))}${p.client_name ? ' — ' + esc(p.client_name) : ''}</option>`).join('')}</select></div>
@@ -2964,9 +3101,9 @@
         <div class="field full"><label>Notes</label><textarea class="textarea" id="inv_notes" rows="2">${esc(initInv.notes || '')}</textarea></div>
       </div>
       <div style="margin-top:14px;">
-        <strong>Items</strong>
+        <strong>Items (select service, adjust price)</strong>
         <div id="inv_items_rows" style="margin-top:10px;">${items0.map(itemRow).join('')}</div>
-        <button type="button" class="btn btn-outline btn-sm" id="inv_add_item">Add item</button>
+        <button type="button" class="btn btn-outline btn-sm" id="inv_add_item">Add service</button>
         <div id="inv_totals_preview" class="muted" style="margin-top:10px; font-size:14px;"></div>
       </div>
       <div id="inv_status_box" class="form-status"></div>
@@ -2993,7 +3130,7 @@
     const curEl = document.getElementById('inv_currency'); if (curEl) curEl.addEventListener('change', updTotals);
     const addBtn = document.getElementById('inv_add_item');
     if (addBtn) addBtn.addEventListener('click', () => {
-      wrap.insertAdjacentHTML('beforeend', itemRow({ description: '', qty: 1, price: 0 }));
+      wrap.insertAdjacentHTML('beforeend', itemRow({ service_id: 'web_dev', description: '', qty: 1, price: 0 }));
       bindRemove(); updTotals();
       if (modalAutoSaver) setTimeout(() => modalAutoSaver && modalAutoSaver.onChange(), 0);
     });
@@ -3005,13 +3142,25 @@
       if (p.currency) { const c = document.getElementById('inv_currency'); if (c) c.value = p.currency; }
       const firstPrice = wrap.querySelector('.it-price');
       if (firstPrice && (!Number(firstPrice.value) || Number(firstPrice.value) === 0) && Number(p.budget) > 0) firstPrice.value = p.budget;
+      const firstService = wrap.querySelector('.it-service');
+      if (firstService && p.project_type) firstService.value = p.project_type === 'prototype' ? 'prototype' : p.project_type === 'mvp' ? 'mvp' : 'web_dev';
       const firstDesc = wrap.querySelector('.it-desc');
       if (firstDesc && !firstDesc.value.trim()) firstDesc.value = projectTitle(p);
       updTotals();
     });
     updTotals();
     const collectInvoicePayload = () => {
-      const items = $$('#inv_items_rows .invoice-item-row').map(r => ({ description: r.querySelector('.it-desc').value.trim(), qty: Number(r.querySelector('.it-qty').value || 1), price: Number(r.querySelector('.it-price').value || 0) })).filter(it => it.description || it.price > 0);
+      const items = $$('#inv_items_rows .invoice-item-row').map(r => {
+        const serviceSelect = r.querySelector('.it-service');
+        const serviceId = serviceSelect ? serviceSelect.value : 'custom';
+        const service = INVOICE_SERVICES.find(s => s.id === serviceId) || INVOICE_SERVICES[0];
+        return {
+          service_id: serviceId,
+          description: r.querySelector('.it-desc').value.trim() || I18n.pick(service.label),
+          qty: Number(r.querySelector('.it-qty').value || 1),
+          price: Number(r.querySelector('.it-price').value || 0),
+        };
+      }).filter(it => it.description || it.price > 0);
       const sub = items.reduce((s, it) => s + it.qty * it.price, 0);
       const tax = Number(val('inv_tax') || 0);
       const total = Math.round(sub * (1 + tax / 100) * 100) / 100;
