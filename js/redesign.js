@@ -47,7 +47,13 @@
     return t === 'mobile' || t === 'app';
   }
   function imgOf(p) {
-    return (p && (p.image || p.image_url || p.cover_image)) || 'assets/images/logo.png';
+    // Return first cover image for display, or fallback
+    const covers = p && p.cover_images && p.cover_images.length ? p.cover_images : (p && (p.image || p.image_url || p.cover_image) ? [p.image || p.image_url || p.cover_image] : []);
+    return covers[0] || 'assets/images/logo.png';
+  }
+  function getCoverImages(p) {
+    const covers = p && p.cover_images && p.cover_images.length ? p.cover_images : (p && (p.image || p.image_url || p.cover_image) ? [p.image || p.image_url || p.cover_image] : []);
+    return covers.length ? covers : ['assets/images/logo.png'];
   }
   function phone(img, title, cls) {
     return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
@@ -56,9 +62,29 @@
     return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div><div class="laptop-base"></div></div>`;
   }
   function device(p, title) {
-    const img = imgOf(p);
-    if (isMobile(p)) return `<div class="device-stage device-solo-phone">${phone(img, title)}</div>`;
-    return `<div class="device-stage">${laptop(img, title)}</div>`;
+    const covers = getCoverImages(p);
+    const displayMode = p.cover_display_mode || 'auto'; // 'phone', 'laptop', 'both', 'auto'
+    const isMobileType = isMobile(p);
+    
+    // Build the device HTML based on display mode
+    let deviceHtml = '';
+    if (displayMode === 'phone' || (displayMode === 'auto' && isMobileType)) {
+      deviceHtml = phone(covers[0], title);
+    } else if (displayMode === 'laptop' || (displayMode === 'auto' && !isMobileType)) {
+      deviceHtml = laptop(covers[0], title);
+    } else if (displayMode === 'both') {
+      deviceHtml = phone(covers[0], title) + laptop(covers[1] || covers[0], title);
+    }
+    
+    // Carousel for multiple cover images
+    const carouselHtml = covers.length > 1 ? `
+      <div class="cover-carousel" data-covers='${esc(JSON.stringify(covers))}' data-current="0">
+        <button class="carousel-btn prev" aria-label="Previous image">‹</button>
+        <button class="carousel-btn next" aria-label="Next image">›</button>
+      </div>
+    ` : '';
+    
+    return `<div class="device-stage${isMobileType ? ' device-solo-phone' : ''}">${deviceHtml}${carouselHtml}</div>`;
   }
   function designDevice(d, title) {
     const img = imgOf(d);
@@ -91,14 +117,14 @@
     const summary = I18n.pickProject(p.summary || p.short_description);
     const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
     const tech = (p.tech || p.tech_stack || []).slice(0, 5);
+    const projectLogo = p.logo ? `<img class="project-logo" src="${esc(p.logo)}" alt="" loading="lazy">` : '';
     return `<article class="project-row ${index % 2 ? 'reverse' : ''} reveal visible">
       <a class="project-visual" href="${url}" aria-label="${esc(I18n.t('home.view_project'))}: ${esc(title)}">
         ${device(p, title)}
-        <span class="view-pill">${esc(I18n.t('home.view_project'))} <span aria-hidden="true">↗</span></span>
       </a>
       <div class="project-copy">
         <span class="chip">${esc(catLabel(p.category))}</span>
-        <h3>${esc(title)}</h3>
+        <h3>${projectLogo}${esc(title)}</h3>
         <p>${esc(summary)}</p>
         <div class="project-tech">${tech.map(techTag).join('')}</div>
         ${projectActions(p, true)}
@@ -139,7 +165,45 @@
     }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
     items.forEach(el => io.observe(el));
   }
-  function refresh() { setupReveal(); setupTilt(); }
+  function refresh() { setupReveal(); setupTilt(); setupCoverCarousels(); }
+  function setupCoverCarousels() {
+    document.querySelectorAll('.cover-carousel').forEach(carousel => {
+      if (carousel.dataset.bound) return;
+      carousel.dataset.bound = '1';
+      const covers = JSON.parse(carousel.dataset.covers || '[]');
+      let current = 0;
+      const stage = carousel.closest('.device-stage');
+      const viewports = stage ? stage.querySelectorAll('.device-viewport-img') : [];
+      const update = () => {
+        viewports.forEach((vp, i) => {
+          const idx = (current + i) % covers.length;
+          vp.src = covers[idx];
+        });
+      };
+      carousel.querySelector('.prev').addEventListener('click', (e) => {
+        e.stopPropagation();
+        current = (current - 1 + covers.length) % covers.length;
+        update();
+      });
+      carousel.querySelector('.next').addEventListener('click', (e) => {
+        e.stopPropagation();
+        current = (current + 1) % covers.length;
+        update();
+      });
+      // Auto-rotate every 4 seconds
+      let autoTimer = setInterval(() => {
+        current = (current + 1) % covers.length;
+        update();
+      }, 4000);
+      stage.addEventListener('mouseenter', () => clearInterval(autoTimer));
+      stage.addEventListener('mouseleave', () => {
+        autoTimer = setInterval(() => {
+          current = (current + 1) % covers.length;
+          update();
+        }, 4000);
+      });
+    });
+  }
 
   function setupQuickNav() {
     if (!document.getElementById('home')) return;

@@ -93,6 +93,12 @@ create table if not exists public.projects (
   updated_at timestamptz default now()
 );
 
+-- New columns for project cover images and display modes
+alter table public.projects add column if not exists logo text default '';
+alter table public.projects add column if not exists cover_images jsonb default '[]'::jsonb;
+alter table public.projects add column if not exists cover_display_mode text default 'auto' check (cover_display_mode in ('auto','phone','laptop','both'));
+alter table public.projects add column if not exists project_type text default 'full' check (project_type in ('prototype','mvp','full'));
+
 drop trigger if exists trg_projects_updated_at on public.projects;
 create trigger trg_projects_updated_at before update on public.projects
 for each row execute function public.set_updated_at();

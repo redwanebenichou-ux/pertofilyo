@@ -4,12 +4,15 @@
   if (!wrap) return;
   let all = [];
   let filter = 'all';
+  let typeFilter = 'all';
   const esc = (s) => R1.esc(s);
 
   function render() {
-    const list = filter === 'all' ? all : all.filter(p => p.category === filter);
+    let list = all;
+    if (filter !== 'all') list = list.filter(p => p.category === filter);
+    if (typeFilter !== 'all') list = list.filter(p => p.project_type === typeFilter);
     const countEl = document.getElementById('projectsCount');
-    if (countEl) countEl.innerHTML = `<b>${all.length}</b> ${esc(I18n.t('projects.total'))}`;
+    if (countEl) countEl.innerHTML = `<b>${list.length}</b> ${esc(I18n.t('projects.total'))}`;
     document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
       const f = btn.dataset.filter;
       const n = f === 'all' ? all.length : all.filter(p => p.category === f).length;
@@ -17,6 +20,9 @@
       if (!badge) { badge = document.createElement('span'); badge.className = 'filter-count'; btn.appendChild(badge); }
       badge.textContent = `(${n})`;
       btn.classList.toggle('active', f === filter);
+    });
+    document.querySelectorAll('.project-type-filter .pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === typeFilter);
     });
     wrap.innerHTML = list.length
       ? list.map((p, i) => R1.projectRow(p, i)).join('')
@@ -36,6 +42,9 @@
   }
   document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
     btn.addEventListener('click', () => { filter = btn.dataset.filter; render(); });
+  });
+  document.querySelectorAll('.project-type-filter .pill').forEach(btn => {
+    btn.addEventListener('click', () => { typeFilter = btn.dataset.type; render(); });
   });
   document.addEventListener('app:ready', load);
   document.addEventListener('langchange', render);

@@ -389,6 +389,9 @@
       out.published = out.published !== false;
       out.is_completed = out.is_completed === true;
       out.featured = !!out.featured;
+      out.logo = out.logo || '';
+      out.cover_images = Array.isArray(out.cover_images) ? out.cover_images : [];
+      out.cover_display_mode = out.cover_display_mode || 'auto';
       out.client_name = out.client_name || '';
       out.client_email = out.client_email || '';
       out.client_phone = out.client_phone || '';

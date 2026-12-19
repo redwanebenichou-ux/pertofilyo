@@ -547,6 +547,10 @@
       featured: !!p.featured,
       published: p.published !== false,
       is_completed: p.is_completed === true,
+      project_type: p.project_type || 'full',
+      cover_images: Array.isArray(p.cover_images) ? p.cover_images : [],
+      cover_display_mode: p.cover_display_mode || 'auto',
+      logo: p.logo || '',
       sort_order: Number(p.sort_order || 0),
       client_name: p.client_name || '',
       client_email: p.client_email || '',
@@ -587,6 +591,10 @@
       slug: p.slug || '',
       category: p.category || 'web',
       type: p.type || (p.category === 'mobile' ? 'mobile' : 'web'),
+      project_type: p.project_type || 'full',
+      cover_images: Array.isArray(p.cover_images) ? p.cover_images : [],
+      cover_display_mode: p.cover_display_mode || 'auto',
+      logo: p.logo || '',
       title: asLangObj(p.title),
       short_description: asLangObj(p.short_description || p.summary),
       full_description: asLangObj(p.full_description || p.description || p.summary),
@@ -1658,6 +1666,11 @@
               ${['web','mobile'].map(c => `<option value="${c}" ${(p.type || (p.category==='mobile'?'mobile':'web'))===c?'selected':''}>${c === 'mobile' ? 'Mobile (phone frame)' : 'Web/Desktop (laptop frame)'}</option>`).join('')}
             </select>
           </div>
+          <div class="field"><label>Project Type</label>
+            <select class="input" id="p_project_type">
+              ${['prototype','mvp','full'].map(t => `<option value="${t}" ${(p.project_type || 'full')===t?'selected':''}>${t === 'prototype' ? 'Prototype' : t === 'mvp' ? 'MVP' : 'Full Project'}</option>`).join('')}
+            </select>
+          </div>
           <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}"></div>
 
           <div class="field full"><label>${esc(tUI('Short description (Arabic)'))}</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl">${esc(pick(p.short_description,'ar'))}</textarea></div>
@@ -1672,8 +1685,15 @@
           <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea></div>
           <div class="field full"><label>Tech stack (comma separated)</label><input class="input" id="p_stack" value="${esc((p.tech_stack||[]).join(', '))}" placeholder="Flutter, Firebase, Supabase"></div>
 
-          <div class="field full"><label>${esc(tUI('Cover image'))}</label><div id="p_cover_mount"></div></div>
-          <div class="field full"><label>${esc(tUI('Gallery images'))}</label><div id="p_gallery_mount"></div></div>
+          <div class="field full"><label>Project Logo</label><div id="p_logo_mount"></div></div>
+          
+          <div class="field full"><label>Cover Images (up to 3, will rotate)</label><div id="p_covers_mount"></div></div>
+          
+          <div class="field"><label>Cover Display Mode</label>
+            <select class="input" id="p_cover_mode">
+              ${['auto','phone','laptop','both'].map(m => `<option value="${m}" ${(p.cover_display_mode || 'auto')===m?'selected':''}>${m === 'auto' ? 'Auto (based on type)' : m === 'phone' ? 'Phone only' : m === 'laptop' ? 'Laptop only' : 'Phone + Laptop'}</option>`).join('')}
+            </select>
+          </div>
 
           <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
           <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
@@ -1765,7 +1785,8 @@
     setTr('p_tr_result_en', pick(p.result, 'en')); setTr('p_tr_result_fr', pick(p.result, 'fr'));
     setTr('p_tr_features_en', (featObj.en || []).join('\n')); setTr('p_tr_features_fr', (featObj.fr || []).join('\n'));
     // device-only image uploaders (no URL fields)
-    const coverUp = mountImageUploader({ mount: 'p_cover_mount', inputId: 'p_cover_file', initial: p.image_url, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const logoUp = mountImageUploader({ mount: 'p_logo_mount', inputId: 'p_logo_file', initial: p.logo, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     // progress sync
     const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
@@ -1817,7 +1838,11 @@
         result: { ar: val('p_result_ar').trim(), en: val('p_tr_result_en').trim(), fr: val('p_tr_result_fr').trim() },
         features: { ar: featAr, en: featEn.length ? featEn : (featObj.en || []), fr: featFr.length ? featFr : (featObj.fr || []) },
         tech_stack: val('p_stack').split(',').map(s => s.trim()).filter(Boolean),
-        image_url: coverUp.get(),
+        logo: logoUp.get(),
+        cover_images: coversUp.get(),
+        cover_display_mode: val('p_cover_mode') || 'auto',
+        project_type: val('p_project_type') || 'full',
+        image_url: coversUp.get() ? coversUp.get()[0] : '',
         gallery: galleryUp.get(),
         live_url: val('p_live').trim(),
         github_url: val('p_github').trim(),

@@ -1,0 +1,21 @@
+{
+  "name": "Redouane Benichou | Red1 Studio",
+  "short_name": "Red1 Studio",
+  "description": "Portfolio of Redouane Benichou - Software Developer & Founder of Red1 Studio. Web, apps, software and automation.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0f0f0f",
+  "theme_color": "#D1001F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["developer", "portfolio", "software"],
+  "lang": "ar",
+  "dir": "rtl"
+}
