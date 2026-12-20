@@ -64,7 +64,7 @@
         const res = await run(p);
         if (!res.error) return res;
         const col = this._missingColumn(res.error.message || '');
-        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','tax_default_percent','total_amount','tax_percent','items'].find(c => (res.error.message||'').includes(c) && (c in p));
+        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','tax_default_percent','total_amount','tax_percent','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference'].find(c => (res.error.message||'').includes(c) && (c in p));
         const drop = col && (col in p) ? col : known;
         if (!drop) return res;
         console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);

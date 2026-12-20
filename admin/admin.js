@@ -335,7 +335,7 @@
       }
     };
     const onChange = () => {
-      if (!state.user) return;
+      if (!state.user) { setStatus('error', 'You must sign in as admin before creating or editing records.'); return; }
       if (!canWrite()) { setStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
       if (isPreviewTable(table)) { setStatus('error', tUI('Preview only — import the current site content into the database first, then you can edit.')); return; }
       if (!recordId && minimum && !minimum()) {
