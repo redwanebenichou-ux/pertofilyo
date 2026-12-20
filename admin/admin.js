@@ -1531,7 +1531,12 @@
       const p = findP(b.dataset.portalProject); if (p) openPortalModal(p);
     }));
     grid.querySelectorAll('[data-invoice-project]').forEach(b => b.addEventListener('click', () => {
-      openInvoiceModal(null, b.dataset.invoiceProject);
+      try {
+        openInvoiceModal(null, b.dataset.invoiceProject);
+      } catch (e) {
+        console.error('[Invoice button error]', e);
+        showGlobalStatus('error', 'Failed to open invoice: ' + (e.message || e));
+      }
     }));
     grid.querySelectorAll('[data-proj-finish]').forEach(b => b.addEventListener('click', () => setProjectCompleted(b.dataset.projFinish, true)));
     grid.querySelectorAll('[data-proj-publish]').forEach(b => b.addEventListener('click', () => {
