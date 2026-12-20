@@ -1531,7 +1531,6 @@
       const p = findP(b.dataset.portalProject); if (p) openPortalModal(p);
     }));
     grid.querySelectorAll('[data-invoice-project]').forEach(b => b.addEventListener('click', () => {
-      if (blockIfPreview('projects')) return;
       openInvoiceModal(null, b.dataset.invoiceProject);
     }));
     grid.querySelectorAll('[data-proj-finish]').forEach(b => b.addEventListener('click', () => setProjectCompleted(b.dataset.projFinish, true)));
@@ -3123,7 +3122,8 @@
     const taxDef = (state.settings && state.settings.tax_default_percent) || 0;
     const initInv = inv || {};
     const presetProj = presetProjectId ? projectById(presetProjectId) : null;
-    const items0 = invItems(inv).length ? invItems(inv) : [{ service_id: 'web_dev', description: '', qty: 1, price: presetProj ? Number(presetProj.budget || 0) : 0 }];
+    const presetPrice = presetProj && Number.isFinite(Number(presetProj.budget)) ? Number(presetProj.budget) : 0;
+    const items0 = invItems(inv).length ? invItems(inv) : [{ service_id: 'web_dev', description: '', qty: 1, price: presetPrice }];
     
     const serviceOptions = INVOICE_SERVICES.map(s => {
       const label = I18n.pick(s.label);
