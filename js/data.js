@@ -40,8 +40,9 @@ window.DEFAULT_DATA = {
       en: "A developer passionate about building digital solutions that make a difference."
     },
     body: {
-      ar: "أنا رضوان بن يشو، مطور برمجيات ومؤسس Red1 Studio. أعمل على تصميم وتطوير المواقع والتطبيقات والبرمجيات مع تركيز على الجودة والبساطة وتجربة المستخدم. أحب تحويل المشاكل المعقدة إلى منتجات واضحة ومفيدة.",
-      en: "I'm Redouane Benichou, a software developer and founder of Red1 Studio. I design and build websites, apps, and business software with a focus on quality, simplicity, and user experience. I enjoy turning complex problems into clear, useful products."
+      ar: "أنا رضوان بن يشو، مطور برمجيات ومؤسس Red1 Studio. أنا من ولاية تلمسان وعمري 24 سنة. أعمل على تصميم وتطوير المواقع والتطبيقات والبرمجيات مع تركيز على الجودة والبساطة وتجربة المستخدم. أحب تحويل المشاكل المعقدة إلى منتجات واضحة ومفيدة.",
+      en: "I'm Redouane Benichou, a software developer and founder of Red1 Studio. I'm from Tlemcen Province and I'm 24 years old. I design and build websites, apps, and business software with a focus on quality, simplicity, and user experience. I enjoy turning complex problems into clear, useful products.",
+      fr: "Je suis Redouane Benichou, développeur logiciel et fondateur de Red1 Studio. Je suis originaire de la wilaya de Tlemcen et j'ai 24 ans. Je conçois et développe des sites web, des applications et des logiciels métiers avec un souci de qualité, de simplicité et d'expérience utilisateur."
     },
     highlights: [
       { value: "10+", label: { ar: "مشاريع منجزة", en: "Projects delivered" } },

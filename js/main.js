@@ -132,6 +132,30 @@
     return wa + (wa.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(txt);
   }
 
+  function renderLastUpdated(settings) {
+    let el = document.getElementById("siteUpdated");
+    if (!el) {
+      const host = document.querySelector(".site-footer .footer-bottom") || document.querySelector(".site-footer .container");
+      if (!host) return;
+      el = document.createElement("p");
+      el.id = "siteUpdated";
+      el.className = "site-updated";
+      host.appendChild(el);
+    }
+    const local = (window.DB && DB.getLastUpdated) ? DB.getLastUpdated() : "";
+    const remote = settings && settings.updated_at ? settings.updated_at : "";
+    const iso = [local, remote].filter(Boolean).sort().pop() || "";
+    if (!iso) { el.textContent = ""; return; }
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) { el.textContent = ""; return; }
+    const lang = (window.I18n && I18n.lang) || "en";
+    const locale = lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-GB";
+    const date = d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+    const label = (window.I18n && I18n.t) ? I18n.t("footer.last_updated") : "Last updated";
+    el.textContent = `${label}: ${date}`;
+    el.setAttribute("datetime", iso);
+  }
+
   function applyBranding(settings) {
     if (!settings) return;
     applyAccent(settings.accent_color);
@@ -140,11 +164,15 @@
     document.querySelectorAll("[data-brand-logo]").forEach(img => { img.src = logo; img.style.display = ""; });
     document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = ""; });
 
-    const brandName = (typeof settings.site_name === 'object' ? I18n.pick(settings.site_name) : settings.site_name)
-      || settings.owner_name || "Redouane Benichou";
+    // The owner name stays Arabic in every UI language (never translated).
+    const brandName = (typeof settings.site_name === 'object'
+      ? (settings.site_name.ar || settings.site_name["ar"] || settings.site_name.en || settings.site_name.fr)
+      : settings.site_name)
+      || settings.owner_name || "رضوان بن يشو";
     const tagline = I18n.pick(settings.tagline) || "";
-    document.querySelectorAll("[data-brand-name]").forEach(el => { el.textContent = brandName; });
+    document.querySelectorAll("[data-brand-name]").forEach(el => { el.textContent = brandName; el.lang = "ar"; el.dir = "rtl"; });
     document.querySelectorAll("[data-brand-tagline]").forEach(el => { el.textContent = tagline; });
+    renderLastUpdated(settings);
 
     const wa = waWithText(normalizeWhatsapp(settings.whatsapp || ""));
     const emailHref = settings.email ? `mailto:${settings.email}` : "";

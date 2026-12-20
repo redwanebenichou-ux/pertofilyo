@@ -304,7 +304,13 @@ html[dir="rtl"] .side-quick-toggle{border-radius:0 999px 999px 0;transform:trans
 .step-card p{color:var(--text-muted);font-size:15px;line-height:1.8}
 .contact-actions .btn{display:inline-flex;align-items:center;gap:9px}
 .contact-actions svg{width:19px;height:19px;flex-shrink:0}
+.about-origin{text-align:center;color:var(--text-dim);font-size:15px;margin:14px 0 0}
 .contact-socials{display:flex;justify-content:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+#contact-preview .contact-socials{display:none}
+/* One WhatsApp button only in the top bar (the CTA); remove the duplicate icon. */
+.header-socials [data-social="whatsapp"]{display:none!important}
+/* Last-updated line in the footer */
+.site-updated{color:var(--text-dim);font-size:12px;margin-top:8px}
 .contact-note{color:var(--text-dim);font-size:14px;margin-top:16px;text-align:center}
 
 /* Responsive */
@@ -319,7 +325,11 @@ html[dir="rtl"] .side-quick-toggle{border-radius:0 999px 999px 0;transform:trans
   html[dir="rtl"] .journey-item,html[dir="rtl"] .journey-item:nth-child(even){padding:0 42px 46px 0;text-align:start}
   .journey-item::before{inset-inline-start:5px!important;inset-inline-end:auto!important}
   .service-preview{display:none}
-  .side-quick{display:none}
+  /* Keep the red page-preview dot visible on phones/tablets; only hide the panel. */
+  .side-quick-panel{display:none}
+  .side-quick.open .side-quick-panel{display:flex}
+  .side-quick{top:auto;bottom:96px}
+  .side-quick-toggle{width:30px;height:44px;transform:none!important;border-radius:999px}
 }
 @media(max-width:640px){
   .container{width:min(100% - 36px,var(--container))}

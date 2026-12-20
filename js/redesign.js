@@ -118,7 +118,8 @@
     const tech = (p.tech || p.tech_stack || []).slice(0, 5);
     const projectLogo = p.logo ? `<img class="project-logo" src="${esc(p.logo)}" alt="" loading="lazy">` : '';
     // Determine project type badge
-    const typeLabel = p.project_type === 'prototype' ? 'Prototype' : p.project_type === 'mvp' ? 'MVP' : 'Full Project';
+    const typeKey = p.project_type === 'prototype' ? 'projects.type_prototype' : p.project_type === 'mvp' ? 'projects.type_mvp' : 'projects.type_full';
+    const typeLabel = window.I18n && I18n.t ? I18n.t(typeKey) : (p.project_type === 'prototype' ? 'Prototype' : p.project_type === 'mvp' ? 'MVP' : 'Completed project');
     const typeClass = p.project_type === 'prototype' ? 'type-prototype' : p.project_type === 'mvp' ? 'type-mvp' : 'type-full';
     return `<article class="project-row ${index % 2 ? 'reverse' : ''} reveal visible">
       <a class="project-visual" href="${url}" aria-label="${esc(title)}">
@@ -282,7 +283,8 @@
     overlay.className = 'intro-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', 'Red1 Studio');
-    const profile = (window.SITE_SETTINGS && (window.SITE_SETTINGS.profile_image_url || window.SITE_SETTINGS.logo_url)) || 'assets/images/logo.png';
+    // The splash image is the same Red1 Studio logo used in the header, favicon and manifest.
+    const profile = (window.SITE_SETTINGS && window.SITE_SETTINGS.logo_url) || 'assets/images/logo.png';
     overlay.innerHTML = `<img src="${esc(profile)}" alt="">
       <div class="intro-typed" aria-live="polite"></div>
       <button class="intro-skip" type="button">${esc(window.I18n ? I18n.t('common.skip') : 'Skip')}</button>`;

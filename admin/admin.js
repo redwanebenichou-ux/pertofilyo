@@ -7,6 +7,9 @@
 (function () {
   'use strict';
 
+  // Lets the shared DB layer stamp the public settings row after admin saves.
+  window.R1_ADMIN_WRITES = true;
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -866,10 +869,10 @@
       const active = state.projects.filter(p => !isProjectCompleted(p) && ['in_progress','deposit_paid','quoted','inquiry'].includes(p.status));
       active.sort((a, b) => (orderW[a.status] - orderW[b.status]) || (Number(b.progress_percent || 0) - Number(a.progress_percent || 0)));
       const list = active.slice(0, 6);
-      dp.innerHTML = list.length ? list.map(p => {
+      dp.innerHTML = list.length ? list.map((p, idx) => {
         const pct = Math.max(0, Math.min(100, Number(p.progress_percent || 0)));
         return `<div class="daily-row">
-          <div class="daily-row-head"><strong>${esc(projectTitle(p))}</strong>${isPreviewTable('projects') ? ' <span class="preview-badge">' + esc(tUI('Preview')) + '</span>' : ''}<span class="pill" style="margin-inline-start:auto;">${esc(projectStatusLabel(p.status))}</span></div>
+          <div class="daily-row-head"><span class="daily-order" aria-label="${esc(tUI('Order'))} ${idx + 1}">${idx + 1}</span><strong>${esc(projectTitle(p))}</strong>${isPreviewTable('projects') ? ' <span class="preview-badge">' + esc(tUI('Preview')) + '</span>' : ''}<span class="pill" style="margin-inline-start:auto;">${esc(projectStatusLabel(p.status))}</span></div>
           <div class="muted">${esc(p.client_name || p.company || p.slug || '')}${p.deadline ? ' · ' + esc(tUI('Deadline')) + ': ' + esc(String(p.deadline).slice(0, 10)) : ''}</div>
           <div class="progress-mini"><div style="width:${pct}%"></div></div>
           <div class="daily-controls">
@@ -1243,20 +1246,30 @@
 
   async function handleUpload(e, fieldName, folder) {
     const file = e.target.files && e.target.files[0];
+    e.target.value = '';
     if (!file) return;
     if (!canWrite()) { showGlobalStatus('error', 'Configure Supabase first to upload images.'); return; }
+    const input = document.querySelector(`[name="${fieldName}"]`);
+    const previewId = fieldName === 'logo_url' ? 'logoPreview' : fieldName === 'profile_image_url' ? 'profilePreview' : '';
+    const previewImg = previewId ? document.getElementById(previewId) : null;
+    const previous = input ? input.value : '';
+    const preview = URL.createObjectURL(file);
+    // Instant preview — the old logo never reappears while the file uploads.
+    if (previewImg) { previewImg.src = preview; previewImg.classList.add('show'); }
     try {
       showGlobalStatus('', tUI('Uploading...'));
       const prepared = (DB.compressImage && !/^(image\/gif|image\/svg\+xml)$/.test(file.type)) ? await DB.compressImage(file) : file;
       const url = await DB.uploadImage(prepared, folder);
-      const input = document.querySelector(`[name="${fieldName}"]`);
+      URL.revokeObjectURL(preview);
       if (input) { input.value = url; input.dispatchEvent(new Event('input',{bubbles:true})); }
+      if (previewImg) previewImg.src = url;
       showGlobalStatus('success', tUI('Image uploaded.'));
     } catch (err) {
+      URL.revokeObjectURL(preview);
+      if (input) { input.value = previous; input.dispatchEvent(new Event('input',{bubbles:true})); }
+      if (previewImg) { if (previous) previewImg.src = previous; else { previewImg.removeAttribute('src'); previewImg.classList.remove('show'); } }
       console.error(err);
       showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
-    } finally {
-      e.target.value = '';
     }
   }
 
@@ -1803,7 +1816,7 @@
     setTr('p_tr_features_en', (featObj.en || []).join('\n')); setTr('p_tr_features_fr', (featObj.fr || []).join('\n'));
     // device-only image uploaders (no URL fields)
     const logoUp = mountImageUploader({ mount: 'p_logo_mount', inputId: 'p_logo_file', initial: p.logo, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
-    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: (p.cover_images || []).slice(0, 3), max: 3, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     // progress sync
     const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
@@ -1938,7 +1951,7 @@
         features: { ar: featAr, en: featEn.length ? featEn : (featObj.en || []), fr: featFr.length ? featFr : (featObj.fr || []) },
         tech_stack: getVal('p_stack').split(',').map(s => s.trim()).filter(Boolean),
         logo: logoUp.get(),
-        cover_images: coversUp.get(),
+        cover_images: coversUp.get().slice(0, 3),
         cover_display_mode: getVal('p_cover_mode') || 'auto',
         project_type: getVal('p_project_type') || 'full',
         image_url: coversUp.get() ? coversUp.get()[0] : '',
@@ -2117,14 +2130,23 @@
         const file = e.target.files && e.target.files[0];
         e.target.value = '';
         if (!file) return;
+        // Show the selected image instantly so the old one never flashes.
+        const preview = URL.createObjectURL(file);
+        const previous = url;
+        url = preview;
+        render();
         try {
           showGlobalStatus('', tUI('Uploading...'));
           const out = await uploadDeviceImage(file, opts.folder);
+          URL.revokeObjectURL(preview);
           url = out;
           render();
           showGlobalStatus('success', tUI('Image uploaded.'));
           if (opts.onChange) opts.onChange(url);
         } catch (err) {
+          URL.revokeObjectURL(preview);
+          url = previous;
+          render();
           console.error(err);
           showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
         }
@@ -2157,19 +2179,36 @@
         const files = Array.from(e.target.files || []);
         e.target.value = '';
         if (!files.length) return;
+        const room = Math.max(0, (opts.max || 3) - urls.length);
+        const picked = files.slice(0, room);
+        if (!picked.length) {
+          showGlobalStatus('error', `Maximum ${opts.max || 3} cover images.`);
+          return;
+        }
+        // Instant local previews: no old image flashes while uploading.
+        const previews = picked.map(f => URL.createObjectURL(f));
+        const start = urls.length;
+        urls.push(...previews);
+        render();
         let uploaded = 0;
         try {
-          for (const file of files) {
-            showGlobalStatus('', tUI('Uploading...') + ` (${uploaded + 1}/${files.length})`);
-            urls.push(await uploadDeviceImage(file, opts.folder || 'projects'));
+          for (let i = 0; i < picked.length; i++) {
+            showGlobalStatus('', tUI('Uploading...') + ` (${i + 1}/${picked.length})`);
+            const out = await uploadDeviceImage(picked[i], opts.folder || 'projects');
+            urls[start + i] = out;
             uploaded++;
+            render();
           }
-          render();
           showGlobalStatus('success', tUI('Image uploaded.'));
         } catch (err) {
           console.error(err);
-          render();
+          for (let i = 0; i < picked.length; i++) {
+            if (urls[start + i] && urls[start + i].startsWith('blob:')) urls.splice(start + i, 1);
+          }
           showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
+        } finally {
+          previews.forEach(p => URL.revokeObjectURL(p));
+          render();
         }
         if (uploaded && opts.onChange) opts.onChange(urls.slice());
       });
@@ -3275,25 +3314,59 @@
     const proj = projectById(inv.project_id);
     const items = invItems(inv);
     const sub = invSubtotal(inv), total = invTotal(inv), taxPct = Number(inv.tax_percent || 0);
-    const rows = items.length ? items.map(it => `<tr><td>${esc(it.description || it.title || '')}</td><td>${esc(it.qty ?? 1)}</td><td>${esc(fmtMoney(it.price ?? it.unit_price ?? 0, cur))}</td><td>${esc(fmtMoney(Number(it.qty ?? 1) * Number(it.price ?? it.unit_price ?? 0), cur))}</td></tr>`).join('') : `<tr><td>${esc(projectTitle(proj))}</td><td>1</td><td>${esc(fmtMoney(sub, cur))}</td><td>${esc(fmtMoney(sub, cur))}</td></tr>`;
-    return `<div class="inv-head" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #D1001F;padding-bottom:16px;margin-bottom:20px;">
-      <div><h1 style="margin:0;font-size:26px;">${esc(brand)}</h1><div style="color:#555;font-size:13px;">${esc(s.email || '')}${s.whatsapp ? ' · ' + esc(s.whatsapp) : ''}</div><div style="color:#555;font-size:13px;">${esc(pick(s.tagline, state.adminLang) || '')}</div></div>
-      <div style="text-align:end;"><div style="font-size:22px;font-weight:800;">${esc(tUI('Invoice'))} ${esc(inv.number || '')}</div><div style="color:#555;font-size:13px;">${esc(tUI('Status'))}: ${esc(invStatusLabel(invDerivedStatus(inv)))}</div></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px;margin-bottom:8px;">
-      <div><strong>${esc(tUI('Client'))}</strong><br>${esc(inv.client_name || '')}<br>${esc(inv.client_email || '')}</div>
-      <div><strong>${esc(tUI('Project'))}</strong><br>${esc(projectTitle(proj))}<br><span style="color:#555;">${esc(tUI('Date'))}: ${esc(fmtDateOnly(inv.issued_at))} · ${esc(tUI('Due'))}: ${esc(fmtDateOnly(inv.due_at))}</span></div>
-    </div>
-    <table><thead><tr><th>${esc(tUI('Description'))}</th><th>${esc(tUI('Qty'))}</th><th>${esc(tUI('Price'))}</th><th>${esc(tUI('Total'))}</th></tr></thead><tbody>${rows}</tbody></table>
-    <div style="display:flex;justify-content:flex-end;"><div style="min-width:280px;font-size:14px;">
-      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>${esc(tUI('Subtotal'))}</span><span>${esc(fmtMoney(sub, cur))}</span></div>
-      ${taxPct ? `<div style="display:flex;justify-content:space-between;padding:4px 0;"><span>${esc(tUI('Tax'))} (${esc(taxPct)}%)</span><span>${esc(fmtMoney(total - sub, cur))}</span></div>` : ''}
-      <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #111;font-weight:800;font-size:16px;"><span>${esc(tUI('Total'))}</span><span>${esc(fmtMoney(total, cur))}</span></div>
-      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>${esc(tUI('Paid'))}</span><span>${esc(fmtMoney(invPaid(inv), cur))}</span></div>
-      <div style="display:flex;justify-content:space-between;padding:4px 0;color:#D1001F;font-weight:700;"><span>${esc(tUI('Remaining'))}</span><span>${esc(fmtMoney(invRemaining(inv), cur))}</span></div>
-    </div></div>
-    ${inv.notes ? `<p style="font-size:13px;color:#444;margin-top:18px;">${esc(inv.notes)}</p>` : ''}
-    <p style="font-size:12px;color:#888;border-top:1px solid #ddd;padding-top:12px;margin-top:24px;">${esc(brand)} — Thank you for your business.</p>`;
+    let logo = s.logo_url || 'assets/images/logo.png';
+    if (!/^(data:|https?:|blob:)/i.test(logo)) {
+      // Stored relative paths are site-root paths, not admin-folder paths.
+      try { logo = new URL('/' + logo.replace(/^\/+/, ''), location.origin).href; } catch {}
+    }
+    const rows = items.length
+      ? items.map((it, i) => `<tr${i % 2 ? ' style="background:#fafafa"' : ''}><td style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(it.description || it.title || '')}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:center;">${esc(it.qty ?? 1)}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;">${esc(fmtMoney(it.price ?? it.unit_price ?? 0, cur))}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;font-weight:700;">${esc(fmtMoney(Number(it.qty ?? 1) * Number(it.price ?? it.unit_price ?? 0), cur))}</td></tr>`).join('')
+      : `<tr><td colspan="4" style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(projectTitle(proj))}</td></tr>`;
+    return `<div style="font-family:Tajawal,Arial,sans-serif;color:#111;">
+      <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #D1001F;padding-bottom:18px;margin-bottom:24px;">
+        <div style="display:flex;gap:14px;align-items:center;">
+          <img src="${esc(logo)}" alt="" style="width:58px;height:58px;object-fit:contain;border-radius:12px;border:1px solid #eee;">
+          <div><h1 style="margin:0;font-size:24px;letter-spacing:-.02em;">${esc(brand)}</h1>
+            <div style="color:#666;font-size:12px;margin-top:4px;">${esc(s.email || '')}${s.whatsapp ? ' · ' + esc(s.whatsapp) : ''}</div>
+            <div style="color:#999;font-size:12px;">${esc(pick(s.tagline, state.adminLang) || '')}</div></div>
+        </div>
+        <div style="text-align:end;">
+          <div style="font-size:24px;font-weight:800;letter-spacing:-.02em;">${esc(tUI('Invoice'))}</div>
+          <div style="font-size:15px;color:#D1001F;font-weight:700;margin-top:2px;">#${esc(inv.number || '')}</div>
+          <div style="display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#f3f4f6;color:#374151;font-size:12px;font-weight:700;">${esc(invStatusLabel(invDerivedStatus(inv)))}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px;">
+        <div style="flex:1;min-width:220px;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px;">${esc(tUI('Client'))}</div>
+          <div style="font-size:15px;font-weight:700;">${esc(inv.client_name || '—')}</div>
+          <div style="font-size:13px;color:#666;">${esc(inv.client_email || '')}</div>
+        </div>
+        <div style="flex:1;min-width:220px;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px;">${esc(tUI('Project'))}</div>
+          <div style="font-size:15px;font-weight:700;">${esc(projectTitle(proj))}</div>
+          <div style="font-size:13px;color:#666;">${esc(tUI('Date'))}: ${esc(fmtDateOnly(inv.issued_at))}${inv.due_at ? ' · ' + esc(tUI('Due')) + ': ' + esc(fmtDateOnly(inv.due_at)) : ''}</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <thead><tr style="background:#111;color:#fff;"><th style="padding:11px 10px;text-align:start;">${esc(tUI('Description'))}</th><th style="padding:11px 10px;text-align:center;width:64px;">${esc(tUI('Qty'))}</th><th style="padding:11px 10px;text-align:end;width:120px;">${esc(tUI('Price'))}</th><th style="padding:11px 10px;text-align:end;width:130px;">${esc(tUI('Total'))}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-top:20px;">
+        <div style="min-width:290px;font-size:14px;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;"><span style="color:#666;">${esc(tUI('Subtotal'))}</span><span>${esc(fmtMoney(sub, cur))}</span></div>
+          ${taxPct ? `<div style="display:flex;justify-content:space-between;padding:5px 0;"><span style="color:#666;">${esc(tUI('Tax'))} (${esc(taxPct)}%)</span><span>${esc(fmtMoney(total - sub, cur))}</span></div>` : ''}
+          <div style="display:flex;justify-content:space-between;padding:10px 0;margin-top:6px;border-top:2px solid #111;font-weight:800;font-size:17px;"><span>${esc(tUI('Total'))}</span><span>${esc(fmtMoney(total, cur))}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;color:#666;"><span>${esc(tUI('Paid'))}</span><span>${esc(fmtMoney(invPaid(inv), cur))}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;color:#D1001F;font-weight:800;"><span>${esc(tUI('Remaining'))}</span><span>${esc(fmtMoney(invRemaining(inv), cur))}</span></div>
+        </div>
+      </div>
+      ${inv.notes ? `<div style="margin-top:20px;padding:14px 16px;border-inline-start:3px solid #D1001F;background:#fafafa;font-size:13px;color:#444;">${esc(inv.notes)}</div>` : ''}
+      <div style="margin-top:28px;border-top:1px solid #eee;padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#999;">
+        <span>${esc(brand)} — ${esc(pick(s.tagline, state.adminLang) || 'Digital products')}</span>
+        <span>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</span>
+      </div>
+    </div>`;
   }
   function printInvoice(inv) {
     const html = invoicePrintHTML(inv);

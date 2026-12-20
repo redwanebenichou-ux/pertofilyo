@@ -172,8 +172,11 @@
       const settings = await DB.getSettings();
       const logo = settings.logo_url || 'assets/images/logo.png';
       document.querySelectorAll('[data-brand-logo]').forEach(img => { img.src = logo; });
-      const brand = (typeof settings.site_name === 'object' ? pick(settings.site_name) : settings.site_name) || settings.owner_name || settings.studio_name || 'Red1 Studio';
-      document.querySelectorAll('[data-brand-name]').forEach(el => el.textContent = brand);
+      const brand = (typeof settings.site_name === 'object'
+        ? (settings.site_name.ar || settings.site_name.en || settings.site_name.fr)
+        : settings.site_name)
+        || settings.owner_name || settings.studio_name || 'رضوان بن يشو';
+      document.querySelectorAll('[data-brand-name]').forEach(el => { el.textContent = brand; el.lang = 'ar'; el.dir = 'rtl'; });
       const errWa = document.querySelector('[data-wa-link]');
       if (errWa && settings.whatsapp) {
         const wa = settings.whatsapp.startsWith('http') ? settings.whatsapp : ('https://wa.me/' + settings.whatsapp.replace(/[^0-9]/g, ''));

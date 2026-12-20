@@ -28,6 +28,23 @@
     _lsSet(key, val) { try { localStorage.setItem(this._lsKey(key), JSON.stringify(val)); } catch {} },
     _saveLocalTable(table, list) { this._lsSet("table_" + table, list); return list; },
     _newId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("local-" + Date.now() + "-" + Math.random().toString(36).slice(2,9)); },
+    /* Remember the last time ANY content was saved so the public site can show it. */
+    _touch() {
+      const iso = new Date().toISOString();
+      try { localStorage.setItem("r1_site_updated_at", iso); } catch {}
+      // Admin writes also stamp the public settings row, so visitors on other
+      // devices/browsers see the real last-updated date. Never called by the
+      // public site: window.R1_ADMIN_WRITES is set only by the admin dashboard.
+      if (this.enabled && window.R1_ADMIN_WRITES) {
+        clearTimeout(this._touchTimer);
+        this._touchTimer = setTimeout(async () => {
+          try { await sb.from("settings").update({ updated_at: iso }).eq("id", 1); } catch (e) { console.warn('[DB] last-updated sync skipped:', e.message || e); }
+        }, 350);
+      }
+    },
+    getLastUpdated() {
+      try { return localStorage.getItem("r1_site_updated_at") || null; } catch { return null; }
+    },
 
     /* ---------- settings (single row) ---------- */
     async getSettings() {
@@ -56,6 +73,7 @@
       return run(p);
     },
     async saveSettings(settings) {
+      this._touch();
       if (!this.enabled) { const cur = this._lsGet("settings", window.DEFAULT_DATA.settings) || {}; const merged = { ...cur, ...settings }; this._lsSet("settings", merged); return merged; }
       const payload = { id: 1, ...settings, updated_at: new Date().toISOString() };
       const res = await this._retryWithoutMissingColumns(payload, (p) => sb.from("settings").upsert(p).select().single());
@@ -102,6 +120,7 @@
     },
     async insert(table, row) { return this.upsert(table, row); },
     async update(table, id, patch) {
+      this._touch();
       if (!this.enabled) { const list=this._localTable(table); const idx=list.findIndex(x=>String(x.id)===String(id)); const row={ ...(idx>=0?list[idx]:{id}), ...patch, updated_at:new Date().toISOString() }; if(!('id' in row)||!row.id) row.id=id; if(idx>=0) list[idx]=row; else list.push(row); this._saveLocalTable(table,list); return row; }
       const payload = { ...patch, updated_at: new Date().toISOString() };
       const res = await this._retryWithoutMissingColumns(payload, (p) => sb.from(table).update(p).eq("id", id).select().single());
@@ -110,6 +129,7 @@
     },
     async bulkUpdate(table, ids, patch) {
       if (!ids.length) return [];
+      this._touch();
       if (!this.enabled) { const list= table==="messages" ? this._lsGet("messages",[]) : this._localTable(table); const out=list.map(x=> ids.some(i=>String(i)===String(x.id)) ? {...x,...patch, ...(table==="messages"?{}:{updated_at:new Date().toISOString()})} : x); if(table==="messages") this._lsSet("messages",out); else this._saveLocalTable(table,out); return out.filter(x=>ids.some(i=>String(i)===String(x.id))); }
       const withTs = table === "messages" ? { ...patch } : { ...patch, updated_at: new Date().toISOString() };
       let res = await sb.from(table).update(withTs).in("id", ids).select();
@@ -122,6 +142,7 @@
     },
     async bulkDelete(table, ids) {
       if (!ids.length) return true;
+      this._touch();
       if (!this.enabled) { const src= table==="messages" ? this._lsGet("messages",[]) : this._localTable(table); const list=src.filter(x=>!ids.some(i=>String(i)===String(x.id))); if(table==="messages") this._lsSet("messages",list); else this._saveLocalTable(table,list); return true; }
       const { error } = await sb.from(table).delete().in("id", ids);
       if (error) throw error;
@@ -146,6 +167,7 @@
     },
 
     async upsert(table, row) {
+      this._touch();
       if (!this.enabled) { const list=this._localTable(table); const payload={...row, updated_at:new Date().toISOString()}; if(!payload.id) payload.id=this._newId(); const idx=list.findIndex(x=>String(x.id)===String(payload.id)); if(idx>=0) list[idx]={...list[idx],...payload}; else list.unshift(payload); this._saveLocalTable(table,list); return payload; }
       const payload = { ...row, updated_at: new Date().toISOString() };
       if (!payload.id) delete payload.id;
@@ -155,6 +177,7 @@
     },
 
     async remove(table, id) {
+      this._touch();
       if (!this.enabled) { if(table==="messages"){ this._lsSet("messages", this._lsGet("messages",[]).filter(x=>String(x.id)!==String(id))); return true; } const list=this._localTable(table).filter(x=>String(x.id)!==String(id)); this._saveLocalTable(table,list); return true; }
       const { error } = await sb.from(table).delete().eq("id", id);
       if (error) throw error;
@@ -175,6 +198,7 @@
     },
     async getSingleton(key) { return this.getContent(key); },
     async saveContent(key, value) {
+      this._touch();
       if (!this.enabled) { const saved={key,...value,updated_at:new Date().toISOString()}; this._lsSet("content_"+key, saved); return saved; }
       const payload = { key, ...value, updated_at: new Date().toISOString() };
       const { data, error } = await sb.from("site_content").upsert(payload).select().single();
@@ -185,6 +209,7 @@
 
     /* ---------- messages ---------- */
     async sendMessage(msg) {
+      this._touch();
       if (this.enabled) {
         const payload = {
           name: msg.name,
@@ -213,6 +238,7 @@
       return data || [];
     },
     async updateMessage(id, patch) {
+      this._touch();
       if (!this.enabled) { const list=this._lsGet("messages",[]); const idx=list.findIndex(x=>String(x.id)===String(id)); if(idx>=0){ list[idx]={...list[idx],...patch}; this._lsSet("messages",list); return list[idx]; } return patch; }
       const { data, error } = await sb.from("messages").update(patch).eq("id", id).select().single();
       if (error) throw error;
@@ -220,6 +246,7 @@
     },
     async markMessageRead(id, isRead = true) { return this.updateMessage(id, { is_read: isRead }); },
     async deleteMessage(id) {
+      this._touch();
       if (!this.enabled) { const list=this._lsGet("messages",[]).filter(x=>String(x.id)!==String(id)); this._lsSet("messages",list); return; }
       const { error } = await sb.from("messages").delete().eq("id", id);
       if (error) throw error;
