@@ -1078,7 +1078,7 @@
     // image previews for settings
     [['logo_url','logoPreview'],['profile_image_url','profilePreview']].forEach(([n,pid])=>{
       const inp=document.querySelector(`[name="${n}"]`); const img=document.getElementById(pid);
-      if(inp&&img) inp.addEventListener('input',()=>{ const v=inp.value.trim(); img.src = v.startsWith('assets/') ? '/' + v : v; img.classList.toggle('show', !!v); });
+      if(inp&&img) inp.addEventListener('input',()=>{ const v=inp.value.trim(); const src = v.startsWith('assets/') ? '/' + v : v; img.src = previewSrc(src); img.classList.toggle('show', !!v); });
     });
 
     // uploads
@@ -1244,6 +1244,23 @@
     document.documentElement.style.setProperty('--accent', color);
   }
 
+  // New uploads must never display the browser's cached version of an old image.
+  function previewSrc(url) {
+    if (!url || /^(data:|blob:)/i.test(url)) return url;
+    return url + (url.includes('?') ? '&' : '?') + '_r=' + Date.now();
+  }
+  function releaseBlobSoon(url, img) {
+    if (!url || !url.startsWith('blob:')) return;
+    const done = () => URL.revokeObjectURL(url);
+    if (img && !img.complete) {
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(done, 8000);
+    } else {
+      setTimeout(done, 1500);
+    }
+  }
+
   async function handleUpload(e, fieldName, folder) {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -1260,14 +1277,14 @@
       showGlobalStatus('', tUI('Uploading...'));
       const prepared = (DB.compressImage && !/^(image\/gif|image\/svg\+xml)$/.test(file.type)) ? await DB.compressImage(file) : file;
       const url = await DB.uploadImage(prepared, folder);
-      URL.revokeObjectURL(preview);
       if (input) { input.value = url; input.dispatchEvent(new Event('input',{bubbles:true})); }
-      if (previewImg) previewImg.src = url;
+      if (previewImg) { previewImg.src = previewSrc(url); releaseBlobSoon(preview, previewImg); }
+      else releaseBlobSoon(preview, null);
       showGlobalStatus('success', tUI('Image uploaded.'));
     } catch (err) {
-      URL.revokeObjectURL(preview);
+      if (previewImg) { if (previous) previewImg.src = previewSrc(previous); else { previewImg.removeAttribute('src'); previewImg.classList.remove('show'); } }
+      releaseBlobSoon(preview, previewImg);
       if (input) { input.value = previous; input.dispatchEvent(new Event('input',{bubbles:true})); }
-      if (previewImg) { if (previous) previewImg.src = previous; else { previewImg.removeAttribute('src'); previewImg.classList.remove('show'); } }
       console.error(err);
       showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
     }
@@ -2120,7 +2137,7 @@
       root.innerHTML = `
         <div class="img-up${url ? ' has-img' : ''}">
           <input type="file" id="${inputId}" accept="image/*" class="file-input">
-          <div class="img-up-frame">${url ? `<img src="${esc(url)}" alt="">` : `<span class="img-up-empty">${esc(opts.emptyLabel || tUI('No image yet'))}</span>`}</div>
+          <div class="img-up-frame">${url ? `<img src="${esc(previewSrc(url))}" alt="">` : `<span class="img-up-empty">${esc(opts.emptyLabel || tUI('No image yet'))}</span>`}</div>
           <div class="img-up-actions">
             <label class="btn btn-outline btn-sm" for="${inputId}">📁 ${esc(opts.buttonLabel || tUI('Choose image'))}</label>
             ${url ? `<button type="button" class="btn btn-outline btn-sm" data-up-remove>${esc(tUI('Remove'))}</button>` : ''}
@@ -2138,15 +2155,15 @@
         try {
           showGlobalStatus('', tUI('Uploading...'));
           const out = await uploadDeviceImage(file, opts.folder);
-          URL.revokeObjectURL(preview);
           url = out;
           render();
+          releaseBlobSoon(preview, root.querySelector('.img-up-frame img'));
           showGlobalStatus('success', tUI('Image uploaded.'));
           if (opts.onChange) opts.onChange(url);
         } catch (err) {
-          URL.revokeObjectURL(preview);
           url = previous;
           render();
+          releaseBlobSoon(preview, root.querySelector('.img-up-frame img'));
           console.error(err);
           showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
         }
@@ -2171,7 +2188,7 @@
         <div class="img-up gallery">
           <input type="file" id="${inputId}" accept="image/*" multiple class="file-input">
           <div class="img-up-grid">
-            ${urls.map((u, i) => `<div class="img-up-cell"><img src="${esc(u)}" alt="" loading="lazy"><button type="button" class="img-up-x" data-gi-remove="${i}" aria-label="${esc(tUI('Remove'))}">×</button></div>`).join('')}
+            ${urls.map((u, i) => `<div class="img-up-cell"><img src="${esc(previewSrc(u))}" alt="" loading="lazy"><button type="button" class="img-up-x" data-gi-remove="${i}" aria-label="${esc(tUI('Remove'))}">×</button></div>`).join('')}
             <label class="img-up-add" for="${inputId}" title="${esc(tUI('Choose images'))}">＋</label>
           </div>
         </div>`;
@@ -2207,7 +2224,7 @@
           }
           showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
         } finally {
-          previews.forEach(p => URL.revokeObjectURL(p));
+          previews.forEach(p => releaseBlobSoon(p, null));
           render();
         }
         if (uploaded && opts.onChange) opts.onChange(urls.slice());

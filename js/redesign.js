@@ -1,6 +1,7 @@
 /* Red1 Studio redesign helpers: devices, tech logos, actions, motion, quick nav */
 (function () {
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+  let introOverlay = null;
   const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
   const LOGOS = {
     'html': DEVICON + 'html5/html5-original.svg',
@@ -275,26 +276,47 @@
   }
 
   function setupIntro() {
-    if (!document.getElementById('home')) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (sessionStorage.getItem('r1_intro_seen')) return;
-    sessionStorage.setItem('r1_intro_seen', '1');
+    // Public pages only; admin and the secret tracking page must stay quiet.
+    if (location.pathname.includes('/admin/') || /track\.html/.test(location.pathname)) return;
+    const force = new URLSearchParams(location.search).get('splash') === '1';
+    let seen = false;
+    try { seen = sessionStorage.getItem('r1_intro_seen') === '1'; } catch {}
+    if (seen && !force) return;
+    try { sessionStorage.setItem('r1_intro_seen', '1'); } catch {}
+
     const overlay = document.createElement('div');
     overlay.className = 'intro-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', 'Red1 Studio');
-    // The splash image is the same Red1 Studio logo used in the header, favicon and manifest.
+    // One logo source: header image, favicon, manifest and splash.
     const profile = (window.SITE_SETTINGS && window.SITE_SETTINGS.logo_url) || 'assets/images/logo.png';
     overlay.innerHTML = `<img src="${esc(profile)}" alt="">
-      <div class="intro-typed" aria-live="polite"></div>
+      <div class="intro-typed" dir="auto" aria-live="polite"></div>
       <button class="intro-skip" type="button">${esc(window.I18n ? I18n.t('common.skip') : 'Skip')}</button>`;
     document.body.appendChild(overlay);
+    introOverlay = overlay;
+
     const textEl = overlay.querySelector('.intro-typed');
-    const full = window.I18n && I18n.lang === 'ar' ? 'مرحبًا، أنا رضوان.' : (window.I18n && I18n.lang === 'fr' ? 'Bonjour, je suis Redouane.' : "Hi, I'm Redouane.");
+    const full = window.I18n && I18n.lang === 'ar'
+      ? 'مرحبًا، أنا رضوان.'
+      : (window.I18n && I18n.lang === 'fr' ? 'Bonjour, je suis Redouane.' : "Hi, I'm Redouane.");
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i = 0, closed = false;
-    const close = () => { if (!closed) { closed = true; overlay.classList.add('done'); setTimeout(() => overlay.remove(), 650); } };
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      overlay.classList.add('done');
+      if (introOverlay === overlay) introOverlay = null;
+      setTimeout(() => overlay.remove(), reduce ? 60 : 650);
+    };
     overlay.querySelector('.intro-skip').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+
+    if (reduce) {
+      textEl.textContent = full;
+      setTimeout(close, 1100);
+      return;
+    }
     const tick = () => {
       if (closed) return;
       textEl.textContent = full.slice(0, ++i);
@@ -305,8 +327,23 @@
     setTimeout(close, 3200);
   }
 
-  document.addEventListener('app:ready', () => { setupQuickNav(); setupJourneyProgress(); setupIntro(); refresh(); });
-  document.addEventListener('DOMContentLoaded', () => { setupQuickNav(); refresh(); });
+  const afterDom = () => { setupQuickNav(); setupIntro(); refresh(); };
+  const afterApp = () => {
+    setupQuickNav();
+    setupJourneyProgress();
+    if (introOverlay && window.SITE_SETTINGS && SITE_SETTINGS.logo_url) {
+      const img = introOverlay.querySelector('img');
+      if (img) img.src = SITE_SETTINGS.logo_url;
+    }
+    refresh();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', afterDom);
+    document.addEventListener('app:ready', afterApp);
+  } else {
+    afterDom();
+    afterApp();
+  }
   new MutationObserver(() => refresh()).observe(document.documentElement, { childList: true, subtree: true });
 
   window.R1 = { esc, techLogo, techTag, isMobile, imgOf, phone, laptop, device, designDevice, catLabel, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress };

@@ -2,25 +2,13 @@
    Theme + Main UI behavior
    ========================================== */
 (function () {
+  // The public site has no theme switch. The admin default is the only source.
   const Theme = {
     init(defaultTheme) {
-      const saved = localStorage.getItem("r1_theme");
-      const theme = saved || defaultTheme || "dark";
-      this.apply(theme);
+      this.apply(defaultTheme || "dark");
     },
     apply(theme) {
       document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("r1_theme", theme);
-      const icon = document.getElementById("themeIcon");
-      if (icon) {
-        icon.innerHTML = theme === "dark"
-          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
-      }
-    },
-    toggle() {
-      const cur = document.documentElement.getAttribute("data-theme") || "dark";
-      this.apply(cur === "dark" ? "light" : "dark");
     }
   };
   window.Theme = Theme;
@@ -132,45 +120,86 @@
     return wa + (wa.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(txt);
   }
 
-  function renderLastUpdated(settings) {
-    let el = document.getElementById("siteUpdated");
-    if (!el) {
-      const host = document.querySelector(".site-footer .footer-bottom") || document.querySelector(".site-footer .container");
-      if (!host) return;
-      el = document.createElement("p");
-      el.id = "siteUpdated";
-      el.className = "site-updated";
-      host.appendChild(el);
+  function arabicOwnerName(settings) {
+    if (settings && typeof settings.site_name === "object") {
+      const ar = settings.site_name.ar || settings.site_name["ar"];
+      if (ar) return ar;
+    } else if (settings && typeof settings.site_name === "string" && /[\u0600-\u06FF]/.test(settings.site_name)) {
+      return settings.site_name;
     }
+    // Public identity is always Arabic, regardless of the selected UI language.
+    return "رضوان بن يشو";
+  }
+
+  function versionedSrc(src, settings) {
+    if (!src || /^(data:|blob:)/i.test(src)) return src;
+    const stamp = String((settings && settings.updated_at) || "").slice(0, 19);
+    return src + (src.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(stamp || "1");
+  }
+
+  function setIconLink(selector, rel, href) {
+    let link = document.head.querySelector(selector);
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = rel;
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }
+
+  function renderLastUpdated(settings) {
     const local = (window.DB && DB.getLastUpdated) ? DB.getLastUpdated() : "";
     const remote = settings && settings.updated_at ? settings.updated_at : "";
     const iso = [local, remote].filter(Boolean).sort().pop() || "";
-    if (!iso) { el.textContent = ""; return; }
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) { el.textContent = ""; return; }
-    const lang = (window.I18n && I18n.lang) || "en";
-    const locale = lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-GB";
-    const date = d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
-    const label = (window.I18n && I18n.t) ? I18n.t("footer.last_updated") : "Last updated";
-    el.textContent = `${label}: ${date}`;
-    el.setAttribute("datetime", iso);
+    let text = "";
+    if (iso) {
+      const d = new Date(iso);
+      if (!isNaN(d.getTime())) {
+        const lang = (window.I18n && I18n.lang) || "en";
+        const locale = lang === "ar" ? "ar-DZ" : lang === "fr" ? "fr-FR" : "en-GB";
+        const date = d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+        const label = (window.I18n && I18n.t) ? I18n.t("footer.last_updated") : "Last updated";
+        text = `${label}: ${date}`;
+      }
+    }
+
+    let footerEl = document.getElementById("siteUpdated");
+    if (!footerEl) {
+      const host = document.querySelector(".site-footer .footer-bottom") || document.querySelector(".site-footer .container");
+      if (!host) return;
+      footerEl = document.createElement("p");
+      footerEl.id = "siteUpdated";
+      footerEl.className = "site-updated";
+      host.appendChild(footerEl);
+    }
+    [footerEl, document.getElementById("heroUpdated")].filter(Boolean).forEach(el => {
+      el.textContent = text;
+      if (iso) el.setAttribute("datetime", iso);
+      else el.removeAttribute("datetime");
+    });
   }
 
   function applyBranding(settings) {
     if (!settings) return;
     applyAccent(settings.accent_color);
-    const logo = settings.logo_url || "assets/images/logo.png";
-    const profile = settings.profile_image_url || settings.profile_image || logo;
+    const rawLogo = settings.logo_url || "assets/images/logo.png";
+    const logo = versionedSrc(rawLogo, settings);
+    const profile = versionedSrc(settings.profile_image_url || settings.profile_image || rawLogo, settings);
     document.querySelectorAll("[data-brand-logo]").forEach(img => { img.src = logo; img.style.display = ""; });
     document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = ""; });
 
-    // The owner name stays Arabic in every UI language (never translated).
-    const brandName = (typeof settings.site_name === 'object'
-      ? (settings.site_name.ar || settings.site_name["ar"] || settings.site_name.en || settings.site_name.fr)
-      : settings.site_name)
-      || settings.owner_name || "رضوان بن يشو";
+    // One logo source for header, favicon, splash and manifest.
+    setIconLink('link[rel="icon"]', "icon", logo);
+    setIconLink('link[rel="apple-touch-icon"]', "apple-touch-icon", logo);
+
+    const brandName = arabicOwnerName(settings);
     const tagline = I18n.pick(settings.tagline) || "";
-    document.querySelectorAll("[data-brand-name]").forEach(el => { el.textContent = brandName; el.lang = "ar"; el.dir = "rtl"; });
+    document.querySelectorAll("[data-brand-name]").forEach(el => {
+      el.textContent = brandName;
+      el.lang = "ar";
+      el.dir = "rtl";
+      el.style.unicodeBidi = "isolate";
+    });
     document.querySelectorAll("[data-brand-tagline]").forEach(el => { el.textContent = tagline; });
     renderLastUpdated(settings);
 
@@ -221,9 +250,6 @@
 
     document.addEventListener("langchange", () => applyBranding(window.SITE_SETTINGS || settings));
 
-    const tbtn = document.getElementById("themeToggle");
-    if (tbtn) tbtn.addEventListener("click", () => Theme.toggle());
-
     document.dispatchEvent(new CustomEvent("app:ready", { detail: { settings } }));
     setupReveal();
   }
@@ -231,5 +257,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  window.App = { applyBranding, applyAccent };
+  window.App = { applyBranding, applyAccent, arabicOwnerName };
 })();

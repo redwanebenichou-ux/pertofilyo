@@ -173,10 +173,15 @@
       const logo = settings.logo_url || 'assets/images/logo.png';
       document.querySelectorAll('[data-brand-logo]').forEach(img => { img.src = logo; });
       const brand = (typeof settings.site_name === 'object'
-        ? (settings.site_name.ar || settings.site_name.en || settings.site_name.fr)
-        : settings.site_name)
-        || settings.owner_name || settings.studio_name || 'رضوان بن يشو';
-      document.querySelectorAll('[data-brand-name]').forEach(el => { el.textContent = brand; el.lang = 'ar'; el.dir = 'rtl'; });
+        ? settings.site_name.ar || settings.site_name['ar']
+        : (/[\u0600-\u06FF]/.test(settings.site_name || '') ? settings.site_name : ''))
+        || 'رضوان بن يشو';
+      document.querySelectorAll('[data-brand-name]').forEach(el => {
+        el.textContent = brand;
+        el.lang = 'ar';
+        el.dir = 'rtl';
+        el.style.unicodeBidi = 'isolate';
+      });
       const errWa = document.querySelector('[data-wa-link]');
       if (errWa && settings.whatsapp) {
         const wa = settings.whatsapp.startsWith('http') ? settings.whatsapp : ('https://wa.me/' + settings.whatsapp.replace(/[^0-9]/g, ''));

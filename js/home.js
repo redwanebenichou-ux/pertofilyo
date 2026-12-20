@@ -6,12 +6,16 @@
   function renderHero() {
     const settings = state.settings || window.DEFAULT_DATA.settings;
     // Keep the owner name in Arabic across all interface languages.
-    const name = (typeof settings.site_name === 'object'
-      ? (settings.site_name.ar || settings.site_name.en || settings.site_name.fr)
-      : settings.site_name)
-      || settings.owner_name || 'رضوان بن يشو';
+    const name = (window.App && App.arabicOwnerName)
+      ? App.arabicOwnerName(settings)
+      : 'رضوان بن يشو';
     const nameEl = document.getElementById('heroName');
-    if (nameEl) { nameEl.lang = 'ar'; nameEl.innerHTML = `${esc(name.replace(/\.\s*$/,''))}<span class="red-dot">.</span>`; }
+    if (nameEl) {
+      nameEl.lang = 'ar';
+      nameEl.dir = 'rtl';
+      nameEl.style.unicodeBidi = 'isolate';
+      nameEl.innerHTML = `${esc(name.replace(/\.\s*$/,''))}<span class="red-dot">.</span>`;
+    }
     const tagline = I18n.pick(settings.tagline) || I18n.pick(state.about && state.about.subtitle) || '';
     const tagEl = document.getElementById('heroTagline');
     if (tagEl) {
