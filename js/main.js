@@ -184,9 +184,10 @@
     applyAccent(settings.accent_color);
     const rawLogo = settings.logo_url || "assets/images/logo.png";
     const logo = versionedSrc(rawLogo, settings);
-    const profile = versionedSrc(settings.profile_image_url || settings.profile_image || rawLogo, settings);
+    const hasProfile = Boolean(settings.profile_image_url || settings.profile_image);
+    const profile = hasProfile ? versionedSrc(settings.profile_image_url || settings.profile_image, settings) : "";
     document.querySelectorAll("[data-brand-logo]").forEach(img => { img.src = logo; img.style.display = ""; });
-    document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = ""; });
+    document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = hasProfile ? "" : "none"; });
 
     // One logo source for header, favicon, splash and manifest.
     setIconLink('link[rel="icon"]', "icon", logo);
