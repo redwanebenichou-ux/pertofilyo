@@ -465,6 +465,7 @@ begin
     'full_description', p.full_description,
     'tech_stack', p.tech_stack,
     'image_url', p.image_url,
+    'logo', p.logo,
     'gallery', p.gallery,
     'live_url', p.live_url,
     'download_url', p.download_url,

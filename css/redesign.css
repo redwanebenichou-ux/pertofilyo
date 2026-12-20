@@ -302,6 +302,10 @@ html[dir="rtl"] .side-quick-toggle{border-radius:0 999px 999px 0;transform:trans
 .contact-actions .btn{display:inline-flex;align-items:center;gap:9px}
 .contact-actions svg{width:19px;height:19px;flex-shrink:0}
 .about-origin{text-align:center;color:var(--text-dim);font-size:15px;margin:14px 0 0}
+
+/* Hero origin signature — site mark, red accent */
+.hero-origin{color:var(--accent);font-weight:800;letter-spacing:.01em;}
+.hero-origin::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-inline-end:8px;vertical-align:middle;}
 .contact-socials{display:flex;justify-content:center;gap:10px;margin-top:26px;flex-wrap:wrap}
 #contact-preview .contact-socials{display:none}
 /* One WhatsApp button only in the top bar (the CTA); remove the duplicate icon. */

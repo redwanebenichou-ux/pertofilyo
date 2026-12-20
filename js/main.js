@@ -227,6 +227,14 @@
       else { a.href = '#'; a.setAttribute('aria-disabled','true'); }
     });
     document.querySelectorAll("[data-wa-link]").forEach(a => { if (wa) { a.href = wa; a.style.display = ""; } });
+    document.querySelectorAll("[data-wa-number]").forEach(a => {
+      const raw = settings.whatsapp || "";
+      const m = raw.match(/wa\.me\/?(\d+)/);
+      const digits = m ? m[1] : raw.replace(/\D/g, "");
+      const wa = waWithText(normalizeWhatsapp(raw));
+      if (digits && wa) { a.href = wa; a.textContent = digits; a.style.display = ""; }
+      else { a.style.display = "none"; }
+    });
     document.querySelectorAll("[data-email-link]").forEach(a => { if (emailHref) { a.href = emailHref; if (a.dataset.emailText !== "false") a.textContent = settings.email; } });
   }
 

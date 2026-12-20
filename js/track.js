@@ -87,9 +87,20 @@
 
   function render(p) {
     applyLang();
+    const hasProgress = (Number(p.progress_percent||0) > 0) || p.is_completed;
     const img = document.getElementById('trackImage');
     const image = p.image_url || p.image || '';
-    if (image) { img.src = image; img.classList.add('show'); }
+    const logoEl = document.getElementById('trackLogo');
+    const logoSrc = p.logo || '';
+    if (logoEl) {
+      logoEl.src = logoSrc || 'assets/images/logo.png';
+      logoEl.style.display = logoSrc ? '' : 'none';
+      logoEl.classList.toggle('loaded', !!logoSrc);
+    }
+    if (img) {
+      img.style.display = (image && hasProgress) ? '' : 'none';
+      if (image && hasProgress) { img.src = image; img.classList.add('show'); }
+    }
     document.getElementById('trackTitle').textContent = pick(p.title) || p.slug || '—';
     document.getElementById('trackDesc').textContent = pick(p.short_description) || pick(p.full_description) || '';
     const statusLabel = (STR[LANG].statuses || {})[p.status] || p.status || '';
@@ -126,7 +137,12 @@
     document.getElementById('trackTech').innerHTML = tech.length ? tech.map(x => `<span class="pill">${esc(x)}</span>`).join('') : '<span class="muted">—</span>';
 
     const gallery = Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [];
-    document.getElementById('trackGallery').innerHTML = gallery.map(u => `<img src="${esc(u)}" alt="">`).join('');
+    const gEl = document.getElementById('trackGallery');
+    if (gEl) {
+      gEl.innerHTML = (hasProgress && gallery.length)
+        ? gallery.map(u => `<img src="${esc(u)}" alt="">`).join('')
+        : '';
+    }
 
     renderInvoices(p.invoices || []);
 

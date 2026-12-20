@@ -47,3 +47,96 @@ create policy "Admin delete portfolio bucket" on storage.objects
   using (bucket_id = 'portfolio');
 
 notify pgrst, 'reload schema';
+
+-- Refresh the public tracking RPC so clients also receive the project logo.
+create or replace function public.get_client_project(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_hash text;
+  v_project_id uuid;
+  v_expires timestamptz;
+  v_result jsonb;
+begin
+  if p_token is null or length(p_token) < 20 then
+    return null;
+  end if;
+
+  v_hash := encode(digest(convert_to(p_token, 'UTF8'), 'sha256'), 'hex');
+
+  select project_id, expires_at
+    into v_project_id, v_expires
+    from public.portal_tokens
+   where token_hash = v_hash
+     and revoked_at is null;
+
+  if not found then
+    return null;
+  end if;
+
+  if v_expires is not null and v_expires < now() then
+    return null;
+  end if;
+
+  update public.portal_tokens
+     set last_accessed_at = now()
+   where token_hash = v_hash;
+
+  select jsonb_build_object(
+    'id', p.id,
+    'slug', p.slug,
+    'title', p.title,
+    'category', p.category,
+    'type', p.type,
+    'short_description', p.short_description,
+    'full_description', p.full_description,
+    'tech_stack', p.tech_stack,
+    'image_url', p.image_url,
+    'logo', p.logo,
+    'gallery', p.gallery,
+    'live_url', p.live_url,
+    'download_url', p.download_url,
+    'video_url', p.video_url,
+    'preview_url', p.preview_url,
+    'status', p.status,
+    'progress_percent', coalesce(p.progress_percent, 0),
+    'milestones', coalesce(p.milestones, '[]'::jsonb),
+    'start_date', p.start_date,
+    'deadline', p.deadline,
+    'client_name', p.client_name,
+    'company', p.company,
+    'currency', p.currency,
+    'invoices', coalesce((
+      select jsonb_agg(inv order by inv ->> 'issued_at')
+      from (
+        select jsonb_build_object(
+          'id', i.id,
+          'number', i.number,
+          'items', i.items,
+          'amount', i.amount,
+          'tax_percent', i.tax_percent,
+          'total_amount', i.total_amount,
+          'currency', i.currency,
+          'status', i.status,
+          'issued_at', i.issued_at,
+          'due_at', i.due_at,
+          'paid_amount', coalesce((select sum(pay.amount) from public.payments pay where pay.invoice_id = i.id), 0),
+          'remaining', greatest(i.total_amount - coalesce((select sum(pay.amount) from public.payments pay where pay.invoice_id = i.id), 0), 0)
+        ) as inv
+        from public.invoices i
+        where i.project_id = p.id
+      ) s
+    ), '[]'::jsonb)
+  ) into v_result
+  from public.projects p
+  where p.id = v_project_id;
+
+  return v_result;
+end;
+$$;
+
+revoke all on function public.get_client_project(text) from public;
+grant execute on function public.get_client_project(text) to anon, authenticated;
