@@ -1470,6 +1470,7 @@
         </div>`;
       const actions = doneTab ? `
           <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
+          <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
           <button type="button" class="btn-icon${published ? '' : ' pc-publish'}" data-proj-publish="${esc(p.id)}">${esc(tUI(published ? 'Unpublish' : 'Publish to site'))}</button>
           <details class="pc-more">
             <summary aria-label="${esc(tUI('More'))}" title="${esc(tUI('More'))}">⋯</summary>
@@ -3127,8 +3128,10 @@
     const taxDef = (state.settings && state.settings.tax_default_percent) || 0;
     const initInv = inv || {};
     const presetProj = presetProjectId ? projectById(presetProjectId) : null;
+    if (presetProjectId && !presetProj) console.warn('[Invoice] project not found for presetProjectId:', presetProjectId);
     const presetPrice = presetProj && Number.isFinite(Number(presetProj.budget)) ? Number(presetProj.budget) : 0;
-    const items0 = invItems(inv).length ? invItems(inv) : [{ service_id: 'web_dev', description: '', qty: 1, price: presetPrice }];
+    const presetDesc = presetProj ? (projectTitle(presetProj) || '') : '';
+    const items0 = invItems(inv).length ? invItems(inv) : [{ service_id: 'web_dev', description: presetDesc, qty: 1, price: presetPrice }];
     
     const serviceOptions = INVOICE_SERVICES.map(s => {
       const label = I18n.pick(s.label);
@@ -3169,6 +3172,13 @@
       </div>
       <div id="inv_status_box" class="form-status"></div>
     `, `<button class="btn btn-outline" id="inv_cancel">Cancel</button><button class="btn btn-primary" id="inv_save">${isEdit ? 'Save changes' : 'Create invoice'}</button>`);
+    if (!state.user) {
+      const box = document.getElementById('inv_status_box');
+      if (box) { box.className = 'form-status show error'; box.textContent = tUI('Sign in required. Please sign in again to create or edit invoices.'); }
+    } else if (!canWrite()) {
+      const box = document.getElementById('inv_status_box');
+      if (box) { box.className = 'form-status show error'; box.textContent = tUI('Supabase is not configured. Set js/config.js first.'); }
+    }
     const updTotals = () => {
       const items = $$('#inv_items_rows .invoice-item-row').map(r => ({ qty: Number(r.querySelector('.it-qty').value || 0), price: Number(r.querySelector('.it-price').value || 0) }));
       const sub = items.reduce((s, it) => s + it.qty * it.price, 0);
