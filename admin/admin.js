@@ -3134,14 +3134,14 @@
     const items0 = invItems(inv).length ? invItems(inv) : [{ service_id: 'web_dev', description: presetDesc, qty: 1, price: presetPrice }];
     
     const serviceOptions = INVOICE_SERVICES.map(s => {
-      const label = I18n.pick(s.label);
+      const label = pick(s.label, state.adminLang);
       return `<option value="${s.id}" data-default-qty="${s.default_qty}">${esc(label)}</option>`;
     }).join('');
     
     const itemRow = (it) => {
       const service = INVOICE_SERVICES.find(s => s.id === it.service_id) || INVOICE_SERVICES[0];
-      const label = I18n.pick(service.label);
-      const desc = it.description || I18n.pick(service.label);
+      const label = pick(service.label, state.adminLang);
+      const desc = it.description || pick(service.label, state.adminLang);
       return `<div class="invoice-item-row" data-service-id="${it.service_id}">
         <select class="input it-service">${serviceOptions}</select>
         <input class="input it-desc" value="${esc(desc)}" placeholder="Description / service" style="flex:1;">
@@ -3227,7 +3227,7 @@
         const service = INVOICE_SERVICES.find(s => s.id === serviceId) || INVOICE_SERVICES[0];
         return {
           service_id: serviceId,
-          description: r.querySelector('.it-desc').value.trim() || I18n.pick(service.label),
+          description: r.querySelector('.it-desc').value.trim() || pick(service.label, state.adminLang),
           qty: Number(r.querySelector('.it-qty').value || 1),
           price: Number(r.querySelector('.it-price').value || 0),
         };
