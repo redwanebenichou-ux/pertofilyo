@@ -8,7 +8,7 @@ window.DEFAULT_DATA = {
     accent_color_2: "#FF2A3D",
     theme_default: "dark",
     logo_url: "assets/images/logo.png",
-    profile_image_url: "assets/images/logo.png", /* replace from admin with your personal photo */
+    profile_image_url: "assets/images/profile.webp", /* replace from admin with your personal photo */
     cv_url: "",
     email: "contact@red1studio.com",
     whatsapp: "",
@@ -20,7 +20,6 @@ window.DEFAULT_DATA = {
     formspree_id: "",
     default_currency: "DZD",
     invoice_prefix: "INV",
-    tax_default_percent: 0,
     hero_cta_primary: { ar: "ابدأ محادثة", en: "Start a chat" },
     hero_cta_secondary: { ar: "شاهد أعمالي", en: "See my work" },
     site_name: { ar: "رضوان بن يشو", en: "Redouane Benichou", fr: "Redouane Benichou" },

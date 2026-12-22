@@ -20,7 +20,7 @@
     <div class="track-header-inner">
       <a class="track-brand" href="index.html">
         <img src="assets/images/logo.png" alt="Red1 Studio" data-brand-logo>
-        <span><strong data-brand-name>Red1 Studio</strong><small data-track-subtitle>Project tracking</small></span>
+        <span><strong data-brand-name>رضوان بن يشو</strong><small data-track-subtitle>متابعة المشروع</small></span>
       </a>
       <div class="track-lang" role="group" aria-label="Language">
         <button type="button" data-track-lang="ar">العربية</button>
@@ -44,51 +44,103 @@
     </div>
 
     <div id="trackContent" class="hidden">
-      <section class="track-hero">
+      <!-- 1. Overview -->
+      <section class="track-hero" id="secOverview">
         <div class="track-logo-wrap"><img id="trackLogo" class="track-logo" alt="" aria-hidden="true"></div>
-        <img id="trackImage" class="track-cover" alt="">
         <div class="track-hero-body">
           <div class="track-badges">
             <span class="pill warn" id="trackStatus">—</span>
-            <span class="pill" id="trackClient"></span>
+            <span class="pill" id="trackLastUpdate"></span>
           </div>
           <h1 id="trackTitle">—</h1>
-          <p id="trackDesc" class="muted"></p>
           <div class="track-progress-wrap">
             <div class="track-progress-head"><span data-track-progress-label>نسبة الإنجاز</span><strong id="trackProgressNum">0%</strong></div>
             <div class="track-progress"><div id="trackProgressBar"></div></div>
           </div>
           <div class="track-meta" id="trackMeta"></div>
-          <div class="track-actions no-print" id="trackActions"></div>
+          <p id="trackDesc" class="muted"></p>
         </div>
       </section>
 
-      <div class="track-grid">
-        <section class="track-card">
-          <h2 data-track-milestones>مراحل المشروع</h2>
-          <ul class="track-milestones" id="trackMilestones"></ul>
-        </section>
+      <!-- 2. Visual Project Timeline -->
+      <section class="track-card" id="secTimeline">
+        <h2 data-track-timeline>الجدول الزمني للمشروع</h2>
+        <ol class="track-timeline" id="trackTimeline"></ol>
+      </section>
 
-        <section class="track-card">
-          <h2 data-track-tech>التقنيات</h2>
-          <div class="track-tech" id="trackTech"></div>
-          <div id="trackGallery" class="track-gallery"></div>
-        </section>
-      </div>
+      <!-- 3. Tasks & Progress -->
+      <section class="track-card" id="secTasks">
+        <h2 data-track-tasks>المهام والتقدم</h2>
+        <div id="trackTasks" class="track-task-groups"></div>
+      </section>
 
-      <section class="track-card" id="trackInvoicesCard">
+      <!-- 4. Live Preview -->
+      <section class="track-card" id="secPreview">
         <div class="track-invoice-head">
-          <h2 data-track-invoices>الفواتير والمدفوعات</h2>
+          <h2 data-track-preview-title>المعاينة المباشرة</h2>
+          <span class="pill" id="trackVersion"></span>
+        </div>
+        <div class="track-actions no-print" id="trackActions"></div>
+        <div id="trackPreviewNote" class="muted track-note"></div>
+        <div id="trackPreviewImages" class="track-gallery"></div>
+      </section>
+
+      <!-- 5. Files & Documents -->
+      <section class="track-card" id="secFiles">
+        <h2 data-track-files>الملفات والمستندات</h2>
+        <div id="trackFiles"><p class="muted" data-track-no-files>لا توجد ملفات متاحة حالياً.</p></div>
+      </section>
+
+      <!-- 6. Payments & Invoices -->
+      <section class="track-card" id="secPayments">
+        <div class="track-invoice-head">
+          <h2 data-track-invoices>المدفوعات والفواتير</h2>
           <button class="btn btn-outline btn-sm no-print" id="trackPrintBtn" type="button">طباعة / حفظ PDF</button>
         </div>
-        <div id="trackInvoices"><p class="muted" data-track-no-invoice>لا توجد فواتير بعد.</p></div>
+        <div id="trackFinancials" class="track-fin-grid"></div>
+        <h3 data-track-payment-records style="font-size:15px;margin:18px 0 10px;">سجل المدفوعات</h3>
+        <div id="trackPaymentRecords"><p class="muted" data-track-no-payments>لا توجد مدفوعات مسجلة بعد.</p></div>
+        <div id="trackInvoices"></div>
         <p class="muted track-note" data-track-invoice-note>المبالغ المدفوعة والمتبقية محدّثة من لوحة إدارة Red1 Studio. لأي استفسار تواصل معنا.</p>
+      </section>
+
+      <!-- 7. Activity Log -->
+      <section class="track-card" id="secActivity">
+        <h2 data-track-activity>سجل النشاط</h2>
+        <div id="trackUpdates"><p class="muted" data-track-no-updates>لا توجد تحديثات بعد.</p></div>
+      </section>
+
+      <!-- 8. Communication -->
+      <section class="track-card" id="secCommunication">
+        <h2 data-track-comm>التواصل والملاحظات</h2>
+        <div id="trackMessages" class="track-messages"><p class="muted" data-track-no-messages>لا توجد رسائل بعد.</p></div>
+        <form id="trackMessageForm" class="track-comm-form no-print">
+          <div class="track-comm-row">
+            <select class="input" id="trackMsgKind" aria-label="نوع الرسالة">
+              <option value="message" data-track-kind-message>رسالة</option>
+              <option value="feedback" data-track-kind-feedback>ملاحظة</option>
+              <option value="change_request" data-track-kind-change_request>طلب تعديل</option>
+              <option value="bug_report" data-track-kind-bug_report>إبلاغ عن مشكلة</option>
+              <option value="design_approval" data-track-kind-design_approval>اعتماد التصميم</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" id="trackMsgSend" data-track-send>إرسال</button>
+          </div>
+          <textarea class="textarea" id="trackMsgBody" rows="3" dir="rtl" required placeholder="اكتب رسالتك أو ملاحظتك أو طلب التعديل..."></textarea>
+          <div id="trackMsgStatus" class="track-msg-status"></div>
+        </form>
+      </section>
+
+      <!-- 9. Project Delivery -->
+      <section class="track-card" id="secDelivery">
+        <h2 data-track-delivery>تسليم المشروع</h2>
+        <div id="trackDelivery"></div>
+        <button type="button" class="btn btn-primary no-print hidden" id="trackConfirmDelivery" data-track-confirm-delivery>تأكيد الاستلام</button>
       </section>
     </div>
   </main>
 
   <footer class="track-footer no-print">
-    <p><span data-brand-name>Red1 Studio</span> © <span id="trackYear"></span></p>
+    <p><span data-brand-name>رضوان بن يشو</span> © <span id="trackYear"></span></p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>

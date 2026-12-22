@@ -133,6 +133,8 @@
 
   function versionedSrc(src, settings) {
     if (!src || /^(data:|blob:)/i.test(src)) return src;
+    // Local optimized copies are immutable and preloaded — keep exact URL match.
+    if (/^assets\/images\/(profile\.webp|logo\.png)(\?|$)/.test(src)) return src;
     const stamp = String((settings && settings.updated_at) || "").slice(0, 19);
     return src + (src.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(stamp || "1");
   }
@@ -179,13 +181,25 @@
     });
   }
 
+  // The current photo stored in Supabase is a 1.75 MB PNG. Serve the exact
+  // same image from a local optimized copy so it renders instantly on open;
+  // any NEW upload from the admin (different URL) always takes precedence.
+  const LEGACY_BRAND_MARKERS = [
+    "1797793494503-Thoughtful-Workspace-Portrait-with-Lapto",
+    "1797613730821-Thoughtful-Workspace-Portrait-with-Lapto"
+  ];
+  function optimizedBrandSrc(src, localPath) {
+    const s = String(src || "");
+    return LEGACY_BRAND_MARKERS.some(m => s.includes(m)) ? localPath : s;
+  }
+
   function applyBranding(settings) {
     if (!settings) return;
     applyAccent(settings.accent_color);
-    const rawLogo = settings.logo_url || "assets/images/logo.png";
+    const rawLogo = optimizedBrandSrc(settings.logo_url || "assets/images/logo.png", "assets/images/logo.png");
     const logo = versionedSrc(rawLogo, settings);
     const hasProfile = Boolean(settings.profile_image_url || settings.profile_image);
-    const profile = hasProfile ? versionedSrc(settings.profile_image_url || settings.profile_image, settings) : "";
+    const profile = hasProfile ? versionedSrc(optimizedBrandSrc(settings.profile_image_url || settings.profile_image, "assets/images/profile.webp"), settings) : "";
     document.querySelectorAll("[data-brand-logo]").forEach(img => { img.src = logo; img.style.display = ""; });
     document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = hasProfile ? "" : "none"; });
 
@@ -248,7 +262,12 @@
     setActiveNav();
     setYear();
 
-    let settings = window.DEFAULT_DATA.settings;
+    // Paint cached settings immediately (no network wait for the profile photo),
+    // then reconcile with Supabase once the response arrives.
+    let settings = (DB.getCachedSettings && DB.getCachedSettings()) || window.DEFAULT_DATA.settings;
+    Theme.init(settings.theme_default || settings.default_theme || "dark");
+    applyBranding(settings);
+    window.SITE_SETTINGS = settings;
     try {
       settings = await DB.getSettings();
     } catch (e) { console.warn("Settings load failed, using defaults", e); }

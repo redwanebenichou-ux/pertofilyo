@@ -288,11 +288,13 @@
     overlay.className = 'intro-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', 'Red1 Studio');
-    // One logo source: header image, favicon, manifest and splash.
-    const profile = (window.SITE_SETTINGS && window.SITE_SETTINGS.logo_url) || 'assets/images/logo.png';
-    overlay.innerHTML = `<img src="${esc(profile)}" alt="">
-      <div class="intro-typed" dir="auto" aria-live="polite"></div>
-      <button class="intro-skip" type="button">${esc(window.I18n ? I18n.t('common.skip') : 'Skip')}</button>`;
+    // Use the local optimized profile/logo so the splash paints instantly.
+    const s = window.SITE_SETTINGS || {};
+    const legacy = (x) => /1797793494503-Thoughtful-Workspace-Portrait-with-Lapto|1797613730821-Thoughtful-Workspace-Portrait-with-Lapto/.test(String(x || ''));
+    const splashImg = (s.profile_image_url && !legacy(s.profile_image_url)) ? s.profile_image_url
+      : (legacy(s.logo_url) ? 'assets/images/profile.webp' : (s.logo_url || 'assets/images/profile.webp'));
+    overlay.innerHTML = `<img src="${esc(splashImg)}" alt="" fetchpriority="high">
+      <div class="intro-typed" dir="auto" aria-live="polite"></div>`;
     document.body.appendChild(overlay);
     introOverlay = overlay;
 
@@ -309,22 +311,22 @@
       if (introOverlay === overlay) introOverlay = null;
       setTimeout(() => overlay.remove(), reduce ? 60 : 650);
     };
-    overlay.querySelector('.intro-skip').addEventListener('click', close);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    // No skip button: clicking anywhere on the splash dismisses it.
+    overlay.addEventListener('click', close);
 
     if (reduce) {
       textEl.textContent = full;
-      setTimeout(close, 1100);
+      setTimeout(close, 1500);
       return;
     }
     const tick = () => {
       if (closed) return;
       textEl.textContent = full.slice(0, ++i);
       if (i < full.length) setTimeout(tick, 55);
-      else setTimeout(close, 650);
+      else setTimeout(close, 1100);
     };
     tick();
-    setTimeout(close, 3200);
+    setTimeout(close, 4200);
   }
 
   const afterDom = () => { setupQuickNav(); setupIntro(); refresh(); };
@@ -333,7 +335,9 @@
     setupJourneyProgress();
     if (introOverlay && window.SITE_SETTINGS && SITE_SETTINGS.logo_url) {
       const img = introOverlay.querySelector('img');
-      if (img) img.src = SITE_SETTINGS.logo_url;
+      const raw = SITE_SETTINGS.logo_url;
+      const legacy = /1797793494503-Thoughtful-Workspace-Portrait-with-Lapto|1797613730821-Thoughtful-Workspace-Portrait-with-Lapto/.test(String(raw));
+      if (img) img.src = legacy ? 'assets/images/profile.webp' : raw;
     }
     refresh();
   };

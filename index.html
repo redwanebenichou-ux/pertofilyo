@@ -16,6 +16,7 @@
   <title>Redouane Benichou | Red1 Studio</title>
   <link rel="icon" href="assets/images/logo.png">
   <link rel="apple-touch-icon" href="assets/images/logo.png">
+  <link rel="preload" as="image" href="assets/images/profile.webp" fetchpriority="high">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +71,7 @@
         <div class="hero-copy reveal visible">
           <div class="hero-avatar-wrap">
             <div class="hero-avatar-ring">
-              <img alt="Redouane Benichou" data-profile-image>
+              <img src="assets/images/profile.webp" alt="Redouane Benichou" data-profile-image fetchpriority="high" decoding="sync">
             </div>
           </div>
           <div class="status-pill hero-eyebrow"><span class="dot"></span><span data-i18n="hero.available">Available for work</span></div>

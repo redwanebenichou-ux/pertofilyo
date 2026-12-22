@@ -240,7 +240,6 @@
                 <div class="panel-body form-grid">
                   <div class="field"><label>Default currency</label><select class="input" name="default_currency"><option value="DZD">DZD — Algerian Dinar</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div>
                   <div class="field"><label>Invoice prefix</label><input class="input" name="invoice_prefix" placeholder="INV"></div>
-                  <div class="field"><label>Default tax (%)</label><input class="input" name="tax_default_percent" type="number" step="0.01" placeholder="0"></div>
                 </div>
               </div>
 
@@ -433,6 +432,7 @@
               <button data-fin-tab="overview" class="active">Overview</button>
               <button data-fin-tab="invoices">Invoices</button>
               <button data-fin-tab="payments">Payments</button>
+              <button data-fin-tab="tracking">رسائل العملاء والتسليم</button>
             </div>
 
             <div id="fin-overview" class="stack">
@@ -440,7 +440,7 @@
                 <div class="stat-card"><div><div class="stat-num" id="finTotalIncome">-</div><div class="stat-label">Total income</div></div></div>
                 <div class="stat-card"><div><div class="stat-num" id="finMonthIncome">-</div><div class="stat-label">Income this month</div></div></div>
                 <div class="stat-card"><div><div class="stat-num" id="finOutstanding">-</div><div class="stat-label">Outstanding (unpaid)</div></div></div>
-                <div class="stat-card"><div><div class="stat-num" id="finPipeline">-</div><div class="stat-label">Active project budgets</div></div></div>
+                <div class="stat-card"><div><div class="stat-num" id="finPipeline">-</div><div class="stat-label">Active projects</div></div></div>
               </div>
               <div class="panel">
                 <div class="panel-head"><h3>Income — last 6 months</h3></div>
@@ -478,6 +478,19 @@
                 <div class="panel-body">
                   <div class="table-tools"><input class="input" id="paymentSearch" placeholder="Search client / invoice / method..."></div>
                   <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Invoice</th><th>Client / Project</th><th>Method</th><th>Amount</th><th>Reference</th><th>Actions</th></tr></thead><tbody id="paymentsTbody"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody></table></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="fin-tracking" class="stack hidden">
+              <div class="panel">
+                <div class="panel-head row">
+                  <div><h3>رسائل العملاء وتأكيد الاستلام</h3><p class="muted">الرسائل الواردة عبر رابط التتبع السري، والردود، وحالة تأكيد استلام المشروع.</p></div>
+                </div>
+                <div class="panel-body">
+                  <div id="finTrackingMessages"><p class="muted">لا توجد رسائل بعد.</p></div>
+                  <h4 style="margin:22px 0 10px;">تأكيد استلام المشاريع</h4>
+                  <div id="finTrackingDeliveries"></div>
                 </div>
               </div>
             </div>
