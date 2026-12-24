@@ -99,6 +99,14 @@ alter table public.projects add column if not exists cover_images jsonb default 
 alter table public.projects add column if not exists cover_display_mode text default 'auto' check (cover_display_mode in ('auto','phone','laptop','both'));
 alter table public.projects add column if not exists project_type text default 'full' check (project_type in ('prototype','mvp','full'));
 
+-- Optional Case Study fields (empty by default; hidden on the public page until filled)
+alter table public.projects add column if not exists case_year integer;
+alter table public.projects add column if not exists case_platform text check (case_platform in ('web','mobile','desktop','saas'));
+alter table public.projects add column if not exists case_status text check (case_status in ('live','in_development','prototype'));
+alter table public.projects add column if not exists challenge_points jsonb default '[]'::jsonb;
+alter table public.projects add column if not exists solution_images jsonb default '[]'::jsonb;
+alter table public.projects add column if not exists future_plans jsonb default '{}'::jsonb;
+
 drop trigger if exists trg_projects_updated_at on public.projects;
 create trigger trg_projects_updated_at before update on public.projects
 for each row execute function public.set_updated_at();

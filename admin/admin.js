@@ -657,6 +657,13 @@
       deadline: p.deadline || '',
       internal_notes: p.internal_notes || '',
       milestones: Array.isArray(p.milestones) ? p.milestones : [],
+      case_year: p.case_year === null || p.case_year === undefined || p.case_year === '' ? '' : Number(p.case_year) || '',
+      case_platform: ['web','mobile','desktop','saas'].includes(p.case_platform) ? p.case_platform : '',
+      case_status: ['live','in_development','prototype'].includes(p.case_status) ? p.case_status : '',
+      challenge_points: (p.challenge_points && typeof p.challenge_points === 'object' && !Array.isArray(p.challenge_points))
+        ? p.challenge_points : { ar: Array.isArray(p.challenge_points) ? p.challenge_points : [], en: [], fr: [] },
+      solution_images: Array.isArray(p.solution_images) ? p.solution_images : [],
+      future_plans: (p.future_plans && typeof p.future_plans === 'object') ? p.future_plans : { ar: p.future_plans || '', en: '', fr: '' },
     };
   }
 
@@ -1765,6 +1772,9 @@
     const currOpts = ['DZD','USD','EUR','GBP'];
     const featObj = (p.features && typeof p.features === 'object' && !Array.isArray(p.features)) ? p.features : { ar: Array.isArray(p.features) ? p.features : [], en: [], fr: [] };
     const featArText = (featObj.ar || []).join('\n');
+    const cpObj = (p.challenge_points && typeof p.challenge_points === 'object' && !Array.isArray(p.challenge_points))
+      ? p.challenge_points : { ar: Array.isArray(p.challenge_points) ? p.challenge_points : [], en: [], fr: [] };
+    const cpArText = (cpObj.ar || []).join('\n');
     const lcBox = isEdit ? `
         <div class="lc-box${p.is_completed ? ' done' : ''}">
           <div class="lc-info">
@@ -1789,7 +1799,7 @@
           <label>${esc(tUI('Client link'))}</label>
           <div class="portal-link-row"><input class="input" id="p_portal_url" readonly value="${esc(myPortalLink || '')}"><button type="button" class="btn btn-outline btn-sm" id="p_portal_copy">${esc(tUI('Copy link'))}</button><button type="button" class="btn btn-primary btn-sm" id="p_portal_manage">${esc(tUI('Client link'))}</button></div>
         </div>` : '';
-    const mediaLockNote = `<p class="muted track-lock-note">🔒 ${esc(isEdit ? 'تُفتح صور الأغلفة والمعرض وصور الصفحة فقط بعد إنهاء المشروع. أثناء الإنجاز يمكنك رفع صور الواجهات والملفات من قسم «تتبع العميل» أدناه.' : 'بعد إنهاء المشروع تُفتح صور الأغلفة (3 صور دوّارة) والمعرض وصور الصفحة. الآن ارفع شعار المشروع فقط.')}</p>`;
+    const mediaLockNote = `<p class="muted track-lock-note">🔒 ${esc(isEdit ? 'تُفتح صور الأغلفة والمعرض وصور الصفحة فقط بعد إنهاء المشروع. أثناء الإنجاز يمكنك رفع صور الواجهات والملفات من قسم «تتبع العميل» أدناه.' : 'بعد إنهاء المشروع تُفتح صور الأغلفة (عدة صور دوّارة) والمعرض وصور الصفحة. الآن ارفع شعار المشروع فقط.')}</p>`;
     
     // Essential fields for initial creation (client tracking)
     const essentialFields = `
@@ -1818,7 +1828,7 @@
           
           <div class="field full"><label>شعار المشروع (يظهر للعميل من البداية)</label><div id="p_logo_mount"></div></div>
           ${portalBox}
-          <div class="field full"><label>Cover Images (up to 3, will rotate)</label>
+          <div class="field full"><label>Cover Images (multiple, will rotate)</label>
             ${isCompleted ? '<div id="p_covers_mount"></div>' : mediaLockNote}
           </div>
           
@@ -1852,7 +1862,7 @@
           <div class="field full"><label>${esc(tUI('Solution (Arabic)'))}</label><textarea class="textarea" id="p_solution_ar" rows="2" dir="rtl">${esc(pick(p.solution,'ar'))}</textarea></div>
           <div class="field full"><label>${esc(tUI('My role (Arabic)'))}</label><input class="input" id="p_role_ar" dir="rtl" value="${esc(pick(p.role,'ar'))}"></div>
           <div class="field full"><label>${esc(tUI('Result / outcome (Arabic)'))}</label><textarea class="textarea" id="p_result_ar" rows="2" dir="rtl">${esc(pick(p.result,'ar'))}</textarea></div>
-          <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea></div>
+          <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea><p class="muted" style="font-size:12px;margin:4px 0 0;">اكتب <code>## اسم المجموعة</code> للتجميع، و<code>الاسم: وصف مختصر</code> لإظهار وصف الميزة.</p></div>
           
           <div class="field full">
             <label>Technologies</label>
@@ -1866,7 +1876,28 @@
           <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
           <div class="field"><label>Download URL</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://... (app/file download)"></div>
           <div class="field"><label>Video URL</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="YouTube / Vimeo / .mp4 URL"></div>
-          
+
+          <div class="field full"><h3 style="margin:8px 0 0;">تفاصيل Case Study (اختياري)</h3><p class="muted" style="font-size:12px;margin:4px 0 0;">تظهر فقط عند تعبئتها في صفحة المشروع، ولا يُخترع أي محتوى.</p></div>
+          <div class="field"><label>السنة</label><input class="input" id="p_case_year" type="number" min="2000" max="2100" value="${esc(p.case_year || '')}" placeholder="مثال: 2026"></div>
+          <div class="field"><label>المنصة (اختياري)</label><select class="input" id="p_case_platform">
+            <option value="">— غير محدد —</option>
+            <option value="web" ${p.case_platform==='web'?'selected':''}>Web</option>
+            <option value="mobile" ${p.case_platform==='mobile'?'selected':''}>Mobile</option>
+            <option value="desktop" ${p.case_platform==='desktop'?'selected':''}>Desktop</option>
+            <option value="saas" ${p.case_platform==='saas'?'selected':''}>SaaS</option>
+          </select></div>
+          <div class="field"><label>الحالة الظاهرة للزائر (اختياري)</label><select class="input" id="p_case_status">
+            <option value="">— غير محدد —</option>
+            <option value="live" ${p.case_status==='live'?'selected':''}>Live</option>
+            <option value="in_development" ${p.case_status==='in_development'?'selected':''}>In Development</option>
+            <option value="prototype" ${p.case_status==='prototype'?'selected':''}>Prototype</option>
+          </select></div>
+          <div class="field full"><label>المشاكل الفرعية في التحدي (سطر لكل مشكلة، اختياري)</label><textarea class="textarea" id="p_challenge_points_ar" rows="3" dir="rtl">${esc(cpArText)}</textarea></div>
+          <div class="field full"><label>التطورات المستقبلية (اختياري)</label><textarea class="textarea" id="p_future_plans_ar" rows="2" dir="rtl">${esc(pick(p.future_plans,'ar'))}</textarea></div>
+          <div class="field full"><label>صور الحل (رفع من الجهاز، اختياري)</label>
+            ${isCompleted ? '<div id="p_solution_images_mount"></div>' : mediaLockNote}
+          </div>
+
           <div class="field full"><label>Gallery images (device upload)</label>
             ${isCompleted ? '<div id="p_gallery_mount"></div>' : mediaLockNote}
           </div>
@@ -1907,6 +1938,10 @@
             <div class="field"><label>FR — Result</label><input class="input" id="p_tr_result_fr" dir="ltr"></div>
             <div class="field full"><label>EN — Features (one per line)</label><textarea class="textarea" id="p_tr_features_en" rows="3" dir="ltr"></textarea></div>
             <div class="field full"><label>FR — Features (one per line)</label><textarea class="textarea" id="p_tr_features_fr" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>EN — Challenge points (one per line)</label><textarea class="textarea" id="p_tr_challenge_points_en" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Challenge points (one per line)</label><textarea class="textarea" id="p_tr_challenge_points_fr" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>EN — Future developments</label><textarea class="textarea" id="p_tr_future_plans_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>FR — Future developments</label><textarea class="textarea" id="p_tr_future_plans_fr" rows="2" dir="ltr"></textarea></div>
           </div>
         </div>
       </details>
@@ -1984,11 +2019,14 @@
     setTr('p_tr_solution_en', pick(p.solution, 'en')); setTr('p_tr_solution_fr', pick(p.solution, 'fr'));
     setTr('p_tr_role_en', pick(p.role, 'en')); setTr('p_tr_role_fr', pick(p.role, 'fr'));
     setTr('p_tr_result_en', pick(p.result, 'en')); setTr('p_tr_result_fr', pick(p.result, 'fr'));
+    setTr('p_tr_future_plans_en', pick(p.future_plans, 'en')); setTr('p_tr_future_plans_fr', pick(p.future_plans, 'fr'));
     setTr('p_tr_features_en', (featObj.en || []).join('\n')); setTr('p_tr_features_fr', (featObj.fr || []).join('\n'));
+    setTr('p_tr_challenge_points_en', (cpObj.en || []).join('\n')); setTr('p_tr_challenge_points_fr', (cpObj.fr || []).join('\n'));
     // device-only image uploaders (no URL fields)
     const logoUp = mountImageUploader({ mount: 'p_logo_mount', inputId: 'p_logo_file', initial: p.logo, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
-    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: (p.cover_images || []).slice(0, 3), max: 3, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
-    const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, max: 20, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const solutionImagesUp = mountGalleryUploader({ mount: 'p_solution_images_mount', inputId: 'p_solution_images_files', initial: p.solution_images, max: 20, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, max: 30, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     // progress sync
     const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
     if (prgR && prgN) {
@@ -2106,8 +2144,12 @@
       const featAr = getVal('p_features').split('\n').map(s => s.trim()).filter(Boolean);
       const featEn = getVal('p_tr_features_en').split('\n').map(s => s.trim()).filter(Boolean);
       const featFr = getVal('p_tr_features_fr').split('\n').map(s => s.trim()).filter(Boolean);
+      const cpAr = getVal('p_challenge_points_ar').split('\n').map(s => s.trim()).filter(Boolean);
+      const cpEn = getVal('p_tr_challenge_points_en').split('\n').map(s => s.trim()).filter(Boolean);
+      const cpFr = getVal('p_tr_challenge_points_fr').split('\n').map(s => s.trim()).filter(Boolean);
       const displayMode = ['phone','laptop','both'].includes(getVal('p_type')) ? getVal('p_type') : 'laptop';
-      const covers = isCompleted ? coversUp.get().slice(0, 3) : (Array.isArray(p.cover_images) ? p.cover_images.slice(0, 3) : []);
+      const covers = isCompleted ? coversUp.get() : (Array.isArray(p.cover_images) ? p.cover_images : []);
+      const solImgs = isCompleted ? solutionImagesUp.get() : (Array.isArray(p.solution_images) ? p.solution_images : []);
       const gal = isCompleted ? galleryUp.get() : (Array.isArray(p.gallery) ? p.gallery : []);
       return {
         slug,
@@ -2122,11 +2164,21 @@
         role: { ar: getVal('p_role_ar').trim(), en: getVal('p_tr_role_en').trim(), fr: getVal('p_tr_role_fr').trim() },
         result: { ar: getVal('p_result_ar').trim(), en: getVal('p_tr_result_en').trim(), fr: getVal('p_tr_result_fr').trim() },
         features: { ar: featAr, en: featEn.length ? featEn : (featObj.en || []), fr: featFr.length ? featFr : (featObj.fr || []) },
+        challenge_points: { ar: cpAr, en: cpEn.length ? cpEn : (cpObj.en || []), fr: cpFr.length ? cpFr : (cpObj.fr || []) },
+        future_plans: {
+          ar: getVal('p_future_plans_ar').trim(),
+          en: getVal('p_tr_future_plans_en').trim(),
+          fr: getVal('p_tr_future_plans_fr').trim()
+        },
+        case_year: getVal('p_case_year') ? Number(getVal('p_case_year')) : null,
+        case_platform: ['web','mobile','desktop','saas'].includes(getVal('p_case_platform')) ? getVal('p_case_platform') : null,
+        case_status: ['live','in_development','prototype'].includes(getVal('p_case_status')) ? getVal('p_case_status') : null,
         tech_stack: getVal('p_stack').split(',').map(s => s.trim()).filter(Boolean),
         logo: logoUp.get(),
         cover_images: covers,
         project_type: getVal('p_project_type') || 'full',
         image_url: covers.length ? covers[0] : '',
+        solution_images: solImgs,
         gallery: gal,
         live_url: getVal('p_live').trim(),
         github_url: getVal('p_github').trim(),
@@ -2176,7 +2228,11 @@
       const has = obj && typeof obj === 'object' && ((String(obj.en || '').trim()) || (String(obj.fr || '').trim()));
       lastInit[f[0]] = has ? String(pick(obj, 'ar') || '').trim() : undefined;
     }
-    lastInit.features = ((featObj.en || []).length || (featObj.fr || []).length) ? featArText : undefined;
+    for (const lf of TR_LINE_FIELDS) {
+      const curObj = lf[0] === 'features' ? featObj : cpObj;
+      const arText = (curObj.ar || []).join('\n');
+      lastInit[lf[0]] = ((curObj.en || []).length || (curObj.fr || []).length) ? arText : undefined;
+    }
     lastInit.milestones = msPrev.some(m => m && m.title && typeof m.title === 'object' && ((String(m.title.en || '').trim()) || (String(m.title.fr || '').trim())))
       ? msPrev.map(m => (m.title && typeof m.title === 'object') ? (m.title.ar || '') : (m.title || '')).join('\n')
       : undefined;
@@ -2186,20 +2242,26 @@
       collect: () => ({
         title: val('p_title_ar'), short_description: val('p_short_ar'), full_description: val('p_full_ar'),
         problem: val('p_problem_ar'), solution: val('p_solution_ar'), role: val('p_role_ar'), result: val('p_result_ar'),
+        future_plans: val('p_future_plans_ar'),
         features: val('p_features').split('\n').map(s => s.trim()).filter(Boolean),
+        challenge_points: val('p_challenge_points_ar').split('\n').map(s => s.trim()).filter(Boolean),
         milestones: $$('#p_milestones_rows .milestone-row').map(r => r.querySelector('.ms-title') ? r.querySelector('.ms-title').value.trim() : '').filter(s => s),
       }),
-      fillPanel: (tr, featTr) => {
+      fillPanel: (tr, lineTr) => {
         for (const f of TR_TEXT_FIELDS) {
           if (!tr[f[0]]) continue;
           const enEl = document.getElementById(f[2]), frEl = document.getElementById(f[3]);
           if (enEl && document.activeElement !== enEl) enEl.value = tr[f[0]].en || '';
           if (frEl && document.activeElement !== frEl) frEl.value = tr[f[0]].fr || '';
         }
-        if (featTr) {
-          const en = document.getElementById('p_tr_features_en'), fr = document.getElementById('p_tr_features_fr');
-          if (en && document.activeElement !== en) en.value = (featTr.en || []).filter(Boolean).join('\n');
-          if (fr && document.activeElement !== fr) fr.value = (featTr.fr || []).filter(Boolean).join('\n');
+        if (lineTr) {
+          for (const lf of TR_LINE_FIELDS) {
+            const translated = lineTr[lf[0]];
+            if (!translated) continue;
+            const en = document.getElementById(lf[2]), fr = document.getElementById(lf[3]);
+            if (en && document.activeElement !== en) en.value = (translated.en || []).filter(Boolean).join('\n');
+            if (fr && document.activeElement !== fr) fr.value = (translated.fr || []).filter(Boolean).join('\n');
+          }
         }
       },
     };
@@ -2228,7 +2290,7 @@
       if (!projectTrCtx) return;
       const tgt = e.target;
       if (!tgt || !tgt.id) return;
-      if (/^p_(title|short|full|problem|solution|role|result)_ar$/.test(tgt.id) || tgt.id === 'p_features' || (tgt.classList && tgt.classList.contains('ms-title'))) {
+      if (/^p_(title|short|full|problem|solution|role|result|future_plans)_ar$/.test(tgt.id) || tgt.id === 'p_features' || tgt.id === 'p_challenge_points_ar' || (tgt.classList && tgt.classList.contains('ms-title'))) {
         queueProjectTranslation();
       }
     });
@@ -2483,10 +2545,11 @@
         const files = Array.from(e.target.files || []);
         e.target.value = '';
         if (!files.length) return;
-        const room = Math.max(0, (opts.max || 3) - urls.length);
+        const limit = opts.max || 20;
+        const room = Math.max(0, limit - urls.length);
         const picked = files.slice(0, room);
         if (!picked.length) {
-          showGlobalStatus('error', `Maximum ${opts.max || 3} cover images.`);
+          showGlobalStatus('error', `Maximum ${limit} images.`);
           return;
         }
         // Instant local previews: no old image flashes while uploading.
@@ -2608,6 +2671,11 @@
     ['solution', 'p_solution_ar', 'p_tr_solution_en', 'p_tr_solution_fr'],
     ['role', 'p_role_ar', 'p_tr_role_en', 'p_tr_role_fr'],
     ['result', 'p_result_ar', 'p_tr_result_en', 'p_tr_result_fr'],
+    ['future_plans', 'p_future_plans_ar', 'p_tr_future_plans_en', 'p_tr_future_plans_fr'],
+  ];
+  const TR_LINE_FIELDS = [
+    ['features', 'p_features', 'p_tr_features_en', 'p_tr_features_fr'],
+    ['challenge_points', 'p_challenge_points_ar', 'p_tr_challenge_points_en', 'p_tr_challenge_points_fr'],
   ];
   let projectTrCtx = null;
   let projectTrTimer = null;
@@ -2635,13 +2703,18 @@
       if (!force && ctx.last[f[0]] === src) continue;
       todo.push({ key: f[0], src });
     }
-    const featLines = sources.features;
-    const featKey = featLines.join('\n');
-    const featTodo = featLines.length > 0 && (force || ctx.last.features !== featKey);
+    const lineTodo = [];
+    for (const lf of TR_LINE_FIELDS) {
+      const lines = sources[lf[0]] || [];
+      const joined = lines.join('\n');
+      if (lines.length > 0 && (force || ctx.last[lf[0]] !== joined)) {
+        lineTodo.push({ key: lf[0], lines, joined });
+      }
+    }
     const msLines = sources.milestones;
     const msKey = msLines.join('\n');
     const msTodo = msLines.some(s => s.trim()) && (force || ctx.last.milestones !== msKey);
-    if (!todo.length && !featTodo && !msTodo) {
+    if (!todo.length && !lineTodo.length && !msTodo) {
       trStatus(force ? 'success' : '', tUI(force ? 'Translation done' : 'Nothing new to translate.'));
       return;
     }
@@ -2655,14 +2728,19 @@
           fr: await T.translate(item.src, 'ar', 'fr', email),
         };
       }
-      let featTr = null;
-      if (featTodo) featTr = { en: await T.translateLines(featLines, 'ar', 'en', email), fr: await T.translateLines(featLines, 'ar', 'fr', email) };
+      const lineTr = {};
+      for (const item of lineTodo) {
+        lineTr[item.key] = {
+          en: await T.translateLines(item.lines, 'ar', 'en', email),
+          fr: await T.translateLines(item.lines, 'ar', 'fr', email),
+        };
+      }
       let msTr = null;
       if (msTodo) msTr = { en: await T.translateLines(msLines, 'ar', 'en', email), fr: await T.translateLines(msLines, 'ar', 'fr', email) };
       // The owner may keep typing while we translate — skip stale results.
       const now = ctx.collect();
       const stale = todo.some(item => String(now[item.key] || '').trim() !== item.src)
-        || (featTodo && now.features.join('\n') !== featKey)
+        || lineTodo.some(item => (now[item.key] || []).join('\n') !== item.joined)
         || (msTodo && now.milestones.join('\n') !== msKey);
       if (stale) { queueProjectTranslation(700); return; }
       const cur = projectById(id) || {};
@@ -2676,12 +2754,15 @@
           fr: tr[f[0]] ? (tr[f[0]].fr || '') : (prev.fr || ''),
         };
       }
-      const prevFeat = Array.isArray(cur.features) ? { ar: cur.features, en: [], fr: [] } : (cur.features && typeof cur.features === 'object' ? cur.features : { ar: [], en: [], fr: [] });
-      patch.features = {
-        ar: now.features,
-        en: featTr ? featTr.en : (prevFeat.en || []),
-        fr: featTr ? featTr.fr : (prevFeat.fr || []),
-      };
+      for (const lf of TR_LINE_FIELDS) {
+        const key = lf[0];
+        const prev = Array.isArray(cur[key]) ? { ar: cur[key], en: [], fr: [] } : (cur[key] && typeof cur[key] === 'object' ? cur[key] : { ar: [], en: [], fr: [] });
+        patch[key] = {
+          ar: now[key],
+          en: lineTr[key] ? lineTr[key].en : (prev.en || []),
+          fr: lineTr[key] ? lineTr[key].fr : (prev.fr || []),
+        };
+      }
       const curRows = $$('#p_milestones_rows .milestone-row');
       const prevMs = Array.isArray(cur.milestones) ? cur.milestones : [];
       if (msTr && curRows.length && curRows.length === now.milestones.length) {
@@ -2700,9 +2781,9 @@
       const rec = projectById(id);
       if (rec) Object.assign(rec, patch);
       for (const f of TR_TEXT_FIELDS) ctx.last[f[0]] = String(now[f[0]] || '').trim();
-      ctx.last.features = now.features.join('\n');
+      for (const lf of TR_LINE_FIELDS) ctx.last[lf[0]] = (now[lf[0]] || []).join('\n');
       ctx.last.milestones = now.milestones.join('\n');
-      ctx.fillPanel(tr, featTr);
+      ctx.fillPanel(tr, lineTr);
       trStatus('success', tUI('Translation done'));
     } catch (e) {
       console.warn('Translation failed:', e);

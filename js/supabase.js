@@ -71,7 +71,7 @@
         const res = await run(p);
         if (!res.error) return res;
         const col = this._missingColumn(res.error.message || '');
-        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
+        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','case_year','case_platform','case_status','challenge_points','solution_images','future_plans','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
         const drop = col && (col in p) ? col : known;
         if (!drop) return res;
         console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);
@@ -452,6 +452,13 @@
       out.deadline = out.deadline || '';
       out.internal_notes = out.internal_notes || '';
       out.milestones = Array.isArray(out.milestones) ? out.milestones : [];
+      const yearNum = Number(out.case_year);
+      out.case_year = out.case_year === null || out.case_year === undefined || out.case_year === '' || !Number.isFinite(yearNum) ? null : yearNum;
+      out.case_platform = ['web','mobile','desktop','saas'].includes(out.case_platform) ? out.case_platform : '';
+      out.case_status = ['live','in_development','prototype'].includes(out.case_status) ? out.case_status : '';
+      out.challenge_points = out.challenge_points || { ar: [], en: [], fr: [] };
+      out.solution_images = Array.isArray(out.solution_images) ? out.solution_images : [];
+      out.future_plans = out.future_plans || { ar: '', en: '', fr: '' };
       return out;
     },
     normalizeProjects(list){ return (list||[]).map(p => this.normalizeProject(p)); },
