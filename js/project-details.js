@@ -1,11 +1,12 @@
 /* Page: Project details — unified dynamic Case Study template.
- * Everything comes from the project record; empty sections are never rendered.
+ * Editorial layout inspired by loucif.me case studies; all content comes from
+ * the project record and empty sections are never rendered.
  * Keeps the phone / laptop / both device frame from R1.device.
  */
 (function () {
   const root = document.getElementById('projectDetail');
   if (!root) return;
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const t = (k) => (window.I18n && I18n.t ? I18n.t(k) : k);
   const pick = (v) => (window.I18n && I18n.pickProject ? I18n.pickProject(v) : (typeof v === 'string' ? v : ''));
   const clean = (s) => String(s ?? '').trim();
@@ -17,6 +18,7 @@
   let lightboxIndex = 0;
   let lightboxBound = false;
   let spyObserver = null;
+  let carouselState = { index: 0, imgs: [] };
 
   const FEATURE_ICONS = [
     '<path d="m5 12 4 4 10-10"/>',
@@ -55,22 +57,18 @@
     }
     return [];
   }
-  function paragraphs(text) {
-    return clean(text).split(/\n+/).map(clean).filter(Boolean);
-  }
-  function parasHtml(text) {
-    return paragraphs(text).map(p => `<p>${esc(p)}</p>`).join('');
-  }
+  function paragraphs(text) { return clean(text).split(/\n+/).map(clean).filter(Boolean); }
+  function parasHtml(text) { return paragraphs(text).map(p => `<p>${esc(p)}</p>`).join(''); }
   function imageUrls(p) {
-    const covers = Array.isArray(p.cover_images) ? p.cover_images : [];
-    const single = [p.image, p.image_url, p.cover_image].filter(Boolean);
-    const gallery = Array.isArray(p.gallery) ? p.gallery : [];
-    const sol = Array.isArray(p.solution_images) ? p.solution_images : [];
-    return unique([...covers, ...single, ...sol, ...gallery]).filter(u => /^https?:\/\/|^assets\//i.test(u));
+    return unique([
+      ...(Array.isArray(p.cover_images) ? p.cover_images : []),
+      p.image, p.image_url, p.cover_image,
+      ...(Array.isArray(p.solution_images) ? p.solution_images : []),
+      ...(Array.isArray(p.gallery) ? p.gallery : [])
+    ]).filter(u => /^https?:\/\/|^assets\//i.test(u));
   }
-  function shot(img, title, idx, extraCls) {
-    const i = lightboxList.indexOf(img);
-    return `<button type="button" class="cs-shot ${extraCls || ''}" data-cs-img="${i >= 0 ? i : 0}" aria-label="${esc(title)} — ${idx + 1}">
+  function shot(img, title, idx) {
+    return `<button type="button" class="cs-shot" data-cs-img="${Math.max(0, lightboxList.indexOf(img))}" aria-label="${esc(title)} — ${idx + 1}">
       <img src="${esc(img)}" alt="${esc(title)} — ${idx + 1}" loading="lazy" decoding="async">
     </button>`;
   }
@@ -95,8 +93,7 @@
     if (status && statusMap[status]) items.push({ k: t('case.status'), v: t(statusMap[status]) });
     let year = p.case_year;
     if (!year) {
-      const date = p.deadline || p.start_date || '';
-      const m = String(date).match(/\b(20\d{2})\b/);
+      const m = String(p.deadline || p.start_date || '').match(/\b(20\d{2})\b/);
       if (m) year = Number(m[1]);
     }
     if (year) items.push({ k: t('case.year'), v: String(year) });
@@ -165,6 +162,13 @@
       <div class="cs-point"><span class="cs-point-num">${String(i + 1).padStart(2, '0')}</span><span class="cs-point-text">${esc(s)}</span></div>`).join('')}</div>`;
   }
 
+  function secHead(index, label, center) {
+    return `<div class="cs-sec-head ${center ? 'center' : ''}">
+      <div class="cs-pills"><span class="cs-pill cs-pill-accent">${String(index).padStart(2, '0')}. ${esc(t(label))}</span></div>
+      <h2 class="cs-sec-title">${esc(t(label))}</h2>
+    </div>`;
+  }
+
   function seo(title, summary, heroImg) {
     document.title = title ? `${title} | Redouane Benichou` : 'Project | Redouane Benichou';
     const desc = clean(summary).slice(0, 160);
@@ -186,16 +190,15 @@
   function render(p) {
     if (!p) {
       root.classList.add('case-study');
-      root.innerHTML = `<section class="cs-hero"><div class="cs-container">
-        <nav class="cs-breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html">${esc(t('nav.home'))}</a><span class="sep">/</span>
-          <a href="projects.html">${esc(t('nav.projects'))}</a>
-        </nav>
-        <span class="cs-eyebrow">Red1 Studio</span>
-        <h1>${esc(t('project.not_found'))}</h1>
-        <p class="cs-lead">${esc(t('project.not_found_desc'))}</p>
-        <div class="cs-actions"><a class="btn btn-primary" href="projects.html">${esc(t('project.back'))}</a></div>
-      </div></section>`;
+      root.innerHTML = `<div class="cs-topbar"><div class="cs-topbar-inner"><div class="cs-topbar-group">
+          <a href="projects.html">← ${esc(t('project.back'))}</a>
+        </div></div></div>
+        <div class="cs-wrap"><section class="cs-overview">
+          <div class="cs-pills"><span class="cs-pill cs-pill-accent">Red1 Studio</span></div>
+          <div class="cs-hero-title"><h1 class="cs-display">${esc(t('project.not_found'))}</h1>
+          <p class="cs-lead">${esc(t('project.not_found_desc'))}</p></div>
+          <div class="cs-actions"><a class="btn btn-primary" href="projects.html">${esc(t('project.back'))}</a></div>
+        </section></div>`;
       seo(t('project.not_found'), t('project.not_found_desc'), '');
       return;
     }
@@ -214,100 +217,129 @@
     const covers = unique(Array.isArray(p.cover_images) ? p.cover_images : [p.image, p.image_url, p.cover_image].filter(Boolean));
     const gallery = unique(Array.isArray(p.gallery) ? p.gallery : []);
     const solImages = unique(Array.isArray(p.solution_images) ? p.solution_images : []);
-    const visualImages = unique([...covers, ...solImages, ...gallery]);
+    const carouselImgs = unique([...gallery, ...covers]);
     lightboxList = imageUrls(p);
+    carouselState = { index: 0, imgs: carouselImgs };
     const embed = videoEmbed(p.video_url || '');
     const meta = metaItems(p);
+    const isPhoneProject = p.type === 'mobile' || p.category === 'mobile';
 
     seo(title, summary, covers[0] || gallery[0] || '');
 
-    // ---- A. Hero ----
-    const heroMeta = meta.map(m => `<span class="cs-meta-item"><span class="cs-dot" aria-hidden="true"></span>${esc(m.k)}: <b>${esc(m.v)}</b></span>`).join('');
-    const actions = [
-      p.live_url ? `<a class="btn btn-primary" href="${esc(p.live_url)}" target="_blank" rel="noopener">${esc(t('project.live'))}</a>` : '',
-      gallery.length || covers.length > 1 ? `<a class="btn btn-outline" href="#case-gallery">${esc(t('case.screenshots'))}</a>` : '',
+    // ---- Top bar (loucif-style breadcrumb) ----
+    const topbar = `<div class="cs-topbar"><div class="cs-topbar-inner">
+      <div class="cs-topbar-group">
+        <a href="projects.html">← ${esc(t('project.back'))}</a>
+        <span class="sep">|</span>
+        <a href="projects.html">${esc(t('nav.projects'))}</a>
+        <span class="sep">/</span>
+        <span class="cs-crumb-current">${esc(title)}</span>
+      </div>
+      ${p.live_url ? `<div class="cs-topbar-group"><a href="${esc(p.live_url)}" target="_blank" rel="noopener">${esc(t('project.live'))} ↗</a></div>` : ''}
+    </div></div>`;
+
+    // ---- 01. Overview / Hero ----
+    const pillValues = unique(meta.map(m => m.v));
+    const heroPills = [
+      `<span class="cs-pill cs-pill-accent">01. ${esc(t('case.overview'))}</span>`,
+      pillValues.map((v, i) => `<span class="cs-pill ${i ? 'cs-pill-highlight' : ''}">${esc(v)}</span>`).join('')
+    ].filter(Boolean).join('');
+    const heroChips = [
+      ...meta.map(m => `<div class="cs-chip"><span class="k">${esc(m.k)}</span><span class="v">${esc(m.v)}</span></div>`)
+    ].join('');
+    const heroActions = [
+      p.live_url ? `<a class="btn btn-primary" href="${esc(p.live_url)}" target="_blank" rel="noopener">${esc(t('project.live'))} ↗</a>` : '',
+      carouselImgs.length ? `<a class="btn btn-outline" href="#case-gallery">${esc(t('case.screenshots'))}</a>` : '',
       p.download_url ? `<a class="btn btn-outline" href="${esc(p.download_url)}" target="_blank" rel="noopener">${esc(t('project.download'))}</a>` : '',
       p.github_url ? `<a class="btn btn-outline" href="${esc(p.github_url)}" target="_blank" rel="noopener">GitHub</a>` : '',
       p.video_url ? (embed
         ? `<a class="btn btn-outline" href="#case-video">${esc(t('project.video'))}</a>`
-        : `<a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))}</a>`) : '',
-      `<a class="btn btn-ghost" href="projects.html">${esc(t('project.back'))}</a>`
+        : `<a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))}</a>`) : ''
     ].filter(Boolean).join('');
 
-    const hero = `<section class="cs-hero">
-      <div class="cs-container">
-        <nav class="cs-breadcrumb" aria-label="Breadcrumb">
-          <a href="index.html">${esc(t('nav.home'))}</a><span class="sep">/</span>
-          <a href="projects.html">${esc(t('nav.projects'))}</a><span class="sep">/</span>
-          <span>${esc(title)}</span>
-        </nav>
-        <div class="cs-hero-head">
-          ${p.logo ? `<img class="cs-project-logo" src="${esc(p.logo)}" alt="" loading="lazy" decoding="async">` : ''}
-          <div class="cs-hero-copy">
-            <span class="cs-eyebrow">Red1 Studio</span>
-            <h1>${esc(title)}</h1>
-            ${summary ? `<p class="cs-lead">${esc(summary)}</p>` : ''}
-          </div>
-        </div>
-        ${heroMeta ? `<div class="cs-meta">${heroMeta}</div>` : ''}
-        <div class="cs-actions">${actions}</div>
-        ${covers.length ? `<div class="cs-hero-stage reveal visible">
-          <div class="project-visual" style="border:0;background:transparent;padding:0">${R1.device(p, title)}</div>
-          ${coverCountHint(covers.length)}
-        </div>` : ''}
-      </div>
-    </section>`;
-
-    // ---- Content sections (built only when data exists) ----
-    const blocks = [];
-
-    // B. Overview
     const overviewBody = [
-      full && full !== summary ? `<div class="cs-text">${parasHtml(full)}</div>` : '',
-      meta.length ? `<dl class="cs-facts" style="margin-top:${full && full !== summary ? '32px' : '0'}">${meta.map(m => `<div class="cs-fact"><dt>${esc(m.k)}</dt><dd>${esc(m.v)}</dd></div>`).join('')}</dl>` : ''
+      `<div class="cs-pills">${heroPills}</div>`,
+      `<div class="cs-hero-title">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          ${p.logo ? `<img src="${esc(p.logo)}" alt="" class="cs-hero-logo" loading="lazy" decoding="async">` : ''}
+          <h1 class="cs-display">${esc(title)}</h1>
+        </div>
+        ${summary ? `<p class="cs-lead">${esc(summary)}</p>` : ''}
+      </div>`,
+      heroChips ? `<div class="cs-chips">${heroChips}</div>` : '',
+      covers.length ? `<div class="cs-stage-card reveal visible">
+        <div class="cs-stage-glow" aria-hidden="true"></div>
+        <div class="cs-stage-body"><div class="project-visual">${R1.device(p, title)}</div></div>
+        <div class="cs-stage-foot">
+          <span>${esc(t('case.preview_label'))}</span>
+          <span><b>${covers.length}</b> ${esc(t('case.screens_label'))}</span>
+        </div>
+      </div>` : '',
+      heroActions ? `<div class="cs-actions">${heroActions}</div>` : ''
     ].filter(Boolean).join('');
-    blocks.push({ id: 'case-overview', label: 'case.overview', body: overviewBody });
 
-    // C. Challenge
+    const blocks = [{ id: 'case-overview', label: 'case.overview', head: false, body: overviewBody }];
+
+    // 02. Challenge
     const problemLines = paragraphs(problem);
     const mainProblem = problemLines[0] || '';
     const derivedPoints = problemLines.slice(1);
-    const challengeBody = [
-      mainProblem ? `<div class="cs-text">${parasHtml(mainProblem)}</div>` : '',
-      pointCards(challengePoints.length ? challengePoints : derivedPoints)
-    ].filter(Boolean).join('');
-    blocks.push({ id: 'case-challenge', label: 'case.challenge', body: challengeBody });
+    blocks.push({
+      id: 'case-challenge', label: 'case.challenge',
+      body: [
+        mainProblem ? `<div class="cs-text">${parasHtml(mainProblem)}</div>` : '',
+        pointCards(challengePoints.length ? challengePoints : derivedPoints)
+      ].filter(Boolean).join('')
+    });
 
-    // D. Solution
-    const solutionBody = [
-      solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '',
-      solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''
-    ].filter(Boolean).join('');
-    blocks.push({ id: 'case-solution', label: 'case.solution', body: solutionBody });
+    // 03. Solution
+    blocks.push({
+      id: 'case-solution', label: 'case.solution',
+      body: [
+        solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '',
+        solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''
+      ].filter(Boolean).join('')
+    });
 
-    // E. Key features
+    // 04. Key features
     blocks.push({ id: 'case-features', label: 'case.features', body: featureGroups(features) });
 
-    // F. Design & experience (gallery from gallery + covers + solution images)
-    const isPhoneProject = p.type === 'mobile' || p.category === 'mobile';
-    const galleryImgs = unique([...gallery, ...covers]);
-    const galleryBody = galleryImgs.length
-      ? `<div class="cs-gallery ${galleryImgs.length === 1 ? 'cs-single' : ''}">${galleryImgs.map((img, i) => shot(img, title, i, isPhoneProject && galleryImgs.length <= 3 ? 'phone-shot' : '')).join('')}</div>`
-      : '';
-    blocks.push({ id: 'case-gallery', label: 'case.design', body: galleryBody });
+    // 05. Final design — 3-up carousel like the reference
+    const carouselBody = carouselImgs.length ? `
+      <div class="cs-final">
+        <div class="cs-final-head">
+          <div class="cs-pills">
+            <span class="cs-filter-pill active">${esc(t('case.all_images'))} <span class="count">${carouselImgs.length}</span></span>
+          </div>
+        </div>
+        <div class="cs-carousel ${isPhoneProject ? 'phone' : 'wide'}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(t('case.design'))}">
+          <div class="cs-carousel-viewport">
+            ${carouselImgs.map((img, i) => `<button type="button" class="cs-slide" data-cs-slide="${i}" data-cs-img="${Math.max(0, lightboxList.indexOf(img))}" aria-label="${esc(title)} — ${i + 1}">
+              <span class="cs-slide-frame"><img src="${esc(img)}" alt="${esc(title)} — ${i + 1}" loading="lazy" decoding="async"></span>
+            </button>`).join('')}
+          </div>
+        </div>
+        <div class="cs-carousel-ctrl">
+          <button type="button" class="cs-carousel-arrow" data-cs-step="-1" aria-label="${esc(t('case.previous'))}">‹</button>
+          <span class="cs-carousel-count"><b>1</b> / ${carouselImgs.length}</span>
+          <button type="button" class="cs-carousel-arrow" data-cs-step="1" aria-label="${esc(t('case.next'))}">›</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:0">${esc(t('case.click_zoom'))}</p>
+      </div>` : '';
+    blocks.push({ id: 'case-gallery', label: 'case.design', center: true, body: carouselBody });
 
     // Video (only when a real video exists)
     blocks.push({
-      id: 'case-video', label: 'project.video',
+      id: 'case-video', label: 'project.video', center: true,
       body: embed
         ? `<div class="cs-video-shell" id="video">${embed}</div>`
-        : (p.video_url ? `<div class="cs-video-link"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))}</a></div>` : '')
+        : (p.video_url ? `<div class="cs-actions" style="justify-content:center"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} ↗</a></div>` : '')
     });
 
-    // G. Technologies & tools
+    // 06. Technologies & tools
     blocks.push({ id: 'case-tech', label: 'case.tech', body: tech.length ? `<div class="cs-tech-groups">${techGroups(tech)}</div>` : '' });
 
-    // H. My role
+    // 07. My role
     const roleLines = paragraphs(role);
     blocks.push({
       id: 'case-role', label: 'case.role',
@@ -316,40 +348,36 @@
         : (role ? `<p class="cs-role-line">${esc(role)}</p>` : '')
     });
 
-    // I. Project outcome
-    const outcomeBody = [
-      result ? `<div class="cs-text">${parasHtml(result)}</div>` : '',
-      future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''
-    ].filter(Boolean).join('');
-    blocks.push({ id: 'case-outcome', label: 'case.outcome', body: outcomeBody });
+    // 08. Project outcome
+    blocks.push({
+      id: 'case-outcome', label: 'case.outcome',
+      body: [
+        result ? `<div class="cs-text">${parasHtml(result)}</div>` : '',
+        future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''
+      ].filter(Boolean).join('')
+    });
 
     const visible = blocks.filter(b => clean(b.body));
     const sectionsHtml = visible.map((b, i) => `
-      <section class="cs-section reveal" id="${b.id}">
-        <div class="cs-container">
-          <div class="cs-section-head">
-            <span class="cs-section-index">${String(i + 2).padStart(2, '0')}</span>
-            <h2 class="cs-section-title">${esc(t(b.label))}</h2>
-          </div>
-          ${b.body}
-        </div>
+      <section class="cs-section ${b.center ? 'cs-final' : ''} reveal" id="${b.id}">
+        ${b.head === false ? '' : secHead(i + 1, b.label, !!b.center)}
+        ${b.body}
       </section>`).join('');
 
-    const navHtml = visible.length
-      ? `<div class="cs-nav-wrap"><div class="cs-container"><nav class="cs-section-nav" aria-label="Case study sections">
-          ${visible.map(b => `<a href="#${b.id}">${esc(t(b.label))}</a>`).join('')}
-        </nav></div></div>`
+    const navHtml = visible.length >= 3
+      ? `<div class="cs-nav-wrap"><div class="cs-section-nav" aria-label="Case study sections">
+          ${visible.map((b, i) => `<a href="#${b.id}">${String(i + 1).padStart(2, '0')} · ${esc(t(b.label))}</a>`).join('')}
+        </nav></div>`
       : '';
 
     // ---- J. Project navigation ----
-    const pagerHtml = `<section class="cs-pager"><div class="cs-container">
-      <div class="cs-pager-grid">${prevNextHtml(p, title)}</div>
+    const pagerHtml = `<div class="cs-pager"><div class="cs-pager-grid">${prevNextHtml(p, title)}</div>
       <div class="cs-pager-foot"><a class="btn btn-outline" href="projects.html">${esc(t('case.all_projects'))}</a></div>
-    </div></section>`;
+    </div>`;
 
     root.classList.add('case-study');
-    root.innerHTML = hero + navHtml + sectionsHtml + pagerHtml + `
-      <div class="cs-lightbox" id="csLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="${esc(title)}">
+    root.innerHTML = topbar + `<div class="cs-wrap">` + navHtml + sectionsHtml + pagerHtml + `</div>` +
+      `<div class="cs-lightbox" id="csLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="${esc(title)}">
         <button type="button" class="cs-lb-btn cs-lb-close" aria-label="Close">×</button>
         <button type="button" class="cs-lb-btn cs-lb-prev" aria-label="Previous">‹</button>
         <img src="" alt="">
@@ -358,6 +386,7 @@
       </div>`;
 
     if (window.R1) R1.refresh();
+    setupCarousel();
     setupSectionNav();
     bindLightboxOnce();
     if (location.hash === '#video' && document.getElementById('video')) {
@@ -365,12 +394,56 @@
     }
   }
 
-  function coverCountHint(n) {
-    if (n < 2) return '';
-    return `<div class="cs-hero-hint"><span>${esc(t('case.click_zoom'))}</span></div>`;
+  function setupCarousel() {
+    const wrap = root.querySelector('[data-cs-carousel]');
+    if (!wrap || !carouselImgs().length) return;
+    carouselState.index = 0;
+    paint();
+    wrap.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+    });
+    const ctrl = root.querySelector('.cs-carousel-ctrl');
+    if (ctrl) ctrl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cs-step]');
+      if (btn) step(Number(btn.dataset.csStep));
+    });
+    wrap.addEventListener('click', (e) => {
+      const slide = e.target.closest('[data-cs-slide]');
+      if (!slide) return;
+      const i = Number(slide.dataset.csSlide);
+      if (i === carouselState.index) {
+        const idx = lightboxList.indexOf(carouselImgs()[i]);
+        if (idx >= 0 && window.csOpenLightbox) window.csOpenLightbox(idx);
+      } else {
+        carouselState.index = i;
+        paint();
+      }
+    });
+    function carouselImgs() { return carouselState.imgs; }
+    function paint() {
+      const imgs = carouselImgs();
+      const n = imgs.length;
+      wrap.querySelectorAll('[data-cs-slide]').forEach((el, i) => {
+        el.classList.remove('pos-center', 'pos-prev', 'pos-next');
+        const diff = (i - carouselState.index + n) % n;
+        if (diff === 0) el.classList.add('pos-center');
+        else if (diff === n - 1) el.classList.add('pos-prev');
+        else if (diff === 1) el.classList.add('pos-next');
+        el.setAttribute('aria-hidden', diff === 0 ? 'false' : 'true');
+      });
+      const count = root.querySelector('.cs-carousel-count');
+      if (count) count.innerHTML = `<b>${carouselState.index + 1}</b> / ${n}`;
+    }
+    function step(d) {
+      const n = carouselImgs().length;
+      if (!n) return;
+      carouselState.index = (carouselState.index + d + n) % n;
+      paint();
+    }
   }
 
-  function prevNextHtml(p, currentTitle) {
+  function prevNextHtml(p) {
     const list = window.__R1_PUBLIC_PROJECTS || [];
     const idx = list.findIndex(x => String(x.slug || x.id) === String(p.slug || p.id));
     if (idx < 0 || list.length < 2) return '';
@@ -432,6 +505,7 @@
       document.body.style.overflow = 'hidden';
       const closeBtn = el.querySelector('.cs-lb-close'); if (closeBtn) closeBtn.focus();
     };
+    window.csOpenLightbox = open;
     const close = () => {
       const el = lb(); if (!el) return;
       el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
@@ -444,13 +518,14 @@
     };
     document.addEventListener('click', (e) => {
       const el = lb();
-      if (el && e.target.closest('[data-cs-img]')) {
-        open(Number(e.target.closest('[data-cs-img]').dataset.csImg));
+      const shotEl = e.target.closest('[data-cs-img]');
+      if (shotEl) {
+        open(Number(shotEl.dataset.csImg));
         return;
       }
-      if (e.target.closest('.cs-hero-stage .device-viewport-img')) {
-        const src = e.target.closest('.cs-hero-stage .device-viewport-img').getAttribute('src');
-        const i = lightboxList.indexOf(src);
+      const heroImg = e.target.closest('.cs-stage-body .device-viewport-img');
+      if (heroImg) {
+        const i = lightboxList.indexOf(heroImg.getAttribute('src'));
         open(i >= 0 ? i : 0);
         return;
       }
@@ -501,7 +576,6 @@
       project = (window.DEFAULT_DATA.projects || []).find(p => p.slug === slug || String(p.id) === String(slug)) || null;
       if (project && DB.normalizeProject) project = DB.normalizeProject(project);
     }
-    // If the project came from the local fallback, keep prev/next consistent.
     if (project && !list.some(x => String(x.slug || x.id) === String(project.slug || project.id))) {
       list = sortProjects(list.concat(project));
       window.__R1_PUBLIC_PROJECTS = list;
