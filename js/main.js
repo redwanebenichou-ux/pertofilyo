@@ -196,10 +196,10 @@
   function applyBranding(settings) {
     if (!settings) return;
     applyAccent(settings.accent_color);
-    const rawLogo = optimizedBrandSrc(settings.logo_url || "assets/images/logo.png", "assets/images/logo.png");
+    const rawLogo = optimizedBrandSrc(settings.logo_url || "/assets/images/logo.png", "/assets/images/logo.png");
     const logo = versionedSrc(rawLogo, settings);
     const hasProfile = Boolean(settings.profile_image_url || settings.profile_image);
-    const profile = hasProfile ? versionedSrc(optimizedBrandSrc(settings.profile_image_url || settings.profile_image, "assets/images/profile.webp"), settings) : "";
+    const profile = hasProfile ? versionedSrc(optimizedBrandSrc(settings.profile_image_url || settings.profile_image, "/assets/images/profile.webp"), settings) : "";
     document.querySelectorAll("[data-brand-logo]").forEach(img => { img.src = logo; img.style.display = ""; });
     document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = hasProfile ? "" : "none"; });
 

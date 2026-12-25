@@ -61,31 +61,92 @@
   function normUrl(u) { return clean(u); }
   function isImg(u) { return /^https?:\/\/|^assets\//i.test(u); }
 
+  const FRAME_TYPES = ['auto', 'browser', 'laptop', 'phone', 'tablet', 'combined', 'custom'];
+  const SIZE_MAP = { sm: 0.78, md: 1, lg: 1.18 };
+  const POSITIONS = ['center', 'left', 'right', 'offset'];
+  const FITS = ['contain', 'cover'];
+
+  function settingsOf(p) {
+    const s = (p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {};
+    return {
+      ...s,
+      type: FRAME_TYPES.includes(s.type) ? s.type : 'auto',
+      frame: FRAME_TYPES.includes(s.frame) ? s.frame : 'auto',
+      size: SIZE_MAP[s.size || s.device_size] ? (s.size || s.device_size) : 'md',
+      position: POSITIONS.includes(s.position || s.device_position) ? (s.position || s.device_position) : 'center',
+      fit: FITS.includes(s.fit) ? s.fit : 'contain',
+      background_type: ['default', 'color', 'gradient', 'image'].includes(s.background_type) ? s.background_type : 'default',
+      background_value: clean(s.background_value || ''),
+      bg_color: clean(s.bg_color || ''),
+      gallery_layout: ['coverflow', 'grid', 'editorial', 'mosaic'].includes(s.gallery_layout) ? s.gallery_layout : 'coverflow',
+      scenes: Array.isArray(s.scenes) ? s.scenes : [],
+      scene_devices: Array.isArray(s.scene_devices) ? s.scene_devices : []
+    };
+  }
+
+  function itemOpts(raw, s) {
+    const o = (raw && typeof raw === 'object') ? raw : {};
+    const typeFrame = { browser: 'browser', laptop: 'laptop', phone: 'phone', tablet: 'tablet', combined: 'combined', custom: 'none' }[s.type] || '';
+    const explicitFrame = o.frame || o.device || (s.frame !== 'auto' ? s.frame : '');
+    const frame = explicitFrame === 'none' || explicitFrame === 'custom' ? 'none'
+      : (['browser', 'laptop', 'phone', 'tablet', 'combined'].includes(explicitFrame) ? explicitFrame
+        : (typeFrame || 'auto'));
+    const bgVal = clean(o.background_value || o.background || '');
+    const bgType = o.background_type || (bgVal ? (/^https?:\/\//i.test(bgVal) ? 'image' : 'gradient') : s.background_type);
+    const devices = Array.isArray(o.devices) ? o.devices.filter(d => d && isImg(clean(d.image || d.url || ''))) : [];
+    return {
+      frame,
+      fit: FITS.includes(o.fit) ? o.fit : s.fit,
+      size: SIZE_MAP[o.size] ? o.size : s.size,
+      position: POSITIONS.includes(o.position) ? o.position : s.position,
+      background_type: bgType,
+      background_value: bgVal || s.background_value,
+      bg_color: clean(o.bg_color || s.bg_color),
+      devices,
+      scene: Array.isArray(o.scene) ? o.scene : (Array.isArray(s.scene_devices) ? s.scene_devices : [])
+    };
+  }
+
   function showcaseItems(p) {
-    const raw = Array.isArray(p.showcase_screens) ? p.showcase_screens : [];
-    const items = [];
-    raw.forEach((it) => {
-      if (!it) return;
-      if (typeof it === 'string') {
-        const url = normUrl(it);
-        if (isImg(url)) items.push({ url, category: '', caption: '' });
+    const s = settingsOf(p);
+    const add = (raw, fallbackCat = '', fallbackCap = '') => {
+      if (!raw) return;
+      if (typeof raw === 'string') {
+        const url = normUrl(raw);
+        if (isImg(url)) items.push({ url, category: clean(fallbackCat), caption: clean(fallbackCap), ...itemOpts({}, s) });
         return;
       }
-      const url = normUrl(it.url || it.image || it.src || '');
+      const url = normUrl(raw.url || raw.image || raw.src || '');
       if (!isImg(url)) return;
-      const cat = clean(pick(it.category) || (typeof it.category === 'string' ? it.category : '') || pick(it.group));
-      const caption = clean(pick(it.caption) || pick(it.title) || pick(it.label));
-      items.push({ url, category: cat, caption });
-    });
+      const cat = clean(pick(raw.category) || (typeof raw.category === 'string' ? raw.category : '') || fallbackCat || pick(raw.group));
+      const caption = clean(pick(raw.caption) || pick(raw.title) || pick(raw.label) || fallbackCap);
+      items.push({ url, category: cat, caption, ...itemOpts(raw, s) });
+    };
+    const items = [];
+
+    // 1) Explicit multi-device scenes from mockup_settings.scenes
+    s.scenes.forEach(sc => add(sc));
+
+    // 2) Per-project showcase_screens (existing admin repeater)
+    if (!items.length && Array.isArray(p.showcase_screens)) p.showcase_screens.forEach(it => add(it));
+
+    // 3) Gallery manager items (main image first, then order)
+    if (!items.length && Array.isArray(p.gallery_items) && p.gallery_items.length) {
+      [...p.gallery_items]
+        .sort((a, b) => (b && b.is_main ? 1 : 0) - (a && a.is_main ? 1 : 0) || Number(a?.order || 0) - Number(b?.order || 0))
+        .forEach(it => add(it));
+    }
+
     if (items.length) return items;
-    // fallback to legacy arrays (no categories => single "All" filter)
+
+    // 4) Fallback to legacy arrays (no categories => single "All" filter)
     const legacy = unique([
       ...(Array.isArray(p.cover_images) ? p.cover_images : []),
       p.image, p.image_url, p.cover_image,
-      ...(Array.isArray(p.gallery) ? p.gallery : []),
-      ...(Array.isArray(p.solution_images) ? p.solution_images : [])
+      ...(Array.isArray(p.gallery) ? p.gallery : [])
     ]).filter(isImg);
-    return legacy.map(url => ({ url, category: '', caption: '' }));
+    const sceneDevices = s.scene_devices.length ? s.scene_devices.map(d => ({ image: clean(d.image || d.url || ''), device: d.device || d.frame || '', size: d.size, position: d.position })) : [];
+    return legacy.map(url => ({ url, category: '', caption: '', ...itemOpts(sceneDevices.length ? { scene: sceneDevices } : {}, s) }));
   }
 
   function imageUrls(p) { return unique(showcaseItems(p).map(i => i.url)); }
@@ -185,11 +246,12 @@
       <div class="cs-point"><span class="cs-point-num">${String(i + 1).padStart(2, '0')}</span><span class="cs-point-text">${esc(s)}</span></div>`).join('')}</div>`;
   }
 
-  function secHead(index, label, center, kicker) {
-    const pillText = kicker ? t(kicker) : t(label);
+  function secHead(index, label, center, kicker, labelOverride) {
+    const title = labelOverride || (label ? t(label) : '');
+    const pillText = kicker ? t(kicker) : title;
     return `<div class="cs-sec-head ${center ? 'center' : ''}">
       <div class="cs-pills"><span class="cs-pill cs-pill-accent">${String(index).padStart(2, '0')}. ${esc(pillText)}</span></div>
-      <h2 class="cs-sec-title">${esc(t(label))}</h2>
+      <h2 class="cs-sec-title">${esc(title)}</h2>
     </div>`;
   }
 
@@ -208,19 +270,26 @@
     setMeta('property', 'og:description', desc);
     if (heroImg && isImg(heroImg)) setMeta('property', 'og:image', heroImg);
     const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.href = canonicalBase + '/project.html' + location.search;
+    const slugParam = new URLSearchParams(location.search).get('slug');
+    const pathSlug = (location.pathname || '').match(/^\/projects\/([^/]+)\/?$/);
+    let slugForCanonical = '';
+    if (pathSlug) {
+      try { slugForCanonical = decodeURIComponent(pathSlug[1]); } catch { slugForCanonical = pathSlug[1]; }
+    }
+    const canonicalPath = pathSlug ? `/projects/${encodeURIComponent(slugForCanonical)}` : (slugParam ? `/project.html?slug=${encodeURIComponent(slugParam)}` : '/project.html');
+    if (canonical) canonical.href = canonicalBase + canonicalPath;
   }
 
   function render(p) {
     if (!p) {
       root.classList.add('case-study');
       root.innerHTML = `<div class="cs-topbar"><div class="cs-topbar-inner"><div class="cs-topbar-group">
-          <a href="projects.html">← ${esc(t('project.back'))}</a></div></div></div>
+          <a href="/projects.html">← ${esc(t('project.back'))}</a></div></div></div>
         <div class="cs-wrap"><section class="cs-section" id="case-overview">
           <div class="cs-pills"><span class="cs-pill cs-pill-accent">Red1 Studio</span></div>
           <div class="cs-hero-title"><h1 class="cs-display">${esc(t('project.not_found'))}</h1>
           <p class="cs-lead">${esc(t('project.not_found_desc'))}</p></div>
-          <div class="cs-actions"><a class="btn btn-primary" href="projects.html">${esc(t('project.back'))}</a></div>
+          <div class="cs-actions"><a class="btn btn-primary" href="/projects.html">${esc(t('project.back'))}</a></div>
         </section></div>`;
       seo(t('project.not_found'), t('project.not_found_desc'), '');
       return;
@@ -241,30 +310,41 @@
     const covers = unique(Array.isArray(p.cover_images) ? p.cover_images : [p.image, p.image_url, p.cover_image].filter(Boolean)).filter(isImg);
     const solImages = unique(Array.isArray(p.solution_images) ? p.solution_images : []).filter(isImg);
     const allItems = showcaseItems(p);
+    const s = settingsOf(p);
     lightboxList = unique([...allItems.map(i => i.url), ...solImages]).filter(isImg);
     carouselState = { index: 0, items: allItems, filter: '__all__' };
     const embed = videoEmbed(p.video_url || '');
     const meta = metaItems(p);
     const mockupStyle = clean(p.mockup_style || 'auto');
     const isPhoneProject = mockupStyle === 'phone-coverflow' || mockupStyle === 'single-phone' || ((mockupStyle === 'auto' || !mockupStyle) && (p.type === 'mobile' || p.category === 'mobile' || p.cover_display_mode === 'phone'));
-    const isWide = !isPhoneProject;
+    const defaultFrame = s.type !== 'auto'
+      ? ({ browser: 'browser', laptop: 'laptop', phone: 'phone', tablet: 'tablet', combined: 'combined', custom: 'none' }[s.type] || 'browser')
+      : (s.frame !== 'auto' ? s.frame : (isPhoneProject ? 'phone' : 'browser'));
     const platformLabel = (p.case_platform && ({web:t('case.platform_web'),mobile:t('case.platform_mobile'),desktop:t('case.platform_desktop'),saas:t('case.platform_saas')}[p.case_platform])) || (isPhoneProject ? t('case.platform_mobile') : t('case.platform_web'));
 
     seo(title, summary, allItems[0]?.url || covers[0] || '');
 
+    const projectLinks = [
+      { label: t('project.live'), url: p.live_url },
+      { label: 'GitHub', url: p.github_url },
+      { label: 'Download', url: p.download_url },
+      { label: 'Behance', url: p.behance_url },
+      { label: 'Figma', url: p.figma_url },
+      { label: t('case.link_app_store') || 'App Store', url: p.app_store_url },
+      { label: t('case.link_play_store') || 'Play Store', url: p.play_store_url },
+      ...(Array.isArray(p.custom_links) ? p.custom_links.filter(x => x && clean(x.url)).map(x => ({ label: clean(pick(x.label)) || clean(x.type) || 'Link', url: clean(x.url) })) : [])
+    ].filter(x => clean(x.url) && /^https?:\/\//i.test(clean(x.url)));
+
     const topbar = `<div class="cs-topbar"><div class="cs-topbar-inner">
       <div class="cs-topbar-group">
-        <a href="projects.html">← ${esc(t('project.back'))}</a>
+        <a href="/projects.html">← ${esc(t('project.back'))}</a>
         <span class="sep">|</span>
-        <a href="index.html">${esc(t('case.back_portfolio'))}</a>
+        <a href="/">${esc(t('case.back_portfolio'))}</a>
         <span class="sep">/</span>
         <span class="cs-crumb-current">${esc(title)}</span>
       </div>
       <div class="cs-topbar-group">
-        ${p.live_url ? `<a href="${esc(p.live_url)}" target="_blank" rel="noopener">${esc(t('project.live'))} ↗</a>` : ''}
-        ${p.github_url ? `<a href="${esc(p.github_url)}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}
-        ${p.behance_url ? `<a href="${esc(p.behance_url)}" target="_blank" rel="noopener">Behance ↗</a>` : ''}
-        ${p.figma_url ? `<a href="${esc(p.figma_url)}" target="_blank" rel="noopener">Figma ↗</a>` : ''}
+        ${projectLinks.slice(0, 4).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}
       </div>
     </div></div>`;
 
@@ -277,11 +357,7 @@
 
     const heroChips = meta.map(m => `<div class="cs-chip"><span class="k">${esc(m.k)}</span><span class="v">${esc(m.v)}</span></div>`).join('');
     const heroActions = [
-      p.live_url ? `<a class="btn btn-primary" href="${esc(p.live_url)}" target="_blank" rel="noopener">${esc(t('project.live'))} ↗</a>` : '',
-      p.download_url ? `<a class="btn btn-outline" href="${esc(p.download_url)}" target="_blank" rel="noopener">${esc(t('project.download'))}</a>` : '',
-      p.github_url ? `<a class="btn btn-outline" href="${esc(p.github_url)}" target="_blank" rel="noopener">GitHub</a>` : '',
-      p.behance_url ? `<a class="btn btn-outline" href="${esc(p.behance_url)}" target="_blank" rel="noopener">Behance</a>` : '',
-      p.figma_url ? `<a class="btn btn-outline" href="${esc(p.figma_url)}" target="_blank" rel="noopener">Figma</a>` : '',
+      ...projectLinks.map((l, i) => `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-outline'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`),
       p.video_url ? (embed ? `<a class="btn btn-outline" href="#case-video">${esc(t('project.video'))}</a>` : `<a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))}</a>`) : '',
       allItems.length ? `<a class="btn btn-outline" href="#case-gallery">${esc(t('case.screenshots'))}</a>` : ''
     ].filter(Boolean).join('');
@@ -321,8 +397,8 @@
 
     blocks.push({ id: 'case-features', label: 'case.features', kicker: null, body: featureGroups(features) });
 
-    // 04. Final design showcase (loucif-matched mockup)
-    const showcaseBody = allItems.length ? buildShowcase(allItems, isWide, title) : '';
+    // 04. Final design showcase (loucif-matched, data-driven mockup)
+    const showcaseBody = allItems.length ? buildShowcase(allItems, s, title, defaultFrame) : '';
     blocks.push({ id: 'case-gallery', label: 'case.final_design', kicker: null, center: true, body: showcaseBody });
 
     blocks.push({ id: 'case-video', label: 'project.video', kicker: null, center: true, body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (p.video_url ? `<div class="cs-actions" style="justify-content:center"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} ↗</a></div>` : '') });
@@ -334,9 +410,28 @@
 
     blocks.push({ id: 'case-outcome', label: 'case.outcome', kicker: 'case.results_label', body: [result ? `<div class="cs-text">${parasHtml(result)}</div>` : '', future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''].filter(Boolean).join('') });
 
+    blocks.push({ id: 'case-links', label: 'project.links', kicker: null, body: projectLinks.length
+      ? `<div class="cs-links-grid">${projectLinks.map(l => `<a class="cs-link-card" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>`
+      : '' });
+
+    // Custom sections from Case Study Builder (3-language titles/body)
+    (Array.isArray(p.sections_config) ? p.sections_config : []).forEach((cfg, idx) => {
+      if (!cfg || typeof cfg !== 'object') return;
+      const body = clean(pick(cfg.body));
+      const titleCustom = clean(pick(cfg.title));
+      blocks.push({
+        id: 'case-custom-' + clean(cfg.id || idx),
+        key: 'custom:' + clean(cfg.id || idx),
+        label: 'custom',
+        customLabel: titleCustom,
+        kicker: null,
+        body: body ? `<div class="cs-text">${parasHtml(body)}</div>` : ''
+      });
+    });
+
     // CTA (loucif-style collaboration block)
     const wa = (window.R1 && R1.CONTACT && R1.CONTACT.whatsapp) || 'https://wa.me/213558939414';
-    blocks.push({ id: 'case-cta', label: 'case.cta_title', kicker: null, head: false, body: `
+    blocks.push({ id: 'case-cta', key: 'cta', label: 'case.cta_title', kicker: null, head: false, body: `
       <div class="cs-cta"><div class="cs-cta-card">
         <div class="cs-cta-copy">
           <span class="cs-kicker">${esc(t('case.cta_kicker'))}</span>
@@ -345,26 +440,40 @@
         </div>
         <div class="cs-cta-actions">
           <a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('case.cta_btn'))}</a>
-          <a class="btn btn-outline" href="projects.html">${esc(t('case.back_portfolio'))}</a>
+          <a class="btn btn-outline" href="/projects.html">${esc(t('case.back_portfolio'))}</a>
         </div>
       </div></div>` });
 
-    const visible = blocks.filter(b => clean(b.body));
+    // Apply per-project order & visibility, then drop empty blocks
+    const order = Array.isArray(p.sections_order) ? p.sections_order : [];
+    const vis = (p.sections_visibility && typeof p.sections_visibility === 'object') ? p.sections_visibility : {};
+    const keyOf = (b) => b.key || b.id.replace(/^case-/, '');
+    const rank = (b) => {
+      const i = order.indexOf(keyOf(b));
+      return i >= 0 ? i : 1000;
+    };
+    const customVisible = {};
+    (Array.isArray(p.sections_config) ? p.sections_config : []).forEach(cfg => {
+      if (cfg && cfg.id) customVisible['custom:' + cfg.id] = cfg.visible !== false;
+    });
+    blocks.sort((a, b) => rank(a) - rank(b));
+    const visible = blocks.filter(b => clean(b.body) && vis[keyOf(b)] !== false && (customVisible[keyOf(b)] !== false));
     const navBlocks = visible.filter(b => b.id !== 'case-cta');
+    const sectionLabel = (b) => b.customLabel || t(b.label);
     const sectionsHtml = visible.map((b, i) => `
       <section class="cs-section ${b.center ? 'cs-final' : ''} reveal" id="${b.id}">
-        ${b.head === false ? '' : secHead(Math.max(1, navBlocks.findIndex(x => x.id === b.id) + 1), b.label, !!b.center, b.kicker)}
+        ${b.head === false ? '' : secHead(Math.max(1, navBlocks.findIndex(x => x.id === b.id) + 1), b.customLabel || '', !!b.center, b.kicker, b.customLabel)}
         ${b.body}
       </section>`).join('');
 
     const navHtml = navBlocks.length >= 3
       ? `<div class="cs-nav-wrap"><nav class="cs-section-nav" aria-label="Case study sections">
-          ${navBlocks.map((b, i) => `<a href="#${b.id}">${String(i + 1).padStart(2, '0')} · ${esc(t(b.label))}</a>`).join('')}
+          ${navBlocks.map((b, i) => `<a href="#${b.id}">${String(i + 1).padStart(2, '0')} · ${esc(sectionLabel(b))}</a>`).join('')}
         </nav></div>`
       : '';
 
     const pagerHtml = `<div class="cs-pager"><div class="cs-pager-grid">${prevNextHtml(p, title)}</div>
-      <div class="cs-pager-foot"><a class="btn btn-outline" href="projects.html">${esc(t('case.all_projects'))}</a></div>
+      <div class="cs-pager-foot"><a class="btn btn-outline" href="/projects.html">${esc(t('case.all_projects'))}</a></div>
     </div>`;
 
     root.classList.add('case-study');
@@ -386,7 +495,59 @@
     }
   }
 
-  function buildShowcase(items, isWide, title) {
+  function frameHtml(frame, url, alt, fit, label) {
+    const img = url
+      ? `<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async" class="cs-frame-img fit-${fit}">`
+      : `<div class="cs-screen-empty">${esc(label)}</div>`;
+    if (frame === 'browser') return `<div class="cs-browser">
+        <div class="cs-browser-bar"><div class="cs-browser-dots"><span></span><span></span><span></span></div><div class="cs-browser-url">${esc(label)}</div></div>
+        <div class="cs-browser-screen">${img}</div>
+      </div>`;
+    if (frame === 'laptop') return `<div class="cs-laptop">
+        <div class="cs-laptop-lid"><span class="cs-laptop-cam"></span><div class="cs-laptop-screen">${img}</div></div>
+        <div class="cs-laptop-base"><span></span></div>
+      </div>`;
+    if (frame === 'tablet') return `<div class="cs-tablet"><span class="cs-tablet-cam"></span><div class="cs-tablet-screen">${img}</div></div>`;
+    if (frame === 'phone') return `<div class="cs-phone"><span class="cs-phone-island" aria-hidden="true"></span><div class="cs-phone-screen">${img}</div></div>`;
+    return `<div class="cs-custom-frame">${img}</div>`;
+  }
+
+  function deviceComposition(it, title, i, defaultFrame) {
+    const cap = clean(it.caption);
+    const alt = cap || title;
+    const frame = it.frame === 'auto' ? defaultFrame : it.frame;
+    const fit = it.fit || 'contain';
+    const capt = clean(it.caption);
+    const sceneDevices = (it.scene && it.scene.length ? it.scene : (it.devices && it.devices.length ? it.devices : []))
+      .map(d => ({ ...itemOpts(d, settingsOf({})), url: clean(d.image || d.url || '') }));
+
+    if (frame === 'combined' || sceneDevices.length > 1) {
+      const pair = sceneDevices.length
+        ? sceneDevices
+        : [
+            { url: it.url, frame: 'laptop', size: 'md', position: 'left', fit },
+            { url: (it.scene && it.scene[0]?.url) || '', frame: 'phone', size: 'sm', position: 'right', fit }
+          ];
+      const laptop = pair.find(d => d.frame === 'laptop' || d.frame === 'browser' || d.frame === 'tablet') || pair[0];
+      const phone = pair.find(d => d !== laptop && (d.frame === 'phone' || d.frame === 'tablet')) || pair.find(d => d !== laptop);
+      return `<div class="cs-combined-scene">
+        <div class="cs-combined-main cs-pos-${laptop.position || 'left'} cs-size-${laptop.size || 'md'}">${frameHtml(laptop.frame === 'auto' ? 'laptop' : laptop.frame, laptop.url || it.url, alt, laptop.fit || fit, alt)}</div>
+        ${phone ? `<div class="cs-combined-alt cs-pos-${phone.position || 'right'} cs-size-${phone.size || 'sm'}">${frameHtml(phone.frame === 'auto' ? 'phone' : phone.frame, phone.url, alt, phone.fit || fit, alt)}</div>` : ''}
+      </div>`;
+    }
+    return frameHtml(frame, it.url, alt, fit, alt);
+  }
+
+  function sceneStyle(it) {
+    const bg = [];
+    if (it.background_type === 'color' && it.bg_color) bg.push(`background:${esc(it.bg_color)}`);
+    else if (it.background_type === 'image' && isImg(clean(it.background_value))) bg.push(`background-image:url("${esc(clean(it.background_value))}")`);
+    else if (it.background_type === 'gradient' && clean(it.background_value)) bg.push(`background:${esc(clean(it.background_value))}`);
+    else if (it.bg_color) bg.push(`background:${esc(it.bg_color)}`);
+    return bg.length ? ` style="${bg.join(';')}"` : '';
+  }
+
+  function buildShowcase(items, s, title, defaultFrame) {
     const cats = [];
     const seen = new Set();
     items.forEach(it => {
@@ -402,30 +563,30 @@
         }).join('')}
       </div>` : `<div class="cs-filter-pills"><span class="cs-filter-pill active">${esc(t('case.all_images'))} <span class="count">${items.length}</span></span></div>`;
 
+    const layout = s.gallery_layout;
     const slides = items.map((it, i) => {
       const lb = Math.max(0, lightboxList.indexOf(it.url));
       const cap = clean(it.caption);
-      const inner = isWide
-        ? `<div class="cs-browser">
-            <div class="cs-browser-bar"><div class="cs-browser-dots"><span></span><span></span><span></span></div><div class="cs-browser-url">${esc(cap || title)}</div></div>
-            <div class="cs-browser-screen">${it.url ? `<img src="${esc(it.url)}" alt="${esc(cap || title)} — ${i+1}" loading="lazy" decoding="async">` : `<div class="cs-screen-empty">${esc(title)}</div>`}</div>
-          </div>`
-        : `<div class="cs-phone"><span class="cs-phone-island" aria-hidden="true"></span><div class="cs-phone-screen">${it.url ? `<img src="${esc(it.url)}" alt="${esc(cap || title)} — ${i+1}" loading="lazy" decoding="async">` : `<div class="cs-screen-empty">${esc(title)}</div>`}</div></div>`;
-      return `<button type="button" class="cs-slide" data-cs-slide="${i}" data-cs-img="${lb}" data-category="${esc(clean(it.category))}" aria-label="${esc(cap || title)} — ${i+1}">
-        ${inner}
+      const stageStyle = sceneStyle(it);
+      const classes = ['cs-slide', 'cs-frame-' + (it.frame === 'auto' ? defaultFrame : it.frame), 'cs-size-' + it.size, 'cs-pos-' + it.position];
+      return `<button type="button" class="${classes.join(' ')}" data-cs-slide="${i}" data-cs-img="${lb}" data-category="${esc(clean(it.category))}" aria-label="${esc(cap || title)} — ${i+1}">
+        <span class="cs-slide-stage"${stageStyle}>${deviceComposition(it, title, i, defaultFrame)}</span>
+        ${cap ? `<span class="cs-slide-caption">${esc(cap)}</span>` : ''}
       </button>`;
     }).join('');
 
-    return `<div class="cs-showcase">
-      <div class="cs-final-head">${pills}</div>
-      <div class="cs-carousel ${isWide ? 'wide' : 'phone'}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(t('case.final_design'))}">
+    const carousel = `<div class="cs-carousel ${defaultFrame === 'phone' || defaultFrame === 'tablet' ? 'phone' : 'wide'} layout-${layout}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(t('case.final_design'))}">
         <div class="cs-carousel-viewport">${slides}</div>
       </div>
       <div class="cs-carousel-ctrl">
         <button type="button" class="cs-carousel-arrow" data-cs-step="-1" aria-label="${esc(t('case.previous'))}">‹</button>
         <span class="cs-carousel-count"><b>1</b> / ${items.length}</span>
         <button type="button" class="cs-carousel-arrow" data-cs-step="1" aria-label="${esc(t('case.next'))}">›</button>
-      </div>
+      </div>`;
+
+    return `<div class="cs-showcase">
+      <div class="cs-final-head">${pills}</div>
+      ${layout === 'coverflow' ? carousel : `<div class="cs-gallery-grid layout-${layout}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(t('case.final_design'))}">${slides}</div>`}
       <p class="muted" style="font-size:12px;margin:0;color:var(--cs-dim)">${esc(t('case.click_zoom'))}</p>
     </div>`;
   }
@@ -443,6 +604,7 @@
     const paint = () => {
       const vis = getVisible();
       const slides = Array.from(wrap.querySelectorAll('[data-cs-slide]'));
+      const grid = !wrap.classList.contains('cs-carousel');
       slides.forEach(el => { el.classList.remove('pos-center','pos-prev','pos-next','pos-hide'); el.style.display='none'; el.setAttribute('aria-hidden','true'); });
       if (!vis.length) {
         const count = root.querySelector('.cs-carousel-count'); if (count) count.innerHTML = `<b>0</b> / 0`;
@@ -458,9 +620,12 @@
         const el = slides[itemIdx];
         if (!el) return;
         el.style.display = '';
+        if (grid) {
+          el.setAttribute('aria-hidden', 'false');
+          return;
+        }
         let cls = 'pos-hide';
-        if (n === 1 && pos === cur) cls = 'pos-center';
-        else if (pos === cur) cls = 'pos-center';
+        if (pos === cur) cls = 'pos-center';
         else if (pos === prev) cls = 'pos-prev';
         else if (pos === next) cls = 'pos-next';
         el.classList.add(cls);
@@ -495,17 +660,22 @@
       if (btn) step(Number(btn.dataset.csStep));
     });
 
-    // click: center opens lightbox, side navigates
+    // click: center opens lightbox, side navigates (grid opens directly)
     wrap.addEventListener('click', (e) => {
       const slide = e.target.closest('[data-cs-slide]');
       if (!slide) return;
+      const imgIdx = Number(slide.dataset.csImg);
+      if (imgIdx < 0) return;
+      if (!wrap.classList.contains('cs-carousel')) {
+        if (window.csOpenLightbox) window.csOpenLightbox(imgIdx);
+        return;
+      }
       const itemIdx = Number(slide.dataset.csSlide);
       const vis = getVisible();
       const pos = vis.indexOf(itemIdx);
       if (pos < 0) return;
       if (pos === carouselState.index) {
-        const imgIdx = Number(slide.dataset.csImg);
-        if (imgIdx >= 0 && window.csOpenLightbox) window.csOpenLightbox(imgIdx);
+        if (window.csOpenLightbox) window.csOpenLightbox(imgIdx);
       } else {
         carouselState.index = pos;
         paint();
@@ -547,7 +717,7 @@
       const img = (Array.isArray(item.cover_images) && item.cover_images[0]) || item.image || item.image_url || item.logo || '';
       const rtl = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
       const arrow = kind === 'prev' ? (rtl ? '→' : '←') : (rtl ? '←' : '→');
-      return `<a class="cs-pager-card ${kind}" href="project.html?slug=${encodeURIComponent(item.slug || item.id)}">
+      return `<a class="cs-pager-card ${kind}" href="/projects/${encodeURIComponent(item.slug || item.id)}">
         <span class="cs-pager-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ''}</span>
         <span><span class="cs-pager-label">${arrow} ${esc(t(kind === 'prev' ? 'case.previous' : 'case.next'))}</span>
         <span class="cs-pager-name">${esc(name)}</span></span>
@@ -635,7 +805,8 @@
 
   async function load() {
     const params = new URLSearchParams(location.search);
-    const slug = params.get('slug') || params.get('id');
+    const pathSlug = ((location.pathname || '').match(/^\/projects\/([^/]+)\/?$/) || [])[1];
+    const slug = params.get('slug') || params.get('id') || (pathSlug ? decodeURIComponent(pathSlug) : '');
     let project = null;
     let list = [];
     try {

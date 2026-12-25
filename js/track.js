@@ -168,7 +168,7 @@
     const logoEl = document.getElementById('trackLogo');
     const logoSrc = p.logo || '';
     if (logoEl) {
-      logoEl.src = logoSrc || 'assets/images/logo.png';
+      logoEl.src = logoSrc || '/assets/images/logo.png';
       logoEl.style.display = logoSrc ? '' : 'none';
       logoEl.classList.toggle('loaded', !!logoSrc);
     }
@@ -421,7 +421,7 @@
 
     try {
       const settings = await DB.getSettings();
-      const logo = settings.logo_url || 'assets/images/logo.png';
+      const logo = settings.logo_url || '/assets/images/logo.png';
       document.querySelectorAll('[data-brand-logo]').forEach(img => { img.src = logo; });
       const errWa = document.querySelector('[data-wa-link]');
       if (errWa && settings.whatsapp) {

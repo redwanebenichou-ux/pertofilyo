@@ -5,5 +5,11 @@
       "destination": "/admin/",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/projects/:slug",
+      "destination": "/project.html?slug=:slug"
+    }
   ]
 }

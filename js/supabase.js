@@ -71,7 +71,7 @@
         const res = await run(p);
         if (!res.error) return res;
         const col = this._missingColumn(res.error.message || '');
-        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','case_year','case_platform','case_status','challenge_points','solution_images', 'showcase_screens', 'mockup_style','future_plans','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
+        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','case_year','case_platform','case_status','challenge_points','solution_images', 'showcase_screens', 'mockup_style','future_plans','mockup_settings','sections_config','sections_order','sections_visibility','gallery_items','custom_links','app_store_url','play_store_url','figma_url','behance_url','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
         const drop = col && (col in p) ? col : known;
         if (!drop) return res;
         console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);
@@ -461,6 +461,17 @@
       out.challenge_points = out.challenge_points || { ar: [], en: [], fr: [] };
       out.solution_images = Array.isArray(out.solution_images) ? out.solution_images : [];
       out.future_plans = out.future_plans || { ar: '', en: '', fr: '' };
+      // Portfolio v2 optional structured fields (empty by default; never invented)
+      out.mockup_settings = (out.mockup_settings && typeof out.mockup_settings === 'object' && !Array.isArray(out.mockup_settings)) ? out.mockup_settings : {};
+      out.sections_config = Array.isArray(out.sections_config) ? out.sections_config : [];
+      out.sections_order = Array.isArray(out.sections_order) ? out.sections_order : [];
+      out.sections_visibility = (out.sections_visibility && typeof out.sections_visibility === 'object' && !Array.isArray(out.sections_visibility)) ? out.sections_visibility : {};
+      out.gallery_items = Array.isArray(out.gallery_items) ? out.gallery_items : [];
+      out.custom_links = Array.isArray(out.custom_links) ? out.custom_links : [];
+      out.app_store_url = out.app_store_url || '';
+      out.play_store_url = out.play_store_url || '';
+      out.figma_url = out.figma_url || '';
+      out.behance_url = out.behance_url || '';
       return out;
     },
     normalizeProjects(list){ return (list||[]).map(p => this.normalizeProject(p)); },

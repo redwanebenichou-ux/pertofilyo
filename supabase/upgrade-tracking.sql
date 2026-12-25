@@ -112,7 +112,11 @@ grant select (
   cover_images, cover_display_mode, logo, gallery, live_url, github_url,
   download_url, video_url, preview_url, sort_order, featured, published,
   is_completed, project_type, currency, status, progress_percent,
-  start_date, deadline, created_at, updated_at
+  start_date, deadline, created_at, updated_at,
+  case_year, case_platform, case_status, challenge_points, solution_images,
+  future_plans, showcase_screens, mockup_style, mockup_settings,
+  sections_config, sections_order, sections_visibility, gallery_items,
+  custom_links, app_store_url, play_store_url, figma_url, behance_url
 ) on public.projects to anon;
 
 -- ---------- 4) Secure client tracking RPC (9 sections) ----------

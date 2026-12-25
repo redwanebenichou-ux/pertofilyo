@@ -50,11 +50,11 @@
   function imgOf(p) {
     // Return first cover image for display, or fallback
     const covers = p && p.cover_images && p.cover_images.length ? p.cover_images : (p && (p.image || p.image_url || p.cover_image) ? [p.image || p.image_url || p.cover_image] : []);
-    return covers[0] || 'assets/images/logo.png';
+    return covers[0] || '/assets/images/logo.png';
   }
   function getCoverImages(p) {
     const covers = p && p.cover_images && p.cover_images.length ? p.cover_images : (p && (p.image || p.image_url || p.cover_image) ? [p.image || p.image_url || p.cover_image] : []);
-    return covers.length ? covers : ['assets/images/logo.png'];
+    return covers.length ? covers : ['/assets/images/logo.png'];
   }
   function phone(img, title, cls) {
     return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
@@ -66,17 +66,28 @@
     const covers = getCoverImages(p);
     const displayMode = p.cover_display_mode || 'auto'; // 'phone', 'laptop', 'both', 'auto'
     const isMobileType = isMobile(p);
-    
-    // Build the device HTML based on display mode
+    const ms = (p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {};
+    const type = ms.type || 'auto';
+    const tablet = (img, t) => `<div class="device-mockup device-tablet"><div class="tablet-frame"><div class="tablet-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(t)}" loading="lazy"></div></div></div>`;
+    const browser = (img, t) => `<div class="device-mockup device-browser"><div class="browser-frame"><div class="browser-bar"><span></span><span></span><span></span></div><div class="browser-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(t)}" loading="lazy"></div></div></div>`;
+
+    // Build the device HTML based on data-driven mockup settings (or legacy display mode)
     let deviceHtml = '';
-    if (displayMode === 'phone' || (displayMode === 'auto' && isMobileType)) {
-      deviceHtml = phone(covers[0], title);
-    } else if (displayMode === 'laptop' || (displayMode === 'auto' && !isMobileType)) {
-      deviceHtml = laptop(covers[0], title);
-    } else if (displayMode === 'both') {
-      deviceHtml = phone(covers[0], title) + laptop(covers[1] || covers[0], title);
-    }
-    
+    if (type === 'tablet') deviceHtml = tablet(covers[0], title);
+    else if (type === 'browser') deviceHtml = browser(covers[0], title);
+    else if (type === 'laptop') deviceHtml = laptop(covers[0], title);
+    else if (type === 'phone') deviceHtml = phone(covers[0], title);
+    else if (type === 'combined' || displayMode === 'both') deviceHtml = phone(covers[0], title) + laptop(covers[1] || covers[0], title);
+    else if (type === 'custom') deviceHtml = `<div class="device-mockup device-custom"><img class="device-viewport-img" src="${esc(covers[0])}" alt="${esc(title)}" loading="lazy"></div>`;
+    else if (displayMode === 'phone' || (displayMode === 'auto' && isMobileType)) deviceHtml = phone(covers[0], title);
+    else deviceHtml = laptop(covers[0], title);
+
+    const style = [];
+    if (ms.background_type === 'color' && ms.bg_color) style.push(`background:${ms.bg_color}`);
+    else if (ms.background_type === 'gradient' && ms.background_value) style.push(`background:${ms.background_value}`);
+    else if (ms.background_type === 'image' && ms.background_value) style.push(`background-image:url("${ms.background_value}");background-size:cover;background-position:center`);
+    const cls = ['device-stage', isMobileType || type === 'phone' || type === 'tablet' ? 'device-solo-phone' : '', 'cs-size-' + (ms.device_size || 'md'), 'cs-pos-' + (ms.device_position || 'center')].filter(Boolean).join(' ');
+
     // Carousel for multiple cover images
     const carouselHtml = covers.length > 1 ? `
       <div class="cover-carousel" data-covers='${esc(JSON.stringify(covers))}' data-current="0">
@@ -84,8 +95,8 @@
         <button class="carousel-btn next" aria-label="Next image">›</button>
       </div>
     ` : '';
-    
-    return `<div class="device-stage${isMobileType ? ' device-solo-phone' : ''}">${deviceHtml}${carouselHtml}</div>`;
+
+    return `<div class="${cls}"${style.length ? ` style="${esc(style.join(';'))}"` : ''}>${deviceHtml}${carouselHtml}</div>`;
   }
   function designDevice(d, title) {
     const img = imgOf(d);
@@ -104,7 +115,7 @@
     return `<span class="btn btn-outline" aria-disabled="true" title="${esc(I18n.t('project.coming_soon'))}">${esc(label)} · ${esc(I18n.t('project.coming_soon'))}</span>`;
   }
   function projectActions(p, includeDetails) {
-    const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
+    const url = `/projects/${encodeURIComponent(p.slug || p.id)}`;
     return `<div class="project-actions">
       ${actionBtn(p.live_url, I18n.t('project.live'))}
       ${actionBtn(p.download_url, I18n.t('project.download'))}
@@ -115,7 +126,7 @@
   function projectRow(p, index) {
     const title = I18n.pickProject(p.title);
     const summary = I18n.pickProject(p.summary || p.short_description);
-    const url = `project.html?slug=${encodeURIComponent(p.slug || p.id)}`;
+    const url = `/projects/${encodeURIComponent(p.slug || p.id)}`;
     const tech = (p.tech || p.tech_stack || []).slice(0, 5);
     const projectLogo = p.logo ? `<img class="project-logo" src="${esc(p.logo)}" alt="" loading="lazy">` : '';
     // Determine project type badge
@@ -292,7 +303,7 @@
     const s = window.SITE_SETTINGS || {};
     const legacy = (x) => /1797793494503-Thoughtful-Workspace-Portrait-with-Lapto|1797613730821-Thoughtful-Workspace-Portrait-with-Lapto/.test(String(x || ''));
     const splashImg = (s.profile_image_url && !legacy(s.profile_image_url)) ? s.profile_image_url
-      : (legacy(s.logo_url) ? 'assets/images/profile.webp' : (s.logo_url || 'assets/images/profile.webp'));
+      : (legacy(s.logo_url) ? '/assets/images/profile.webp' : (s.logo_url || '/assets/images/profile.webp'));
     overlay.innerHTML = `<img src="${esc(splashImg)}" alt="" fetchpriority="high">
       <div class="intro-typed" dir="auto" aria-live="polite"></div>`;
     document.body.appendChild(overlay);
@@ -337,7 +348,7 @@
       const img = introOverlay.querySelector('img');
       const raw = SITE_SETTINGS.logo_url;
       const legacy = /1797793494503-Thoughtful-Workspace-Portrait-with-Lapto|1797613730821-Thoughtful-Workspace-Portrait-with-Lapto/.test(String(raw));
-      if (img) img.src = legacy ? 'assets/images/profile.webp' : raw;
+      if (img) img.src = legacy ? '/assets/images/profile.webp' : raw;
     }
     refresh();
   };

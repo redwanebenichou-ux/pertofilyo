@@ -105,9 +105,22 @@ alter table public.projects add column if not exists case_platform text check (c
 alter table public.projects add column if not exists case_status text check (case_status in ('live','in_development','prototype'));
 alter table public.projects add column if not exists challenge_points jsonb default '[]'::jsonb;
 alter table public.projects add column if not exists solution_images jsonb default '[]'::jsonb;
-  showcase_screens jsonb not null default '[]'::jsonb,
-  mockup_style text not null default 'auto',
 alter table public.projects add column if not exists future_plans jsonb default '{}'::jsonb;
+alter table public.projects add column if not exists showcase_screens jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists mockup_style text not null default 'auto';
+
+-- Portfolio v2: data-driven mockup settings, reorderable case-study sections,
+-- gallery metadata and extended project links (empty by default).
+alter table public.projects add column if not exists mockup_settings jsonb not null default '{}'::jsonb;
+alter table public.projects add column if not exists sections_config jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists sections_order jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists sections_visibility jsonb not null default '{}'::jsonb;
+alter table public.projects add column if not exists gallery_items jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists custom_links jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists app_store_url text not null default '';
+alter table public.projects add column if not exists play_store_url text not null default '';
+alter table public.projects add column if not exists figma_url text not null default '';
+alter table public.projects add column if not exists behance_url text not null default '';
 
 drop trigger if exists trg_projects_updated_at on public.projects;
 create trigger trg_projects_updated_at before update on public.projects
@@ -572,7 +585,11 @@ grant select (
   cover_images, cover_display_mode, logo, gallery, live_url, github_url,
   download_url, video_url, preview_url, sort_order, featured, published,
   is_completed, project_type, currency, status, progress_percent,
-  start_date, deadline, created_at, updated_at
+  start_date, deadline, created_at, updated_at,
+  case_year, case_platform, case_status, challenge_points, solution_images,
+  future_plans, showcase_screens, mockup_style, mockup_settings,
+  sections_config, sections_order, sections_visibility, gallery_items,
+  custom_links, app_store_url, play_store_url, figma_url, behance_url
 ) on public.projects to anon;
 
 -- ---------- 4) Secure client tracking RPC (9 sections) ----------

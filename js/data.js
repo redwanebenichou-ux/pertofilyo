@@ -7,8 +7,8 @@ window.DEFAULT_DATA = {
     accent_color: "#D1001F",
     accent_color_2: "#FF2A3D",
     theme_default: "dark",
-    logo_url: "assets/images/logo.png",
-    profile_image_url: "assets/images/profile.webp", /* replace from admin with your personal photo */
+    logo_url: "/assets/images/logo.png",
+    profile_image_url: "/assets/images/profile.webp", /* replace from admin with your personal photo */
     cv_url: "",
     email: "contact@red1studio.com",
     whatsapp: "",
