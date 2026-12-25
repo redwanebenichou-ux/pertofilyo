@@ -1,6 +1,6 @@
 -- ============================================
 -- UPGRADE: Portfolio v2 — dynamic mockups & case-study builder
--- Run ONCE in Supabase SQL Editor (safe to re-run).
+-- Run ONCE in Supabase SQL Editor (safe to re-run), BEFORE upgrade-tracking.sql.
 -- Preserves all existing rows and RLS rules.
 -- ============================================
 -- Adds optional, empty-by-default columns used by the unified dynamic
