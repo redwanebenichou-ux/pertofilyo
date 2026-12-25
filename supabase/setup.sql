@@ -105,6 +105,8 @@ alter table public.projects add column if not exists case_platform text check (c
 alter table public.projects add column if not exists case_status text check (case_status in ('live','in_development','prototype'));
 alter table public.projects add column if not exists challenge_points jsonb default '[]'::jsonb;
 alter table public.projects add column if not exists solution_images jsonb default '[]'::jsonb;
+  showcase_screens jsonb not null default '[]'::jsonb,
+  mockup_style text not null default 'auto',
 alter table public.projects add column if not exists future_plans jsonb default '{}'::jsonb;
 
 drop trigger if exists trg_projects_updated_at on public.projects;

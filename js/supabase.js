@@ -71,7 +71,7 @@
         const res = await run(p);
         if (!res.error) return res;
         const col = this._missingColumn(res.error.message || '');
-        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','case_year','case_platform','case_status','challenge_points','solution_images','future_plans','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
+        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','case_year','case_platform','case_status','challenge_points','solution_images', 'showcase_screens', 'mockup_style','future_plans','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
         const drop = col && (col in p) ? col : known;
         if (!drop) return res;
         console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);
@@ -439,6 +439,8 @@
       out.logo = out.logo || '';
       out.cover_images = Array.isArray(out.cover_images) ? out.cover_images : [];
       out.cover_display_mode = out.cover_display_mode || 'auto';
+      out.mockup_style = out.mockup_style || 'auto';
+      out.showcase_screens = Array.isArray(out.showcase_screens) ? out.showcase_screens : [];
       out.client_name = out.client_name || '';
       out.client_email = out.client_email || '';
       out.client_phone = out.client_phone || '';

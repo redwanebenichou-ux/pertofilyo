@@ -1794,6 +1794,8 @@
     const showPublishFields = isCompleted || isEdit;
     const displayMode = ['phone','laptop','both'].includes(p.cover_display_mode)
       ? p.cover_display_mode : (p.type === 'mobile' || p.type === 'app' ? 'phone' : 'laptop');
+    const mockupStyle = ['auto','phone-coverflow','single-phone','laptop-browser','dual-laptop'].includes(p.mockup_style) ? p.mockup_style : 'auto';
+    const showcaseScreens = Array.isArray(p.showcase_screens) ? p.showcase_screens : [];
     const portalBox = isEdit && (portalActive || myPortalLink) ? `
         <div class="field full">
           <label>${esc(tUI('Client link'))}</label>
@@ -1819,7 +1821,19 @@
               <option value="both" ${displayMode==='both'?'selected':''}>الاثنان (هاتف + لابتوب)</option>
             </select>
           </div>
-          <div class="field"><label>Project Type</label>
+          
+          <div class="field">
+            <label>${esc(tUI('Showcase mockup style'))}</label>
+            <select class="select" id="p_mockup_style">
+              <option value="auto" ${mockupStyle === 'auto' ? 'selected' : ''}>${esc(tUI('Auto (from project type)'))}</option>
+              <option value="phone-coverflow" ${mockupStyle === 'phone-coverflow' ? 'selected' : ''}>${esc(tUI('3-phone coverflow (like reference)'))}</option>
+              <option value="single-phone" ${mockupStyle === 'single-phone' ? 'selected' : ''}>${esc(tUI('Single phone'))}</option>
+              <option value="laptop-browser" ${mockupStyle === 'laptop-browser' ? 'selected' : ''}>${esc(tUI('Laptop / browser frame'))}</option>
+              <option value="dual-laptop" ${mockupStyle === 'dual-laptop' ? 'selected' : ''}>${esc(tUI('Dual laptop'))}</option>
+            </select>
+            <div class="muted" style="font-size:12px;margin-top:6px">${esc(tUI('Matches the reference showcase motion/layout while keeping Red1 identity.'))}</div>
+          </div>
+<div class="field"><label>Project Type</label>
             <select class="input" id="p_project_type">
               ${['prototype','mvp','full'].map(t => `<option value="${t}" ${(p.project_type || 'full')===t?'selected':''}>${t === 'prototype' ? 'Prototype' : t === 'mvp' ? 'MVP' : 'Full Project'}</option>`).join('')}
             </select>
@@ -1901,7 +1915,17 @@
           <div class="field full"><label>Gallery images (device upload)</label>
             ${isCompleted ? '<div id="p_gallery_mount"></div>' : mediaLockNote}
           </div>
-          <div class="field" style="display:flex; align-items:center; gap:8px;">
+          
+          <div class="field full">
+            <label>${esc(tUI('Showcase screens (with category labels) — for filter + coverflow'))}</label>
+            <div id="p_showcase_rows" class="links-builder"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="btn btn-outline btn-sm" id="p_add_showcase">+ ${esc(tUI('Add screen'))}</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="p_showcase_fill">${esc(tUI('Fill from gallery/covers'))}</button>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:6px">${esc(tUI('Optional. Each screen can have a category (e.g. Home, Dashboard) to show filter pills with counts like the reference. Leave empty to use Gallery automatically.'))}</div>
+          </div>
+<div class="field" style="display:flex; align-items:center; gap:8px;">
             <label style="display:flex; align-items:center; gap:8px; margin:0;">
               <input type="checkbox" id="p_published" ${p.published !== false ? 'checked' : ''}>
               ${esc(tUI('Published on site'))}
@@ -2027,6 +2051,81 @@
     const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, max: 20, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     const solutionImagesUp = mountGalleryUploader({ mount: 'p_solution_images_mount', inputId: 'p_solution_images_files', initial: p.solution_images, max: 20, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, max: 30, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+
+    // Showcase screens (category-labeled) for loucif-style filter + coverflow
+    const showcaseRowsWrap = $('#p_showcase_rows');
+    const showcaseInitial = (Array.isArray(p.showcase_screens) ? p.showcase_screens : []).map(it => {
+      if (!it) return null;
+      if (typeof it === 'string') return { url: it, category: {ar:'',en:'',fr:''}, caption: {ar:'',en:'',fr:''} };
+      const cat = it.category && typeof it.category === 'object' ? it.category : { ar: String(it.category || ''), en: '', fr: '' };
+      const cap = it.caption && typeof it.caption === 'object' ? it.caption : { ar: String(it.caption || it.title || ''), en: '', fr: '' };
+      return { url: String(it.url || it.image || it.src || ''), category: cat, caption: cap };
+    }).filter(x => x && x.url);
+    const renderShowcaseRows = (rows) => {
+      if (!showcaseRowsWrap) return;
+      showcaseRowsWrap.innerHTML = (rows || []).map((row, idx) => `
+        <div class="link-row showcase-row" data-sc-idx="${idx}" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px">
+          <div>
+            <label style="font-size:11px;color:var(--muted)">${esc(tUI('Image URL'))}</label>
+            <input class="input" data-sc-url value="${esc(row.url || '')}" placeholder="https://...">
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--muted)">${esc(tUI('Category (AR)'))}</label>
+            <input class="input" data-sc-cat-ar value="${esc(row.category?.ar || '')}" placeholder="الرئيسية / Dashboard">
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--muted)">${esc(tUI('Caption (AR)'))}</label>
+            <input class="input" data-sc-cap-ar value="${esc(row.caption?.ar || '')}" placeholder="وصف اختياري">
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" data-sc-del="${idx}">✕</button>
+          <details style="grid-column:1/-1;margin-top:2px">
+            <summary style="font-size:11px;color:var(--muted);cursor:pointer">${esc(tUI('EN/FR translations (optional)'))}</summary>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
+              <div><label style="font-size:11px;color:var(--muted)">Category EN</label><input class="input" data-sc-cat-en value="${esc(row.category?.en || '')}"></div>
+              <div><label style="font-size:11px;color:var(--muted)">Category FR</label><input class="input" data-sc-cat-fr value="${esc(row.category?.fr || '')}"></div>
+              <div><label style="font-size:11px;color:var(--muted)">Caption EN</label><input class="input" data-sc-cap-en value="${esc(row.caption?.en || '')}"></div>
+              <div><label style="font-size:11px;color:var(--muted)">Caption FR</label><input class="input" data-sc-cap-fr value="${esc(row.caption?.fr || '')}"></div>
+            </div>
+          </details>
+        </div>`).join('') || `<div class="muted" style="font-size:12px">${esc(tUI('No showcase screens yet. Use "Fill from gallery/covers" or add manually.'))}</div>`;
+      showcaseRowsWrap.querySelectorAll('[data-sc-del]').forEach(btn => btn.addEventListener('click', () => {
+        const cur = collectShowcaseRows();
+        cur.splice(Number(btn.dataset.scDel), 1);
+        renderShowcaseRows(cur);
+        if (modalAutoSaver) modalAutoSaver.onChange();
+      }));
+      showcaseRowsWrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { if (modalAutoSaver) modalAutoSaver.onChange(); }));
+    };
+    const collectShowcaseRows = () => {
+      if (!showcaseRowsWrap) return [];
+      return Array.from(showcaseRowsWrap.querySelectorAll('.showcase-row')).map(row => {
+        const g = (sel) => { const el = row.querySelector(sel); return el ? String(el.value || '').trim() : ''; };
+        const url = g('[data-sc-url]');
+        if (!url) return null;
+        return {
+          url,
+          category: { ar: g('[data-sc-cat-ar]'), en: g('[data-sc-cat-en]'), fr: g('[data-sc-cat-fr]') },
+          caption: { ar: g('[data-sc-cap-ar]'), en: g('[data-sc-cap-en]'), fr: g('[data-sc-cap-fr]') }
+        };
+      }).filter(Boolean);
+    };
+    renderShowcaseRows(showcaseInitial);
+    const addShowcaseBtn = $('#p_add_showcase');
+    if (addShowcaseBtn) addShowcaseBtn.addEventListener('click', () => {
+      const cur = collectShowcaseRows();
+      cur.push({ url: '', category: {ar:'',en:'',fr:''}, caption: {ar:'',en:'',fr:''} });
+      renderShowcaseRows(cur);
+    });
+    const fillShowcaseBtn = $('#p_showcase_fill');
+    if (fillShowcaseBtn) fillShowcaseBtn.addEventListener('click', () => {
+      const existing = new Set(collectShowcaseRows().map(x => x.url));
+      const urls = [...(coversUp.get ? coversUp.get() : []), ...(galleryUp.get ? galleryUp.get() : [])].filter(Boolean);
+      const cur = collectShowcaseRows();
+      urls.forEach(u => { if (!existing.has(u)) { existing.add(u); cur.push({ url: u, category: {ar:'',en:'',fr:''}, caption: {ar:'',en:'',fr:''} }); } });
+      renderShowcaseRows(cur);
+      if (modalAutoSaver) modalAutoSaver.onChange();
+    });
+
     // progress sync
     const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
     if (prgR && prgN) {
@@ -2148,14 +2247,17 @@
       const cpEn = getVal('p_tr_challenge_points_en').split('\n').map(s => s.trim()).filter(Boolean);
       const cpFr = getVal('p_tr_challenge_points_fr').split('\n').map(s => s.trim()).filter(Boolean);
       const displayMode = ['phone','laptop','both'].includes(getVal('p_type')) ? getVal('p_type') : 'laptop';
+      const mockupStyleVal = ['auto','phone-coverflow','single-phone','laptop-browser','dual-laptop'].includes(getVal('p_mockup_style')) ? getVal('p_mockup_style') : (p.mockup_style || 'auto');
       const covers = isCompleted ? coversUp.get() : (Array.isArray(p.cover_images) ? p.cover_images : []);
       const solImgs = isCompleted ? solutionImagesUp.get() : (Array.isArray(p.solution_images) ? p.solution_images : []);
       const gal = isCompleted ? galleryUp.get() : (Array.isArray(p.gallery) ? p.gallery : []);
+      const showcaseScreensVal = (typeof collectShowcaseRows === 'function') ? collectShowcaseRows() : (Array.isArray(p.showcase_screens) ? p.showcase_screens : []);
       return {
         slug,
         category: getVal('p_category'),
         type: displayMode === 'phone' ? 'mobile' : 'web',
         cover_display_mode: displayMode,
+        mockup_style: mockupStyleVal,
         title: { ar: getVal('p_title_ar').trim(), en: getVal('p_tr_title_en').trim(), fr: getVal('p_tr_title_fr').trim() },
         short_description: { ar: getVal('p_short_ar').trim(), en: getVal('p_tr_short_en').trim(), fr: getVal('p_tr_short_fr').trim() },
         full_description: { ar: getVal('p_full_ar').trim(), en: getVal('p_tr_full_en').trim(), fr: getVal('p_tr_full_fr').trim() },
@@ -2180,6 +2282,7 @@
         image_url: covers.length ? covers[0] : '',
         solution_images: solImgs,
         gallery: gal,
+        showcase_screens: showcaseScreensVal,
         live_url: getVal('p_live').trim(),
         github_url: getVal('p_github').trim(),
         download_url: getVal('p_download').trim(),
