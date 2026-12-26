@@ -74,7 +74,7 @@
       frame: FRAME_TYPES.includes(s.frame) ? s.frame : 'auto',
       size: SIZE_MAP[s.size || s.device_size] ? (s.size || s.device_size) : 'md',
       position: POSITIONS.includes(s.position || s.device_position) ? (s.position || s.device_position) : 'center',
-      fit: FITS.includes(s.fit) ? s.fit : 'contain',
+      fit: FITS.includes(s.fit) ? s.fit : (((FRAME_TYPES.includes(s.type)?s.type:'auto') === 'phone' || (FRAME_TYPES.includes(s.type)?s.type:'auto') === 'three-phones') ? 'cover' : 'contain'),
       background_type: ['default', 'color', 'gradient', 'image'].includes(s.background_type) ? s.background_type : 'default',
       background_value: clean(s.background_value || ''),
       bg_color: clean(s.bg_color || ''),
@@ -579,9 +579,9 @@
         <div class="cs-carousel-viewport">${slides}</div>
       </div>
       <div class="cs-carousel-ctrl">
-        <button type="button" class="cs-carousel-arrow" data-cs-step="-1" aria-label="${esc(t('case.previous'))}">‹</button>
+        <button type="button" class="cs-carousel-arrow" data-cs-step="-1" aria-label="${esc(t('case.previous'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <span class="cs-carousel-count"><b>1</b> / ${items.length}</span>
-        <button type="button" class="cs-carousel-arrow" data-cs-step="1" aria-label="${esc(t('case.next'))}">›</button>
+        <button type="button" class="cs-carousel-arrow" data-cs-step="1" aria-label="${esc(t('case.next'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
       </div>`;
 
     return `<div class="cs-showcase">
