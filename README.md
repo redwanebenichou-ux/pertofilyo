@@ -6,7 +6,7 @@ A complete, multi-page personal portfolio (AR/FR/EN, RTL support, dark/light mod
 
 - Public pages: `index.html`, `about.html`, `projects.html`, `project.html` (detail), `services.html`, `technologies.html`, `studio.html`, `experience.html`, `contact.html`
 - Private admin: `admin/index.html` (discreet footer link; protected by Supabase Auth + RLS)
-- Supabase setup SQL: `supabase/setup.sql`
+- Supabase setup SQL: `supabase/setup.sql` (fresh installs; existing databases run the `supabase/upgrade-*.sql` files in the order documented under “Client workspace” below)
 - Local fallback content: `js/data.js` (used when Supabase is not configured)
 
 ## 1) Run locally
@@ -91,7 +91,9 @@ After deploy:
   assets/images/logo.png
   css/                             # base/layout/components/rtl
   js/                              # config, data, supabase, i18n, main, page scripts
-  supabase/setup.sql               # paste into Supabase SQL Editor
+  supabase/setup.sql               # paste into Supabase SQL Editor (fresh install)
+  supabase/upgrade-*.sql           # existing-database migrations, in documented order
+  supabase/functions/client-files/ # optional private-files Edge Function
 ``` 
 
 ## Notes
@@ -108,3 +110,126 @@ After deploy:
   `alter table public.projects add column if not exists download_url text default '';`
   `alter table public.projects add column if not exists video_url text default '';`
 - Until that migration runs, admin saves gracefully retry without the new fields; existing content keeps working.
+
+## Client workspace (portal links, PINs, private files)
+
+The client tracking link is now a full client workspace: approvals, client
+tasks, pinned feedback, change requests with quotes, meetings, quotes,
+payment installments and proofs, a delivery checklist, support tickets,
+satisfaction review, notifications, and an audit trail. Clients never read
+tables directly — everything goes through the token(+PIN)-gated RPCs
+`get_client_workspace(p_token, p_pin)` and
+`client_workspace_action(p_token, p_pin, p_action, p_payload)`. All
+workspace tables are admin-only under RLS (`is_admin()`).
+
+### Database migration order (exact)
+
+**Existing database** — back up first (Supabase dashboard → Database →
+Backups, or `pg_dump`), then run these files in the SQL Editor **in this
+exact order**, each one once (all are idempotent and safe to re-run):
+
+1. `supabase/upgrade-portfolio-v2.sql`
+2. `supabase/upgrade-tracking.sql`
+3. `supabase/upgrade-admin-hardening.sql`
+   (seed `admin_users` first if it aborts, and disable public sign-up in
+   Authentication settings afterwards)
+4. `supabase/upgrade-client-workspace.sql` — **last**
+
+Do **not** re-run `upgrade-tracking.sql` or `upgrade-admin-hardening.sql`
+after step 4: they would restore the older token-only legacy RPCs and the
+one-active-link-per-project index that the workspace intentionally replaces.
+Do not re-run `upgrade-projects.sql` after the hardening step either.
+
+**Fresh install** — run `supabase/setup.sql` only. It already contains the
+client-workspace section at the end (identical objects to
+`upgrade-client-workspace.sql`), so do not run the upgrade files afterwards.
+After creating your admin user, seed the allowlist and disable public
+sign-up so only you are admin:
+
+```sql
+insert into public.admin_users (email) values ('YOUR_ADMIN_EMAIL')
+on conflict do nothing;
+```
+
+### Portal links: roles and PINs
+
+Each project can have several active portal links (`portal_tokens`), each
+with a `label` and a `role`:
+
+- `owner` — full workspace, including formal decisions (approvals, task
+  submissions, quote/change decisions, meeting responses, delivery
+  checklist/confirmation, review, file registration).
+- `viewer` — read everything; can comment (feedback, change requests,
+  support, messages) but cannot make formal decisions.
+- `finance` — core project + invoices/installments/payment proofs,
+  notifications, message read markers and downloads only. Approvals, tasks,
+  feedback, change requests, quotes, meetings, delivery items, support and
+  the review are returned empty.
+
+A link may also have a PIN. Only its hash is stored:
+`pin_hash = sha256_hex('red1-pin:' || pin)` (the admin UI computes this;
+never store the plain PIN). When a PIN is set, the workspace RPCs return
+`{"pin_required": true, "locked_until": ...}` until the correct PIN is
+supplied; 5 wrong attempts lock PIN entry for 15 minutes.
+
+Legacy behavior: `get_client_project`, `post_client_message` and
+`confirm_project_delivery` keep working for owner/viewer links **without**
+a PIN. Once a PIN is set — and for finance links — those token-only RPCs
+refuse, so a leaked link alone cannot bypass the PIN or the role rules;
+the client must use the workspace RPCs.
+
+### Private files (optional Edge Function)
+
+The migration creates a **private** Storage bucket `client-private`
+(10 MiB limit, MIME allowlist, no anon policies; the allowlisted admin can
+manage objects directly). Clients can only reach it through short-lived
+signed URLs issued by the optional Edge Function in
+`supabase/functions/client-files/index.ts`, which re-validates the portal
+token + PIN server-side before signing. Upload paths are scoped to
+`<project_id>/<token_id>/...` and downloads must stay inside
+`<project_id>/`, so one client's link cannot reach another project's files.
+
+Deploy it with the Supabase CLI (one time):
+
+```bash
+supabase link --project-ref YOUR_PROJECT_REF
+supabase functions deploy client-files --no-verify-jwt
+```
+
+`--no-verify-jwt` is intentional: clients authenticate with their portal
+token + PIN inside the function, not with a Supabase Auth JWT.
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected into Edge
+Functions automatically — never commit them, never put the service-role key
+in `js/config.js` or any browser code. Optional hardening: restrict CORS to
+your site origin:
+
+```bash
+supabase secrets set CLIENT_FILES_ALLOWED_ORIGIN=https://your-domain.com
+```
+
+Verify in the dashboard: Storage → `client-private` shows as **private**,
+and there are no anon policies on it.
+
+**Fallback without the Edge Function:** the workspace still works fully —
+files can be shared as external http(s) URLs (or the public `portfolio`
+bucket for non-sensitive images) and registered with the `file_register`
+action. Only signed private upload/download is unavailable. Never put
+sensitive client documents in the public `portfolio` bucket.
+
+### Quick verification after migrating
+
+```sql
+-- Workspace tables exist and are RLS-protected
+select tablename, rowsecurity from pg_tables
+where schemaname = 'public' and tablename in
+  ('client_approvals','client_tasks','feedback_comments','change_requests',
+   'client_notifications','meetings','quotes','payment_installments',
+   'payment_proofs','delivery_items','support_tickets','support_messages',
+   'portal_audit_events','satisfaction_reviews');
+
+-- Private bucket really is private
+select id, public from storage.buckets where id = 'client-private';
+
+-- Invalid link -> null; PIN link without PIN -> {"pin_required": true, ...}
+select public.get_client_workspace('not-a-real-token-0000000000', '');
+```

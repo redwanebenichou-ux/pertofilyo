@@ -151,7 +151,7 @@
     },
   };
   const VIEW_TITLES = {
-    ar: { dashboard:['الرئيسية','كل عملك اليومي في مكان واحد.'], settings:['الإعدادات','الملف الشخصي والهوية وروابط التواصل والنبذة التعريفية.'], projects:['المشاريع','أنشئ وأدر مشاريعك وعملاءك وروابط المتابعة.'], designs:['التصاميم','أدر لقطات التصميم المعروضة في صفحة التصاميم.'], services:['الخدمات','أدر الخدمات التي تقدمها.'], technologies:['التقنيات','أدر أدواتك وتقنياتك.'], experience:['الخبرة','أدر محطات مسيرتك المهنية.'], messages:['الرسائل','الرسائل المرسلة من نموذج التواصل.'], content:['محتوى الصفحات','حرّر نصوص الواجهة والاستوديو وصفحة «من أنا».'], media:['مكتبة الوسائط','أدر الصور والملفات المرفوعة.'], finance:['المالية','المدخول والفواتير والمدفوعات ورسائل العملاء والتسليم.'] },
+    ar: { dashboard:['الرئيسية','كل عملك اليومي في مكان واحد.'], settings:['الإعدادات','الملف الشخصي والهوية وروابط التواصل والنبذة التعريفية.'], projects:['المشاريع','أنشئ وأدر مشاريعك وعملاءك وروابط المتابعة.'], designs:['التصاميم','أدر لقطات التصميم المعروضة في صفحة التصاميم.'], services:['الخدمات','أدر الخدمات التي تقدمها.'], technologies:['التقنيات','أدر أدواتك وتقنياتك.'], experience:['الخبرة','أدر محطات مسيرتك المهنية.'], messages:['الرسائل','الرسائل المرسلة من نموذج التواصل.'], content:['محتوى الصفحات','حرّر نصوص الواجهة والاستوديو وصفحة «من أنا».'], media:['مكتبة الوسائط','أدر الصور والملفات المرفوعة.'], finance:['المالية','المدخول والفواتير والمدفوعات ورسائل العملاء والتسليم.'], workspace:['مساحة العميل','الاعتمادات والمهام والملاحظات والعروض والاجتماعات والأقساط والتسليم والدعم وروابط الوصول لكل مشروع.'] },
   };
   const PROPER_NOUNS = new Set(['Red1 Studio','GitHub','LinkedIn','Facebook','Instagram','WhatsApp','Figma','Behance','YouTube','Vimeo','PayPal','Wise','Supabase','JSON','PDF','MVP','SaaS','DZD','USD','EUR','GBP']);
   function tUI(text) {
@@ -248,6 +248,7 @@
       try { renderPaymentsTable(); } catch {}
       try { renderFinanceOverview(); } catch {}
       try { renderDashboard(); } catch {}
+      try { renderClientWorkspace(); } catch {}
     }
     translateStatic(document.body);
     refreshViewTitle();
@@ -665,6 +666,10 @@
       delivery_url: p.delivery_url || '',
       delivery_notes: p.delivery_notes || '',
       delivery_confirmed_at: p.delivery_confirmed_at || null,
+      warranty_start_at: p.warranty_start_date || p.warranty_start_at || p.warranty_starts_at || p.warranty_start || null,
+      warranty_end_at: p.warranty_end_date || p.warranty_end_at || p.warranty_ends_at || p.warranty_end || p.warranty_until || null,
+      payment_link: p.payment_link || p.pay_url || p.payment_url || '',
+      support_enabled: p.support_enabled !== false,
       sort_order: Number(p.sort_order || 0),
       client_name: p.client_name || '',
       client_email: p.client_email || '',
@@ -965,6 +970,20 @@
         .forEach(inv => results.push({ kind: 'فاتورة', label: `${inv.number || ''} — ${inv.client_name || ''}`, view: 'finance', id: inv.id, type: 'invoice' }));
       state.services.filter(sv => has(pick(sv.title, 'ar'), pick(sv.title, 'en'))).slice(0, 3)
         .forEach(sv => results.push({ kind: 'خدمة', label: pick(sv.title, 'ar') || pick(sv.title, 'en'), view: 'services', id: sv.id, type: 'service' }));
+      try {
+        if (state.cw && state.cw.loaded) {
+          [['approvals', 'اعتماد'], ['tasks', 'مهمة عميل'], ['changes', 'طلب تعديل'], ['quotes', 'عرض سعر'],
+           ['meetings', 'اجتماع'], ['support', 'تذكرة دعم'], ['feedback', 'ملاحظة عميل']]
+            .forEach(([cfgKey, kind]) => {
+              const cfg = CW_CONFIGS[cfgKey];
+              const tab = Object.keys(CW_TAB_CONFIGS).find(t => CW_TAB_CONFIGS[t].includes(cfgKey));
+              cwRowsOf(cfg.table)
+                .filter(r => has(cwTitle(cfg, r), cwBody(cfg, r), cwProjectName(r), cwClientName(r)))
+                .slice(0, 2)
+                .forEach(r => results.push({ kind, label: cwTitle(cfg, r), view: 'workspace', id: r.id, type: 'workspace', tab, projectId: r.project_id }));
+            });
+        }
+      } catch (e) { console.warn(e); }
       box.innerHTML = results.length
         ? results.map((r, i) => `<button type="button" role="option" data-gs="${i}"><span>${esc(r.label)}</span><span class="gs-kind">${esc(r.kind)}</span></button>`).join('')
         : '<div class="global-search-empty">لا توجد نتائج مطابقة.</div>';
@@ -972,6 +991,7 @@
       box.querySelectorAll('[data-gs]').forEach(btn => btn.addEventListener('click', () => {
         const r = results[Number(btn.dataset.gs)]; if (!r) return;
         hide(); input.value = '';
+        if (r.type === 'workspace') { openClientWorkspace(r.projectId || '', r.tab || 'overview'); return; }
         switchView(r.view);
         if (r.type === 'project') { const pr = projectById(r.id); if (pr) openProjectModal(pr); }
         if (r.type === 'message') { const m = state.messages.find(x => String(x.id) === String(r.id)); const ms = document.getElementById('msgSearch'); if (m && ms) { ms.value = m.subject || m.name || m.email || ''; ms.dispatchEvent(new Event('input', { bubbles: true })); } }
@@ -1001,12 +1021,13 @@
     if (name === 'content') loadSiteContent(state.currentContentKey);
     if (name === 'media') loadMedia();
     if (name === 'finance') loadFinance();
+    if (name === 'workspace') { renderClientWorkspace(); loadClientWorkspace(); }
     document.title = `(${state.messages.filter(m=>!m.is_read).length}) ${t[0]} — لوحة تحكم Red1 Studio`;
   }
 
   // ---------- Data loading ----------
   async function refreshAll() {
-    await Promise.all([loadSettings(), loadProjects(), loadServices(), loadTech(), loadExperience(), loadDesigns(), loadMessages(), loadFinance()]);
+    await Promise.all([loadSettings(), loadProjects(), loadServices(), loadTech(), loadExperience(), loadDesigns(), loadMessages(), loadFinance(), loadClientWorkspace()]);
     await maybeAutoSeed();
     renderDashboard();
   }
@@ -1064,8 +1085,20 @@
       if (needsReply.length) items.push(['💬', needsReply.length + ' رسالة من عميل تحتاج ردًا', 'finance']);
       if (awaitingDelivery.length) items.push(['📦', awaitingDelivery.length + ' مشروع مُسلّم بانتظار تأكيد العميل', 'finance']);
       if (unpublished.length) items.push(['🌐', unpublished.length + ' مشروع مكتمل غير منشور', 'projects']);
-      att.innerHTML = items.length ? items.map(([icon,label,view]) => `<div class="attention-item"><span>${icon} ${esc(label)}</span><button type="button" class="btn btn-outline btn-sm" data-attention-view="${view}">${esc(tUI('Open'))}</button></div>`).join('') : `<p class="muted">✅ ${esc(tUI('Nothing urgent today.'))}</p>`;
-      att.querySelectorAll('[data-attention-view]').forEach(b => b.addEventListener('click', () => { switchView(b.dataset.attentionView); if (b.dataset.attentionView === 'finance') switchFinTab('tracking'); }));
+      // مساحة العميل: تسليمات وقرارات وردود وإثباتات دفع وتذاكر دعم
+      try {
+        if (state.cw && state.cw.loaded) {
+          cwAttentionGroups(true).forEach(g => {
+            items.push([g.icon, g.count + ' ' + g.label, 'workspace', g.tab, g.status || '']);
+          });
+        }
+      } catch (e) { console.warn(e); }
+      att.innerHTML = items.length ? items.map(([icon,label,view,tab,status]) => `<div class="attention-item"><span>${icon} ${esc(label)}</span><button type="button" class="btn btn-outline btn-sm" data-attention-view="${view}" data-attention-tab="${esc(tab || '')}" data-attention-status="${esc(status || '')}">${esc(tUI('Open'))}</button></div>`).join('') : `<p class="muted">✅ ${esc(tUI('Nothing urgent today.'))}</p>`;
+      att.querySelectorAll('[data-attention-view]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.attentionView === 'workspace') { state.cw.projectId = ''; openClientWorkspace('', b.dataset.attentionTab || 'overview', b.dataset.attentionStatus || ''); return; }
+        switchView(b.dataset.attentionView);
+        if (b.dataset.attentionView === 'finance') switchFinTab('tracking');
+      }));
     }
     const waCard = document.getElementById('waMissingCard');
     if (waCard) waCard.style.display = (state.settings && !String(state.settings.whatsapp || '').trim()) ? 'flex' : 'none';
@@ -1397,6 +1430,7 @@
       else if (a === 'invoice') { switchView('finance'); setTimeout(() => openInvoiceModal(null), 60); }
       else if (a === 'payment') { switchView('finance'); setTimeout(() => openPaymentModal(null), 60); }
       else if (a === 'messages') { switchView('messages'); }
+      else if (a === 'workspace') { openClientWorkspace(); }
       else if (a === 'whatsapp') { switchView('settings'); setTimeout(() => { const i = document.querySelector('[name="whatsapp"]'); if (i) { i.scrollIntoView({ behavior: 'smooth', block: 'center' }); i.focus(); } }, 80); }
     }));
     $$('[data-goto-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.gotoView)));
@@ -1435,6 +1469,10 @@
     const ms=document.getElementById('mediaSearch'); if(ms) ms.addEventListener('input', debounce(()=>renderMedia(ms.value.trim()),180));
 
     // ---- Admin language ----
+
+    // ---- مساحة العميل ----
+    bindClientWorkspace();
+    $$('[data-open-workspace]').forEach(b => b.addEventListener('click', () => openClientWorkspace()));
 
     // ---- Finance ----
     $$('#financeTabs button').forEach(b=>b.addEventListener('click',()=>switchFinTab(b.dataset.finTab)));
@@ -1674,6 +1712,7 @@
       const actions = doneTab ? `
           <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
           <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
+          <button type="button" class="btn-icon" data-workspace-project="${esc(p.id)}">مساحة العميل</button>
           <button type="button" class="btn-icon${published ? '' : ' pc-publish'}" data-proj-publish="${esc(p.id)}">${esc(tUI(published ? 'Unpublish' : 'Publish to site'))}</button>
           <details class="pc-more">
             <summary aria-label="${esc(tUI('More'))}" title="${esc(tUI('More'))}">⋯</summary>
@@ -1685,6 +1724,7 @@
           </details>` : `
           <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
           <button type="button" class="btn-icon" data-portal-project="${esc(p.id)}">${esc(tUI('Client link'))}</button>
+          <button type="button" class="btn-icon" data-workspace-project="${esc(p.id)}">مساحة العميل</button>
           <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
           <button type="button" class="btn-icon pc-finish" data-proj-finish="${esc(p.id)}">✓ ${esc(tUI('Finish project'))}</button>
           <details class="pc-more">
@@ -1733,6 +1773,9 @@
     grid.querySelectorAll('[data-portal-project]').forEach(b => b.addEventListener('click', () => {
       if (blockIfPreview('projects')) return;
       const p = findP(b.dataset.portalProject); if (p) openPortalModal(p);
+    }));
+    grid.querySelectorAll('[data-workspace-project]').forEach(b => b.addEventListener('click', () => {
+      openClientWorkspace(b.dataset.workspaceProject, 'overview');
     }));
     grid.querySelectorAll('[data-invoice-project]').forEach(b => b.addEventListener('click', () => {
       try {
@@ -2097,6 +2140,11 @@
           <div class="field full"><label>رقم الإصدار الحالي للمعاينة</label><input class="input" id="p_preview_version" value="${esc(p.preview_version||'')}" placeholder="v1.0"></div>
           <div class="field"><label>رابط التسليم النهائي</label><input class="input" id="p_delivery_url" value="${esc(p.delivery_url||'')}" placeholder="https://..."></div>
           <div class="field"><label>ملاحظات التسليم</label><input class="input" id="p_delivery_notes" value="${esc(p.delivery_notes||'')}" placeholder="كود المصدر، دليل الاستخدام..."></div>
+          <div class="field"><label>بداية الضمان</label><input class="input" id="p_warranty_start" type="date" value="${esc(String(p.warranty_start_at||'').slice(0,10))}"></div>
+          <div class="field"><label>نهاية الضمان</label><input class="input" id="p_warranty_end" type="date" value="${esc(String(p.warranty_end_at||'').slice(0,10))}"></div>
+          <div class="field"><label>رابط دفع المشروع</label><input class="input" id="p_payment_link" dir="ltr" placeholder="https://…" value="${esc(p.payment_link||'')}"></div>
+          <div class="field" style="display:flex;align-items:flex-end;"><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;"><input type="checkbox" id="p_support_enabled" ${p.support_enabled ? 'checked' : ''}> تفعيل الدعم الفني للعميل</label></div>
+          ${isEdit ? `<div class="field full"><button type="button" class="btn btn-primary btn-sm" id="p_open_workspace">فتح مساحة العميل لهذا المشروع (اعتمادات، مهام، أقساط، دعم…)</button></div>` : ''}
           <div class="field full"><label>المهام والتقدم</label>
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
               <select class="input" id="p_milestone_template" style="max-width:260px;">
@@ -2267,6 +2315,13 @@
       const cur = state.projects.find(x => String(x.id) === String(curId)) || project;
       if (cur) openPortalModal(cur);
     });
+    const workspaceBtn = $('#p_open_workspace');
+    if (workspaceBtn) workspaceBtn.addEventListener('click', async () => {
+      if (modalAutoSaver) await modalAutoSaver.flushNow();
+      const curId = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
+      closeModal();
+      openClientWorkspace(curId || '', 'overview');
+    });
     const portalCopy = $('#p_portal_copy');
     if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'تم النسخ!'; setTimeout(()=>portalCopy.textContent='نسخ الرابط',1400); } catch(e){ showGlobalStatus('error','فشل النسخ.'); } });
     $('#p_cancel').addEventListener('click', closeModal);
@@ -2352,6 +2407,10 @@
         preview_version: getVal('p_preview_version').trim(),
         delivery_url: getVal('p_delivery_url').trim(),
         delivery_notes: getVal('p_delivery_notes').trim(),
+        ...(getVal('p_warranty_start') || p.warranty_start_at ? { warranty_start_date: getVal('p_warranty_start') || null } : {}),
+        ...(getVal('p_warranty_end') || p.warranty_end_at ? { warranty_end_date: getVal('p_warranty_end') || null } : {}),
+        ...(getVal('p_payment_link').trim() || p.payment_link ? { payment_link: getVal('p_payment_link').trim() } : {}),
+        ...(checked('p_support_enabled') !== (p.support_enabled !== false) ? { support_enabled: checked('p_support_enabled') } : {}),
         milestones: $$('#p_milestones_rows .milestone-row').map(row => ({
           title: {
             ar: row.querySelector('.ms-title') ? row.querySelector('.ms-title').value.trim() : '',
@@ -2532,13 +2591,14 @@
       filesRoot.innerHTML = `
         <div class="track-manager-list">${list.length ? list.map(f => `
           <div class="track-manager-item">
-            <span class="track-item-main"><strong>${esc(f.label || 'ملف')}</strong> · ${esc(FILE_CATEGORIES[f.category] || 'ملف')} · فتح عند ${esc(f.unlock_at_progress || 0)}%${f.delivery_only ? ' · عند التسليم فقط' : ''}</span>
+            <span class="track-item-main"><strong>${esc(f.label || 'ملف')}</strong> · ${esc(FILE_CATEGORIES[f.category] || 'ملف')} · فتح عند ${esc(f.unlock_at_progress || 0)}%${f.delivery_only ? ' · عند التسليم فقط' : ''}${f.version ? ' · الإصدار ' + esc(f.version) : ''}${f.uploaded_by ? ' · رفعه: ' + esc(f.uploaded_by === 'admin' ? 'الإدارة' : f.uploaded_by === 'client' ? 'العميل' : f.uploaded_by) : ''}${f.mime_type ? ' · ' + esc(f.mime_type) : ''}${(f.file_size || f.size_bytes) ? ' · ' + esc(Math.max(1, Math.round(Number(f.file_size || f.size_bytes) / 1024))) + ' كيلوبايت' : ''}</span>
             <span class="track-item-actions">${f.file_url ? `<a class="btn btn-outline btn-sm" href="${esc(f.file_url)}" target="_blank" rel="noopener">فتح</a>` : ''}<button type="button" class="btn-icon danger" data-del-file="${esc(f.id)}" aria-label="حذف الملف" title="حذف الملف">×</button></span>
           </div>`).join('') : '<p class="muted">لا توجد ملفات بعد.</p>'}</div>
         <div class="track-manager-form form-grid">
           <div class="field"><label>اسم الملف</label><input class="input" id="tf_label" placeholder="وثيقة المتطلبات"></div>
           <div class="field"><label>التصنيف</label><select class="input" id="tf_cat">${Object.entries(FILE_CATEGORIES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
           <div class="field"><label>يُفتح عند نسبة</label><input class="input" id="tf_unlock" type="number" min="0" max="100" value="0"></div>
+          <div class="field"><label>إصدار الملف (اختياري)</label><input class="input" id="tf_version" placeholder="مثال: 1.0" dir="ltr"></div>
           <div class="field" style="display:flex;align-items:flex-end;"><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px;"><input type="checkbox" id="tf_delivery"> عند التسليم فقط</label></div>
           <div class="field full"><label>اختر ملفًا من جهازك (صور أو مستندات)</label><label class="btn btn-outline btn-sm" for="tf_file">اختيار ملف من الجهاز</label><input class="file-input" type="file" id="tf_file"></div>
           <div class="field full"><button type="button" class="btn btn-primary btn-sm" id="tf_add">إضافة الملف</button></div>
@@ -2558,14 +2618,30 @@
         add.disabled = true;
         try {
           const url = await uploadDeviceFile(file, 'projects');
-          await DB.upsert('project_files', {
+          const storagePath = (() => {
+            try {
+              const marker = '/portfolio/';
+              const idx = String(url).indexOf(marker);
+              return idx >= 0 ? decodeURIComponent(String(url).slice(idx + marker.length).split('?')[0]) : '';
+            } catch { return ''; }
+          })();
+          const fileRow = await DB.upsert('project_files', {
             project_id: pid,
             label: filesRoot.querySelector('#tf_label').value.trim() || file.name,
             category: filesRoot.querySelector('#tf_cat').value,
             file_url: url,
             unlock_at_progress: Number(filesRoot.querySelector('#tf_unlock').value || 0),
-            delivery_only: !!filesRoot.querySelector('#tf_delivery').checked
+            delivery_only: !!filesRoot.querySelector('#tf_delivery').checked,
+            version: (filesRoot.querySelector('#tf_version') || {}).value ? filesRoot.querySelector('#tf_version').value.trim() : '',
+            uploaded_by: 'admin',
+            storage_path: storagePath,
+            mime_type: file.type || '',
+            file_size: file.size || 0
           });
+          await cwNotifyClient(pid, 'ملف جديد في مساحتك',
+            'أضفنا ملفًا جديدًا: ' + (filesRoot.querySelector('#tf_label').value.trim() || file.name), 'project_files', fileRow && fileRow.id);
+          await cwAudit(pid, 'create', 'project_files', fileRow && fileRow.id,
+            { title: filesRoot.querySelector('#tf_label').value.trim() || file.name });
           await refresh();
           showGlobalStatus('success', 'تمت إضافة الملف.');
         } catch (err) { showGlobalStatus('error', err.message || err); }
@@ -2603,7 +2679,7 @@
           const fileEl = updRoot.querySelector('#tu_image');
           const file = fileEl && fileEl.files && fileEl.files[0];
           const imageUrl = file ? await uploadDeviceImage(file, 'projects') : '';
-          await DB.upsert('project_updates', {
+          const updRow = await DB.upsert('project_updates', {
             project_id: pid,
             title: updRoot.querySelector('#tu_title').value.trim() || 'تحديث المشروع',
             body: updRoot.querySelector('#tu_body').value.trim(),
@@ -2611,6 +2687,10 @@
             image_url: imageUrl,
             unlock_at_progress: Number(updRoot.querySelector('#tu_unlock').value || 0)
           });
+          await cwNotifyClient(pid, 'تحديث جديد على مشروعك',
+            updRoot.querySelector('#tu_title').value.trim() || 'تحديث المشروع', 'project_updates', updRow && updRow.id);
+          await cwAudit(pid, 'create', 'project_updates', updRow && updRow.id,
+            { title: updRoot.querySelector('#tu_title').value.trim() || 'تحديث المشروع' });
           await refresh();
           showGlobalStatus('success', 'تم نشر التحديث.');
         } catch (err) { showGlobalStatus('error', err.message || err); }
@@ -3502,6 +3582,7 @@
     if (badge) { badge.style.display = unpaid > 0 ? 'inline-flex' : 'none'; badge.textContent = String(unpaid); }
     renderDaily();
     renderTrackingInbox();
+    try { renderClientWorkspace(); } catch {}
   }
   function renderTrackingInbox() {
     const msgBox = document.getElementById('finTrackingMessages');
@@ -3512,7 +3593,15 @@
         return `<div class="track-manager-item" style="margin-bottom:8px;flex-direction:column;align-items:flex-start;">
           <span class="track-item-main"><span class="pill ${m.author_role === 'client' ? 'warn' : 'ok'}">${esc(TRACKING_KINDS[m.kind] || 'رسالة')}</span><strong>${esc(proj ? projectTitle(proj) : 'مشروع')}</strong><span class="muted">${esc(m.author_role === 'client' ? 'العميل' : 'المطور')} · ${esc(fmtDate(m.created_at))}</span></span>
           <div style="margin:6px 0;white-space:pre-wrap;">${esc(m.body || '')}</div>
+          ${cwVal(m, 'attachment_url') && cwIsUrl(cwVal(m, 'attachment_url')) ? `<div style="margin:4px 0;"><a href="${esc(cwVal(m, 'attachment_url'))}" target="_blank" rel="noopener">فتح مرفق الرسالة${cwVal(m, 'attachment_name') ? ' — ' + esc(cwVal(m, 'attachment_name')) : ''}</a>${cwVal(m, 'attachment_size') ? ' <span class="muted">(' + esc(Math.max(1, Math.round(Number(cwVal(m, 'attachment_size')) / 1024))) + ' كيلوبايت)</span>' : ''}</div>` : ''}
+          <div class="cw-meta">
+            ${m.author_role === 'client' ? `<span>${cwVal(m, 'read_by_admin_at') ? '✓ مقروءة — ' + esc(fmtDate(cwVal(m, 'read_by_admin_at'))) : '● غير مقروءة'}</span>` : ''}
+            ${m.author_role === 'admin' && cwVal(m, 'read_by_client_at') ? `<span>✓ قرأها العميل — ${esc(fmtDate(cwVal(m, 'read_by_client_at')))}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${m.author_role === 'client' ? `<button type="button" class="btn btn-primary btn-sm" data-reply-msg="${esc(m.id)}">رد المطور</button>` : ''}
+          ${m.author_role === 'client' && !cwVal(m, 'read_by_admin_at') ? `<button type="button" class="btn btn-outline btn-sm" data-read-msg="${esc(m.id)}">تعليم كمقروءة</button>` : ''}
+          </div>
         </div>`;
       }).join('') : '<p class="muted">لا توجد رسائل بعد.</p>';
       msgBox.querySelectorAll('[data-reply-msg]').forEach(b => b.addEventListener('click', async () => {
@@ -3522,10 +3611,24 @@
         const body = await promptDialog('اكتب رد المطور للعميل:', 'رد المطور');
         if (!body) return;
         try {
-          await DB.upsert('project_messages', { project_id: m.project_id, author_role: 'admin', kind: 'reply', body });
+          const replyRow = await DB.upsert('project_messages', { project_id: m.project_id, author_role: 'admin', kind: 'reply', body });
+          await cwNotifyClient(m.project_id, 'رد جديد من فريق المشروع', body.slice(0, 180), 'project_messages', replyRow && replyRow.id);
+          await cwAudit(m.project_id, 'support_reply', 'project_messages', replyRow && replyRow.id, { title: 'رد على رسالة عميل' });
           await loadFinance();
           showGlobalStatus('success', 'تم إرسال الرد.');
         } catch (err) { showGlobalStatus('error', err.message || err); }
+      }));
+      msgBox.querySelectorAll('[data-read-msg]').forEach(b => b.addEventListener('click', async () => {
+        const m = (state.trackingMessages || []).find(x => String(x.id) === String(b.dataset.readMsg));
+        if (!m) return;
+        try {
+          await DB.update('project_messages', m.id, { read_by_admin_at: new Date().toISOString() });
+          m.read_by_admin_at = new Date().toISOString();
+          renderTrackingInbox();
+          showGlobalStatus('success', 'تم تعليم الرسالة كمقروءة.');
+        } catch (err) {
+          showGlobalStatus('error', 'تعذّر تعليم الرسالة كمقروءة. قد يلزم تنفيذ تحديث مساحة العميل في قاعدة البيانات أولًا.');
+        }
       }));
     }
     const delBox = document.getElementById('finTrackingDeliveries');
@@ -3605,7 +3708,7 @@
         <td><strong>${esc(fmtMoney(invRemaining(inv), inv.currency))}</strong></td>
         <td><span class="pill ${pillCls}">${esc(invStatusLabel(st))}</span></td>
         <td>${esc(fmtDateOnly(inv.due_at))}</td>
-        <td class="actions"><button class="btn-icon" data-inv-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-inv-print="${esc(inv.id)}">طباعة</button><button class="btn-icon" data-inv-edit="${esc(inv.id)}">تعديل</button><button class="btn-icon danger" data-inv-del="${esc(inv.id)}">حذف</button></td>
+        <td class="actions">${cwVal(inv, 'payment_link') && cwIsUrl(cwVal(inv, 'payment_link')) ? `<a class="btn-icon" href="${esc(cwVal(inv, 'payment_link'))}" target="_blank" rel="noopener">رابط الدفع</a>` : ''}<button class="btn-icon" data-inv-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-inv-print="${esc(inv.id)}">طباعة</button><button class="btn-icon" data-inv-edit="${esc(inv.id)}">تعديل</button><button class="btn-icon danger" data-inv-del="${esc(inv.id)}">حذف</button></td>
       </tr>`;
     }).join('');
     tb.querySelectorAll('[data-inv-pay]').forEach(b => b.addEventListener('click', () => openPaymentModal(null, b.dataset.invPay)));
@@ -3721,6 +3824,7 @@
         <div class="field"><label>حالة الفاتورة</label><select class="input" id="inv_status">${Object.entries(INV_STATUS_AR).map(([v, l]) => `<option value="${v}" ${(initInv.status || 'draft') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <div class="field"><label>تاريخ الإصدار</label><input class="input" id="inv_issued" type="date" value="${esc((initInv.issued_at || todayISO()).slice(0, 10))}"></div>
         <div class="field"><label>تاريخ الاستحقاق</label><input class="input" id="inv_due" type="date" value="${esc((initInv.due_at || '').slice(0, 10))}"></div>
+        <div class="field full"><label>رابط دفع الفاتورة (يظهر للعميل في مساحته)</label><input class="input" id="inv_payment_link" dir="ltr" placeholder="https://…" value="${esc(cwVal(initInv, 'payment_link') || '')}"></div>
         <div class="field full"><label>ملاحظات</label><textarea class="textarea" id="inv_notes" rows="2">${esc(initInv.notes || '')}</textarea></div>
       </div>
       <div style="margin-top:14px;">
@@ -3779,6 +3883,8 @@
         issued_at: val('inv_issued') || todayISO(),
         due_at: val('inv_due') || null,
         notes: val('inv_notes').trim(),
+        ...(val('inv_payment_link').trim() || cwVal(initInv, 'payment_link')
+          ? { payment_link: val('inv_payment_link').trim() } : {}),
       };
     };
     modalAutoSaver = createModalAutoSave({
@@ -3792,6 +3898,7 @@
         if (payload.client_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.client_email)) return 'بريد العميل غير صحيح.';
         if (payload.items.some(it => !Number.isFinite(it.price) || it.price < 0)) return 'لا يمكن أن تكون أسعار البنود سالبة.';
         if (payload.due_at && payload.issued_at && payload.due_at < payload.issued_at) return 'لا يمكن أن يكون تاريخ الاستحقاق قبل تاريخ الإصدار.';
+        if (payload.payment_link && !cwIsUrl(payload.payment_link)) return 'رابط دفع الفاتورة غير صحيح. يجب أن يبدأ بـ https://';
         return null;
       },
       minimum: () => !!(val('inv_number').trim() && (val('inv_client_name').trim() || val('inv_project'))),
@@ -3929,6 +4036,7 @@
           <div style="display:flex;justify-content:space-between;padding:5px 0;color:#D1001F;font-weight:800;"><span>${esc(tUI('Remaining'))}</span><span>${esc(fmtMoney(invRemaining(inv), cur))}</span></div>
         </div>
       </div>
+      ${cwVal(inv, 'payment_link') ? `<div style="margin-top:20px;padding:14px 16px;border-inline-start:3px solid #D1001F;background:#fafafa;font-size:13px;color:#444;">رابط الدفع: <span dir="ltr">${esc(cwVal(inv, 'payment_link'))}</span></div>` : ''}
       ${inv.notes ? `<div style="margin-top:20px;padding:14px 16px;border-inline-start:3px solid #D1001F;background:#fafafa;font-size:13px;color:#444;">${esc(inv.notes)}</div>` : ''}
       <div style="margin-top:28px;border-top:1px solid #eee;padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#999;">
         <span>${esc(brand)} — ${esc(pick(s.tagline, 'ar') || 'منتجات رقمية')}</span>
@@ -3948,6 +4056,2043 @@
     w.document.close();
   }
 
+
+  // ---------- مساحة العميل ----------
+  // مدير عربي لكل ما يراه العميل في رابط المتابعة. يعمل حتى قبل تنفيذ
+  // تحديث قاعدة البيانات: الجداول الناقصة تظهر كتحذير عربي ولا تكسر اللوحة.
+  if (!state.cw) {
+    state.cw = {
+      data: {}, projectId: '', projectQuery: '', tab: 'overview', q: '', status: '',
+      loading: null, loaded: false,
+    };
+  }
+  const CW_TABLES = [
+    'client_approvals', 'client_tasks', 'feedback_comments', 'change_requests',
+    'client_notifications', 'meetings', 'quotes', 'payment_installments',
+    'payment_proofs', 'delivery_items', 'support_tickets', 'support_messages',
+    'portal_audit_events', 'satisfaction_reviews',
+  ];
+  const CW_KEY_ALIASES = {
+    title: ['subject', 'name', 'label'], subject: ['title'], label: ['title', 'name'],
+    description: ['body', 'details'], body: ['message', 'comment', 'description'],
+    agenda: ['description', 'body'], comment: ['body', 'review_text', 'text'],
+    status: ['state'], amount: ['total_amount', 'price'], total_amount: ['amount', 'total'],
+    due_at: ['due_date', 'deadline'], starts_at: ['scheduled_at', 'start_at', 'meeting_at'],
+    meeting_url: ['meeting_link', 'url', 'link'], payment_link: ['pay_url', 'payment_url'],
+    proof_url: ['file_url', 'attachment_url', 'url'], file_url: ['url', 'attachment_url'],
+    attachment_url: ['file_url', 'url'], link_url: ['url', 'link'],
+    admin_reply: ['reply', 'admin_response', 'response'],
+    admin_feedback: ['review_note', 'feedback'], instructions: ['description'], scope: ['description'],
+    display_name: ['client_name', 'name'], review_text: ['comment', 'body'], accepted_name: ['signature_name'],
+    decision_note: ['client_comment', 'response_note'], client_note: ['response_note'], notes: ['note', 'agenda'],
+    client_comment: ['decision_note', 'response_note', 'comment'],
+    client_response: ['response', 'decision'], response_note: ['client_note'],
+    submission_text: ['submission', 'submission_note', 'response_text'],
+    submission_url: ['submission_link', 'file_url'],
+    quote_amount: ['quoted_amount', 'price'], quote_days: ['estimated_days', 'duration_days', 'days'],
+    quote_note: ['quote_notes'], valid_until: ['expires_at', 'valid_to'],
+    terms: ['terms_text', 'conditions'], rating: ['stars', 'score'],
+    priority: ['urgency'], audience: ['recipient', 'target'], kind: ['type', 'category'],
+    is_read: ['read'], action: ['event_type', 'event'], entity_table: ['entity_type', 'table_name'],
+    entity_id: ['record_id'], actor_role: ['actor'], details: ['metadata', 'meta', 'payload'],
+    warranty_start_at: ['warranty_start_date', 'warranty_starts_at', 'warranty_start'],
+    warranty_end_at: ['warranty_end_date', 'warranty_ends_at', 'warranty_end', 'warranty_until'],
+    role: ['access_role'], installment_id: ['payment_installment_id'],
+    ticket_id: ['support_ticket_id'], author_role: ['sender_role'],
+    method: ['payment_method'], reference: ['ref', 'transaction_reference'],
+    sort_order: ['position'], location: ['place'], duration_minutes: ['duration'],
+    client_name: ['name'], is_public: ['published', 'visible'], note: ['notes'],
+    paid_at: ['payment_date'], review_note: ['admin_note'],
+  };
+  function cwGet(row, keys) {
+    if (!row) return undefined;
+    for (const k of keys || []) {
+      if (row[k] !== undefined && row[k] !== null && row[k] !== '') return row[k];
+    }
+    return undefined;
+  }
+  function cwAliasesFor(key, extra) {
+    return [...new Set([key, ...(extra || []), ...(CW_KEY_ALIASES[key] || [])])];
+  }
+  function cwVal(row, key, extra) { return cwGet(row, cwAliasesFor(key, extra)); }
+  function cwSampleKeys(table) {
+    const rows = (state.cw.data && state.cw.data[table]) || [];
+    const sample = rows.find(r => r && typeof r === 'object');
+    return sample ? Object.keys(sample) : null;
+  }
+  // اكتب باسم العمود الموجود فعلًا إن عرفناه من صف محمّل، وإلا بالاسم المعتمد.
+  function cwWriteKey(table, key, extra, row) {
+    const aliases = cwAliasesFor(key, extra);
+    if (row && typeof row === 'object') {
+      if (key in row) return key;
+      const found = aliases.find(a => a in row);
+      if (found) return found;
+    }
+    const sample = cwSampleKeys(table);
+    if (sample) {
+      if (sample.includes(key)) return key;
+      const found = aliases.find(a => sample.includes(a));
+      if (found) return found;
+    }
+    return key;
+  }
+  function cwPayload(table, obj, row, fieldDefs) {
+    const out = {};
+    Object.entries(obj || {}).forEach(([key, value]) => {
+      if (value === undefined) return;
+      const def = (fieldDefs || []).find(f => f.key === key);
+      out[cwWriteKey(table, key, def && def.aliases, row)] = value;
+    });
+    return out;
+  }
+  function cwRowsOf(table) { return (state.cw.data && state.cw.data[table]) || []; }
+  function cwProject() { return state.cw.projectId ? projectById(state.cw.projectId) : null; }
+  function cwProjectName(row) {
+    const p = row && row.project_id ? projectById(row.project_id) : null;
+    return p ? projectTitle(p) : '';
+  }
+  function cwClientName(row) {
+    const p = row && row.project_id ? projectById(row.project_id) : cwProject();
+    return (p && (p.client_name || p.company)) || cwVal(row, 'client_name') || '';
+  }
+  function cwIsUrl(v) { return /^https?:\/\/[^\s]+$/i.test(String(v || '').trim()); }
+  function cwLinkBtn(label, href) {
+    if (!href || !cwIsUrl(href)) return '';
+    return `<a class="btn-icon" href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  }
+  function cwDateTimeInput(v) {
+    if (!v) return '';
+    const d = new Date(v);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function cwRecent(row, days, keys) {
+    const raw = cwGet(row, keys || ['responded_at', 'decided_at', 'accepted_at', 'reviewed_at', 'updated_at', 'created_at']);
+    if (!raw) return false;
+    const t = new Date(raw).getTime();
+    return !Number.isNaN(t) && t >= Date.now() - days * 86400000;
+  }
+  function cwStatusPill(label, status) {
+    const ok = ['approved', 'accepted', 'paid', 'done', 'resolved', 'closed', 'confirmed', 'completed', 'delivered', 'checked'].includes(status);
+    const warn = ['pending', 'submitted', 'new', 'open', 'waiting', 'in_progress', 'in_review', 'quoted', 'proposed', 'sent', 'changes_requested', 'redo', 'overdue'].includes(status);
+    const no = ['cancelled', 'rejected', 'declined', 'dismissed', 'hidden', 'expired'].includes(status);
+    return `<span class="pill ${ok ? 'ok' : warn ? 'warn' : no ? 'no' : ''}">${esc(label || '—')}</span>`;
+  }
+  const cwF = (key, label, type, opts) => ({ key, label, type: type || 'text', ...(opts || {}) });
+  const CW_PRIORITY = [['low', 'منخفضة'], ['normal', 'عادية'], ['high', 'عالية'], ['urgent', 'عاجلة']];
+  const cwPriorityLabel = v => (CW_PRIORITY.find(([k]) => k === v) || [v, 'عادية'])[1];
+
+  const CW_CONFIGS = {
+    approvals: {
+      table: 'client_approvals', label: 'الاعتمادات', singular: 'طلب اعتماد', createLabel: '+ طلب اعتماد جديد',
+      desc: 'اطلب اعتماد العميل على تصميم أو محتوى أو تسليم، وتابع قراره وتعليقه هنا.',
+      statuses: { pending: 'بانتظار قرار العميل', approved: 'اعتمد العميل', changes_requested: 'طلب العميل تعديلات', cancelled: 'ملغي' },
+      statusAliases: { awaiting: 'pending', open: 'pending', accepted: 'approved', changes: 'changes_requested', declined: 'changes_requested', rejected: 'changes_requested' },
+      defaultStatus: 'pending',
+      fields: [
+        cwF('title', 'عنوان طلب الاعتماد', 'text', { required: true, full: true, placeholder: 'مثال: اعتماد تصميم الصفحة الرئيسية' }),
+        cwF('kind', 'النوع', 'select', { options: [['design', 'تصميم'], ['content', 'محتوى'], ['delivery', 'تسليم'], ['general', 'عام']] }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('version_label', 'اسم الإصدار أو النسخة', 'text', { placeholder: 'مثال: النسخة الثانية من التصميم' }),
+        cwF('due_at', 'الموعد المطلوب للقرار', 'date'),
+        cwF('description', 'شرح ما سيعتمده العميل', 'textarea', { full: true, rows: 3 }),
+      ],
+      meta: r => [cwVal(r, 'version_label') ? 'الإصدار: ' + cwVal(r, 'version_label') : '', cwVal(r, 'due_at') ? 'الموعد المطلوب: ' + fmtDateOnly(cwVal(r, 'due_at')) : '', 'أُنشئ: ' + fmtDate(r.created_at)],
+      extra: r => {
+        const c = cwVal(r, 'decision_note');
+        const decided = cwVal(r, 'decided_at');
+        const byName = cwVal(r, 'decided_by_name');
+        let h = '';
+        if (c) h += `<div class="cw-note ${cwNormStatus(CW_CONFIGS.approvals, r) === 'approved' ? 'ok' : 'warn'}"><strong>تعليق العميل:</strong> ${esc(c)}</div>`;
+        if (decided || byName) h += `<div class="cw-meta">${decided ? `<span>تاريخ القرار: ${esc(fmtDate(decided))}</span>` : ''}${byName ? `<span>صاحب القرار: ${esc(byName)}</span>` : ''}</div>`;
+        return h;
+      },
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.approvals, r);
+        const out = [];
+        if (st !== 'cancelled') out.push({ label: 'إلغاء الطلب', act: 'status', status: 'cancelled', confirm: 'إلغاء طلب الاعتماد هذا؟ لن يستطيع العميل اتخاذ قرار فيه.' });
+        if (st === 'cancelled' || st === 'changes_requested') out.push({ label: 'إعادة فتحه للعميل', act: 'status', status: 'pending' });
+        return out;
+      },
+      notifyTitle: (r, isNew) => isNew ? 'طلب اعتماد جديد بانتظار قرارك' : 'تحديث على طلب اعتماد',
+    },
+    tasks: {
+      table: 'client_tasks', label: 'مهام العميل', singular: 'مهمة للعميل', createLabel: '+ مهمة جديدة للعميل',
+      desc: 'مهام تطلبها من العميل (نصوص، صور، بيانات دخول…) ثم تراجع تسليمه وتقبله أو تطلب إعادة.',
+      statuses: { pending: 'بانتظار العميل', submitted: 'سلّم العميل — بانتظار مراجعتك', accepted: 'مقبولة', redo: 'مطلوب إعادة التسليم', cancelled: 'ملغاة' },
+      statusAliases: { open: 'pending', in_progress: 'pending', in_review: 'submitted', done: 'accepted', approved: 'accepted', changes_requested: 'redo', rejected: 'redo' },
+      defaultStatus: 'pending',
+      fields: [
+        cwF('title', 'عنوان المهمة', 'text', { required: true, full: true, placeholder: 'مثال: إرسال نصوص صفحة «من نحن»' }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('due_at', 'الموعد النهائي', 'date'),
+        cwF('instructions', 'تعليمات المهمة للعميل', 'textarea', { full: true, rows: 3 }),
+        cwF('requires_file', 'يتطلب تسليم العميل ملفًا', 'checkbox', { full: true }),
+      ],
+      meta: r => [cwVal(r, 'due_at') ? 'الموعد النهائي: ' + fmtDateOnly(cwVal(r, 'due_at')) : '', r.requires_file ? 'يتطلب ملفًا من العميل' : '', cwVal(r, 'submission_file_name') ? 'ملف التسليم: ' + cwVal(r, 'submission_file_name') : '', cwVal(r, 'submitted_at') ? 'سلّم العميل: ' + fmtDate(cwVal(r, 'submitted_at')) : '', 'أُنشئت: ' + fmtDate(r.created_at)],
+      extra: r => {
+        let h = '';
+        const sub = cwVal(r, 'submission_text');
+        if (sub) h += `<div class="cw-note"><strong>تسليم العميل:</strong> ${esc(sub)}</div>`;
+        const fb = cwVal(r, 'review_note');
+        if (fb) h += `<div class="cw-note warn"><strong>ملاحظتك للعميل:</strong> ${esc(fb)}</div>`;
+        return h;
+      },
+      links: r => [cwLinkBtn('فتح رابط التسليم', cwVal(r, 'submission_url'))],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.tasks, r);
+        const out = [];
+        if (st === 'submitted') {
+          out.push({ label: 'قبول التسليم', act: 'task-accept' });
+          out.push({ label: 'طلب إعادة التسليم', act: 'task-redo' });
+        }
+        if (st !== 'cancelled' && st !== 'accepted') out.push({ label: 'إلغاء المهمة', act: 'status', status: 'cancelled', confirm: 'إلغاء هذه المهمة؟' });
+        if (st === 'cancelled' || st === 'redo' || st === 'accepted') out.push({ label: 'إعادة فتحها', act: 'status', status: 'pending' });
+        return out;
+      },
+      notifyTitle: (r, isNew) => isNew ? 'مهمة جديدة مطلوبة منك' : 'تحديث على مهمة مطلوبة منك',
+    },
+    feedback: {
+      table: 'feedback_comments', label: 'ملاحظات العميل', singular: 'ملاحظة عميل', createLabel: '+ تسجيل ملاحظة يدويًا',
+      desc: 'ملاحظات العميل على المعاينة والشاشات: فرّزها، غيّر حالتها، وردّ على العميل داخل نفس المحادثة.',
+      statuses: { new: 'جديدة', in_progress: 'قيد المعالجة', resolved: 'تم حلها' },
+      statusAliases: { open: 'new', pending: 'new', in_review: 'in_progress', done: 'resolved', closed: 'resolved', dismissed: 'resolved' },
+      defaultStatus: 'new',
+      fields: [
+        cwF('screen_label', 'الشاشة أو الصفحة', 'text', { placeholder: 'مثال: الصفحة الرئيسية — قسم الأسعار' }),
+        cwF('preview_version', 'إصدار المعاينة', 'text', { placeholder: 'مثال: 2.0', dir: 'ltr' }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('author_role', 'صاحب الملاحظة', 'select', { options: [['client', 'العميل'], ['admin', 'الإدارة']] }),
+        cwF('image_url', 'رابط صورة توضيحية', 'url', { placeholder: 'https://…', dir: 'ltr', full: true }),
+        cwF('body', 'نص الملاحظة', 'textarea', { required: true, full: true, rows: 3 }),
+      ],
+      titleFn: r => cwVal(r, 'screen_label') || String(cwVal(r, 'body') || 'ملاحظة عميل').slice(0, 70),
+      meta: r => [
+        cwVal(r, 'author_role') === 'admin' ? 'من الإدارة' : 'من العميل',
+        cwVal(r, 'preview_version') ? 'إصدار المعاينة: ' + cwVal(r, 'preview_version') : '',
+        (r.pin_x !== null && r.pin_x !== undefined && r.pin_y !== null && r.pin_y !== undefined)
+          ? 'موضع العلامة على الصورة: ' + r.pin_x + '% × ' + r.pin_y + '%' : '',
+        'أُنشئت: ' + fmtDate(r.created_at)],
+      extra: r => {
+        const replies = cwRowsOf('feedback_comments')
+          .filter(x => String(x.parent_id || '') === String(r.id))
+          .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+        if (!replies.length) return '';
+        return replies.map(x => `<div class="cw-note ${cwVal(x, 'author_role') === 'admin' ? 'ok' : ''}"><strong>${cwVal(x, 'author_role') === 'admin' ? 'ردّك:' : 'رد العميل:'}</strong> ${esc(x.body || '')}<div class="muted" style="font-size:12px;">${esc(fmtDate(x.created_at))}</div></div>`).join('');
+      },
+      links: r => [cwLinkBtn('فتح الصورة التوضيحية', cwVal(r, 'image_url'))],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.feedback, r);
+        const out = [{ label: 'الرد على العميل', act: 'feedback-reply' }];
+        if (st === 'new') out.push({ label: 'بدء المعالجة', act: 'status', status: 'in_progress' });
+        if (st !== 'resolved') out.push({ label: 'تعليم كمحلولة', act: 'status', status: 'resolved' });
+        if (st === 'resolved') out.push({ label: 'إعادة فتحها', act: 'status', status: 'new' });
+        return out;
+      },
+      notifyTitle: () => 'تحديث على ملاحظتك',
+      notifyOnCreate: false,
+    },
+    changes: {
+      table: 'change_requests', label: 'طلبات التعديل', singular: 'طلب تعديل', createLabel: '+ تسجيل طلب تعديل',
+      desc: 'طلبات تعديل من العميل: سعّرها بالمبلغ والمدة، ثم تابع قبول العميل والتنفيذ حتى الإتمام.',
+      statuses: { submitted: 'جديد — بانتظار التسعير', quoted: 'تم التسعير — بانتظار العميل', accepted: 'وافق العميل', in_progress: 'قيد التنفيذ', done: 'منجز', rejected: 'مرفوض', cancelled: 'ملغي' },
+      statusAliases: { open: 'submitted', pending: 'submitted', new: 'submitted', approved: 'accepted', completed: 'done', declined: 'rejected' },
+      defaultStatus: 'submitted',
+      fields: [
+        cwF('title', 'عنوان طلب التعديل', 'text', { required: true, full: true }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('priority', 'الأولوية', 'select', { options: CW_PRIORITY }),
+        cwF('quote_amount', 'مبلغ التسعيرة', 'money', { min: 0 }),
+        cwF('quote_currency', 'عملة التسعيرة', 'currency'),
+        cwF('quote_days', 'مدة التنفيذ (أيام)', 'number', { min: 0, step: 1 }),
+        cwF('description', 'وصف التعديل المطلوب', 'textarea', { full: true, rows: 3 }),
+        cwF('quote_note', 'ملاحظة التسعيرة للعميل', 'textarea', { full: true, rows: 2 }),
+        cwF('attachment_url', 'رابط مرفق الطلب', 'url', { placeholder: 'https://…', dir: 'ltr', full: true }),
+      ],
+      meta: r => {
+        const amt = cwVal(r, 'quote_amount');
+        const days = cwVal(r, 'quote_days');
+        return ['الأولوية: ' + cwPriorityLabel(cwVal(r, 'priority') || 'normal'),
+          amt !== undefined && Number(amt) > 0 ? 'التسعيرة: ' + fmtMoney(amt, cwVal(r, 'quote_currency')) : 'لم يُسعَّر بعد',
+          days ? 'المدة: ' + days + ' يوم' : '',
+          cwVal(r, 'quoted_at') ? 'سُعِّر: ' + fmtDate(cwVal(r, 'quoted_at')) : '',
+          'أُنشئ: ' + fmtDate(r.created_at)];
+      },
+      extra: r => {
+        let h = '';
+        const qn = cwVal(r, 'quote_note');
+        if (qn) h += `<div class="cw-note"><strong>ملاحظة التسعيرة:</strong> ${esc(qn)}</div>`;
+        const note = cwVal(r, 'decision_note');
+        if (note) h += `<div class="cw-note ok"><strong>قرار العميل:</strong> ${esc(note)}${cwVal(r, 'decided_at') ? ' — ' + esc(fmtDate(cwVal(r, 'decided_at'))) : ''}</div>`;
+        return h;
+      },
+      links: r => [cwLinkBtn('فتح مرفق الطلب', cwVal(r, 'attachment_url'))],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.changes, r);
+        const out = [];
+        if (st === 'submitted') out.push({ label: 'تسعير وإرسال للعميل', act: 'change-quote' });
+        if (st === 'accepted' || st === 'quoted') out.push({ label: 'بدء التنفيذ', act: 'status', status: 'in_progress' });
+        if (st === 'in_progress' || st === 'accepted') out.push({ label: 'تعليم كمنجز', act: 'status', status: 'done' });
+        if (!['done', 'cancelled', 'rejected'].includes(st)) out.push({ label: 'رفض الطلب', act: 'status', status: 'rejected', confirm: 'رفض طلب التعديل هذا؟ سيظهر الرفض للعميل.' });
+        if (!['done', 'cancelled'].includes(st)) out.push({ label: 'إلغاء', act: 'status', status: 'cancelled', confirm: 'إلغاء طلب التعديل هذا؟' });
+        if (['done', 'cancelled', 'rejected'].includes(st)) out.push({ label: 'إعادة فتحه', act: 'status', status: 'submitted' });
+        return out;
+      },
+      transform: payload => {
+        if (payload.status === 'quoted' && !payload.quoted_at) payload.quoted_at = new Date().toISOString();
+        return payload;
+      },
+      validate: p => {
+        if (p.status === 'quoted' && !(Number(p.quote_amount) > 0)) return 'أدخل مبلغ التسعيرة قبل إرسالها إلى العميل.';
+        return null;
+      },
+      notifyTitle: (r, isNew) => isNew ? 'تم تسجيل طلب التعديل' : 'تحديث على طلب التعديل',
+    },
+    quotes: {
+      table: 'quotes', label: 'العروض والعقود', singular: 'عرض سعر / عقد', createLabel: '+ عرض سعر جديد',
+      desc: 'عروض أسعار وعقود يراها العميل في مساحته ويقبلها أو يرفضها، مع نطاق العمل والشروط وتاريخ الصلاحية.',
+      statuses: { draft: 'مسودة', sent: 'مُرسل — بانتظار العميل', accepted: 'قبله العميل', rejected: 'رفضه العميل', cancelled: 'ملغي', expired: 'منتهي الصلاحية' },
+      statusAliases: { pending: 'sent', approved: 'accepted', declined: 'rejected' },
+      defaultStatus: 'draft',
+      fields: [
+        cwF('title', 'عنوان العرض أو العقد', 'text', { required: true, full: true, placeholder: 'مثال: عرض تطوير موقع الشركة' }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('amount', 'المبلغ الإجمالي', 'money', { required: true, min: 0 }),
+        cwF('currency', 'العملة', 'currency'),
+        cwF('valid_until', 'صالح حتى', 'date'),
+        cwF('scope', 'نطاق العمل والبنود المشمولة', 'textarea', { full: true, rows: 4, placeholder: 'اذكر كل بند مشمول في العرض في سطر مستقل.' }),
+        cwF('terms', 'الشروط والأحكام', 'textarea', { full: true, rows: 3 }),
+      ],
+      meta: r => ['المبلغ: ' + fmtMoney(cwVal(r, 'amount') || 0, cwVal(r, 'currency')),
+        cwVal(r, 'valid_until') ? 'صالح حتى: ' + fmtDateOnly(cwVal(r, 'valid_until')) : '',
+        cwVal(r, 'decided_at') ? 'قرار العميل: ' + fmtDate(cwVal(r, 'decided_at')) : '',
+        'أُنشئ: ' + fmtDate(r.created_at)],
+      extra: r => {
+        let h = '';
+        const terms = cwVal(r, 'terms');
+        if (terms) h += `<div class="cw-note"><strong>الشروط:</strong> ${esc(terms)}</div>`;
+        const name = cwVal(r, 'accepted_name');
+        const note = cwVal(r, 'decision_note');
+        if (name || note) h += `<div class="cw-note ok"><strong>قرار العميل:</strong> ${esc([name, note].filter(Boolean).join(' — '))}</div>`;
+        return h;
+      },
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.quotes, r);
+        const out = [];
+        if (st === 'draft') out.push({ label: 'إرسال إلى العميل', act: 'status', status: 'sent' });
+        if (st === 'sent') out.push({ label: 'سحب العرض (مسودة)', act: 'status', status: 'draft' });
+        if (!['cancelled', 'accepted'].includes(st)) out.push({ label: 'إلغاء العرض', act: 'status', status: 'cancelled', confirm: 'إلغاء هذا العرض؟ لن يستطيع العميل قبوله.' });
+        if (st === 'cancelled' || st === 'rejected' || st === 'expired') out.push({ label: 'إعادة فتحه كمسودة', act: 'status', status: 'draft' });
+        return out;
+      },
+      validate: p => {
+        if (p.status === 'sent' && !(Number(p.amount) > 0)) return 'أدخل مبلغ العرض قبل إرساله إلى العميل.';
+        if (p.valid_until && p.valid_until < todayISO() && p.status === 'sent') return 'تاريخ صلاحية العرض منتهٍ. حدّثه قبل الإرسال.';
+        return null;
+      },
+      notifyTitle: (r, isNew) => isNew ? 'عرض جديد في مساحتك' : 'تحديث على عرض السعر',
+      notifyWhen: (r, isNew, old) => isNew ? cwNormStatus(CW_CONFIGS.quotes, r) === 'sent' : cwNormStatus(CW_CONFIGS.quotes, r) !== cwNormStatus(CW_CONFIGS.quotes, old || {}),
+    },
+    meetings: {
+      table: 'meetings', label: 'الاجتماعات', singular: 'اجتماع', createLabel: '+ اجتماع جديد',
+      desc: 'اقترح اجتماعات على العميل مع رابط الاجتماع، وتابع تأكيده أو اعتذاره.',
+      statuses: { proposed: 'مقترح — بانتظار العميل', confirmed: 'أكّده العميل', reschedule_requested: 'طلب العميل تغيير الموعد', completed: 'تم الاجتماع', cancelled: 'ملغي' },
+      statusAliases: { pending: 'proposed', accepted: 'confirmed', declined: 'reschedule_requested', rejected: 'reschedule_requested', done: 'completed' },
+      defaultStatus: 'proposed',
+      fields: [
+        cwF('title', 'عنوان الاجتماع', 'text', { required: true, full: true, placeholder: 'مثال: مراجعة التصميم مع العميل' }),
+        cwF('starts_at', 'التاريخ والوقت', 'datetime', { required: true }),
+        cwF('ends_at', 'وقت الانتهاء', 'datetime'),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('meeting_url', 'رابط الاجتماع', 'url', { placeholder: 'https://…', dir: 'ltr' }),
+        cwF('location', 'المكان (إن لم يكن عن بُعد)', 'text'),
+        cwF('notes', 'جدول الأعمال وملاحظات الاجتماع', 'textarea', { full: true, rows: 3 }),
+      ],
+      meta: r => [cwVal(r, 'starts_at') ? 'الموعد: ' + fmtDate(cwVal(r, 'starts_at')) : '',
+        cwVal(r, 'ends_at') ? 'ينتهي: ' + fmtDate(cwVal(r, 'ends_at')) : '',
+        cwVal(r, 'location') ? 'المكان: ' + cwVal(r, 'location') : '',
+        cwVal(r, 'responded_at') ? 'رد العميل: ' + fmtDate(cwVal(r, 'responded_at')) : ''],
+      extra: r => {
+        const note = cwVal(r, 'client_note');
+        return note ? `<div class="cw-note"><strong>رد العميل:</strong> ${esc(note)}</div>` : '';
+      },
+      links: r => [cwLinkBtn('فتح رابط الاجتماع', cwVal(r, 'meeting_url'))],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.meetings, r);
+        const out = [];
+        if (st === 'proposed' || st === 'confirmed') out.push({ label: 'تعليم كتم الاجتماع', act: 'status', status: 'completed' });
+        if (!['cancelled', 'completed'].includes(st)) out.push({ label: 'إلغاء الاجتماع', act: 'status', status: 'cancelled', confirm: 'إلغاء هذا الاجتماع؟ سيظهر الإلغاء للعميل.' });
+        if (st === 'cancelled' || st === 'reschedule_requested') out.push({ label: 'إعادة اقتراحه', act: 'status', status: 'proposed' });
+        return out;
+      },
+      sortFn: (a, b) => new Date(cwVal(a, 'starts_at') || a.created_at || 0) - new Date(cwVal(b, 'starts_at') || b.created_at || 0),
+      validate: p => (p.starts_at && p.ends_at && new Date(p.ends_at) < new Date(p.starts_at))
+        ? 'لا يمكن أن ينتهي الاجتماع قبل بدايته.' : null,
+      notifyTitle: (r, isNew) => isNew ? 'اجتماع مقترح جديد' : 'تحديث على اجتماع',
+    },
+    installments: {
+      table: 'payment_installments', label: 'الأقساط', singular: 'قسط', createLabel: '+ قسط جديد',
+      desc: 'أقساط الدفع المستحقة على العميل مع رابط الدفع وحالة كل قسط.',
+      statuses: { pending: 'مستحق', paid: 'مدفوع', overdue: 'متأخر', cancelled: 'ملغي' },
+      statusAliases: { due: 'pending', unpaid: 'pending', completed: 'paid' },
+      defaultStatus: 'pending',
+      fields: [
+        cwF('title', 'اسم القسط', 'text', { required: true, full: true, placeholder: 'مثال: الدفعة الأولى — عربون' }),
+        cwF('invoice_id', 'الفاتورة المرتبطة (اختياري)', 'invoice'),
+        cwF('amount', 'المبلغ', 'money', { required: true, min: 0 }),
+        cwF('currency', 'العملة', 'currency'),
+        cwF('due_at', 'تاريخ الاستحقاق', 'date'),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('payment_link', 'رابط الدفع', 'url', { placeholder: 'https://…', dir: 'ltr', full: true }),
+        cwF('notes', 'ملاحظة للعميل', 'textarea', { full: true, rows: 2 }),
+      ],
+      meta: r => ['المبلغ: ' + fmtMoney(cwVal(r, 'amount') || 0, cwVal(r, 'currency')),
+        cwVal(r, 'due_at') ? 'الاستحقاق: ' + fmtDateOnly(cwVal(r, 'due_at')) : '',
+        cwVal(r, 'paid_at') ? 'دُفع: ' + fmtDateOnly(cwVal(r, 'paid_at')) : '',
+        (() => { const inv = state.invoices.find(i => String(i.id) === String(r.invoice_id)); return inv ? 'الفاتورة: ' + (inv.number || '') : ''; })()],
+      links: r => [cwLinkBtn('فتح رابط الدفع', cwVal(r, 'payment_link'))],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.installments, r);
+        const out = [];
+        if (st === 'pending' || st === 'overdue') out.push({ label: 'تعليم كمدفوع', act: 'installment-paid' });
+        if (cwVal(r, 'payment_link')) out.push({ label: 'نسخ رابط الدفع', act: 'copy-link', link: cwVal(r, 'payment_link') });
+        if (st !== 'cancelled' && st !== 'paid') out.push({ label: 'إلغاء القسط', act: 'status', status: 'cancelled', confirm: 'إلغاء هذا القسط؟' });
+        if (st === 'cancelled' || st === 'paid') out.push({ label: 'إعادة فتحه كمستحق', act: 'status', status: 'pending', patch: { paid_at: null } });
+        return out;
+      },
+      transform: payload => {
+        if (payload.status === 'paid' && !payload.paid_at) payload.paid_at = new Date().toISOString();
+        if (!payload.invoice_id) payload.invoice_id = null;
+        return payload;
+      },
+      validate: p => (!(Number(p.amount) > 0) ? 'يجب أن يكون مبلغ القسط أكبر من صفر.' : null),
+      sortFn: (a, b) => new Date(cwVal(a, 'due_at') || a.created_at || 0) - new Date(cwVal(b, 'due_at') || b.created_at || 0),
+      notifyTitle: (r, isNew) => isNew ? 'قسط دفع جديد مستحق' : 'تحديث على قسط دفع',
+    },
+    proofs: {
+      table: 'payment_proofs', label: 'إثباتات الدفع', singular: 'إثبات دفع', createLabel: '+ تسجيل إثبات دفع يدويًا',
+      desc: 'إثباتات دفع يرفعها العميل: راجعها واقبلها (مع إنشاء سجل دفعة مرة واحدة) أو ارفضها مع سبب.',
+      statuses: { pending: 'بانتظار المراجعة', accepted: 'مقبول', rejected: 'مرفوض' },
+      statusAliases: { submitted: 'pending', approved: 'accepted', declined: 'rejected' },
+      defaultStatus: 'pending',
+      fields: [
+        cwF('invoice_id', 'الفاتورة المرتبطة (اختياري)', 'invoice'),
+        cwF('installment_id', 'القسط المرتبط (اختياري)', 'installment'),
+        cwF('amount', 'المبلغ المدفوع', 'money', { required: true, min: 0 }),
+        cwF('currency', 'العملة', 'currency'),
+        cwF('reference', 'مرجع العملية', 'text', { dir: 'ltr' }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('file_url', 'رابط صورة أو ملف الإثبات', 'url', { placeholder: 'https://…', dir: 'ltr', full: true }),
+        cwF('file_name', 'اسم ملف الإثبات', 'text', { full: true }),
+        cwF('note', 'ملاحظة العميل', 'textarea', { full: true, rows: 2 }),
+      ],
+      titleFn: r => cwVal(r, 'file_name') || ('إثبات دفع — ' + fmtMoney(cwVal(r, 'amount') || 0, cwVal(r, 'currency'))),
+      meta: r => ['المبلغ: ' + fmtMoney(cwVal(r, 'amount') || 0, cwVal(r, 'currency')),
+        cwVal(r, 'reference') ? 'المرجع: ' + cwVal(r, 'reference') : '',
+        cwVal(r, 'file_name') ? 'الملف: ' + cwVal(r, 'file_name') : '',
+        cwVal(r, 'reviewed_at') ? 'رُوجع: ' + fmtDate(cwVal(r, 'reviewed_at')) : '',
+        'أُرسل: ' + fmtDate(r.created_at)],
+      extra: r => {
+        const rn = cwVal(r, 'review_note');
+        return rn ? `<div class="cw-note"><strong>ملاحظة المراجعة:</strong> ${esc(rn)}</div>` : '';
+      },
+      links: r => [cwLinkBtn('فتح الإثبات', cwVal(r, 'file_url'))],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.proofs, r);
+        const out = [];
+        if (st === 'pending') {
+          out.push({ label: 'قبول الإثبات', act: 'proof-accept' });
+          out.push({ label: 'رفض الإثبات', act: 'proof-reject' });
+        }
+        if (st !== 'pending') out.push({ label: 'إعادة فتح المراجعة', act: 'status', status: 'pending' });
+        return out;
+      },
+      transform: payload => {
+        if (!payload.invoice_id) payload.invoice_id = null;
+        if (!payload.installment_id) payload.installment_id = null;
+        return payload;
+      },
+      validate: p => (!(Number(p.amount) > 0) ? 'يجب أن يكون مبلغ الإثبات أكبر من صفر.' : null),
+      notifyTitle: () => 'تحديث على إثبات الدفع',
+      notifyOnCreate: false,
+    },
+    delivery: {
+      table: 'delivery_items', label: 'التسليم والضمان', singular: 'بند تسليم', createLabel: '+ بند تسليم جديد',
+      desc: 'قائمة التسليم النهائية للعميل، مع مدة الضمان ورابط الدفع وتفعيل الدعم للمشروع.',
+      statuses: { pending: 'قيد التحضير', checked: 'جاهز وتم تسليمه', confirmed: 'أكّد العميل استلامه' },
+      statusAliases: { ready: 'checked', done: 'checked', delivered: 'checked', accepted: 'confirmed', cancelled: 'pending' },
+      defaultStatus: 'pending',
+      fields: [
+        cwF('title', 'بند التسليم', 'text', { required: true, full: true, placeholder: 'مثال: كود المصدر الكامل' }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('sort_order', 'الترتيب', 'number', { step: 1 }),
+        cwF('description', 'وصف أو تعليمات للعميل', 'textarea', { full: true, rows: 2 }),
+      ],
+      meta: r => [cwVal(r, 'checked_at') ? 'جهّز وسُلّم: ' + fmtDate(cwVal(r, 'checked_at')) : '',
+        cwVal(r, 'confirmed_at') ? 'أكّد العميل: ' + fmtDate(cwVal(r, 'confirmed_at')) : '',
+        'أُنشئ: ' + fmtDate(r.created_at)],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.delivery, r);
+        const out = [];
+        if (st === 'pending') out.push({ label: 'تعليم كجاهز وتم تسليمه', act: 'status', status: 'checked', patch: { checked_at: new Date().toISOString() } });
+        if (st === 'checked') out.push({ label: 'إرجاع لقيد التحضير', act: 'status', status: 'pending', patch: { checked_at: null } });
+        return out;
+      },
+      sortFn: (a, b) => (Number(a.sort_order || 0) - Number(b.sort_order || 0)) || (new Date(a.created_at || 0) - new Date(b.created_at || 0)),
+      transform: payload => {
+        if (payload.sort_order === null || payload.sort_order === undefined) payload.sort_order = 0;
+        if (payload.status === 'checked' && !payload.checked_at) payload.checked_at = new Date().toISOString();
+        return payload;
+      },
+      notifyTitle: (r, isNew) => isNew ? 'بند تسليم جديد في مساحتك' : 'تحديث على التسليم',
+    },
+    support: {
+      table: 'support_tickets', label: 'الدعم الفني', singular: 'تذكرة دعم', createLabel: '+ تذكرة دعم جديدة',
+      desc: 'تذاكر دعم العميل بعد التسليم: ردّ، غيّر الحالة والأولوية، وتابع المحادثة كاملة.',
+      statuses: { open: 'مفتوحة', in_progress: 'قيد المعالجة', waiting_client: 'بانتظار رد العميل', resolved: 'تم حلها', closed: 'مغلقة' },
+      statusAliases: { new: 'open', pending: 'open', waiting: 'waiting_client', waiting_admin: 'open', done: 'resolved' },
+      defaultStatus: 'open',
+      fields: [
+        cwF('subject', 'موضوع التذكرة', 'text', { required: true, full: true }),
+        cwF('category', 'التصنيف', 'select', { options: [['general', 'عام'], ['bug', 'مشكلة تقنية'], ['question', 'استفسار'], ['change', 'طلب تعديل'], ['billing', 'فوترة ودفع'], ['other', 'أخرى']] }),
+        cwF('priority', 'الأولوية', 'select', { options: CW_PRIORITY }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('initial_message', 'أول رسالة في التذكرة (اختياري عند الإنشاء)', 'textarea', { full: true, rows: 3, virtual: true }),
+      ],
+      titleFn: r => cwVal(r, 'subject') || 'تذكرة دعم',
+      meta: r => ['الأولوية: ' + cwPriorityLabel(cwVal(r, 'priority') || 'normal'),
+        (() => { const n = cwRowsOf('support_messages').filter(m => String(cwVal(m, 'ticket_id')) === String(r.id)).length; return n ? 'الرسائل: ' + n : 'لا رسائل بعد'; })(),
+        'أُنشئت: ' + fmtDate(r.created_at),
+        cwVal(r, 'last_message_at') ? 'آخر رسالة: ' + fmtDate(cwVal(r, 'last_message_at')) : ''],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.support, r);
+        const out = [{ label: 'فتح المحادثة والرد', act: 'support-thread' }];
+        if (st === 'open') out.push({ label: 'بدء المعالجة', act: 'status', status: 'in_progress' });
+        if (!['resolved', 'closed'].includes(st)) out.push({ label: 'تعليم كمحلولة', act: 'status', status: 'resolved' });
+        if (st !== 'closed') out.push({ label: 'إغلاق التذكرة', act: 'status', status: 'closed', confirm: 'إغلاق تذكرة الدعم هذه؟' });
+        if (['resolved', 'closed'].includes(st)) out.push({ label: 'إعادة فتحها', act: 'status', status: 'open' });
+        return out;
+      },
+      afterSave: async (savedRow, vals, isNew) => {
+        const first = String(vals.initial_message || '').trim();
+        if (!isNew || !first || !savedRow || !savedRow.id) return;
+        await DB.insert('support_messages', {
+          ticket_id: savedRow.id, project_id: savedRow.project_id,
+          author_role: 'admin', body: first, attachment_url: '',
+        });
+        await cwReloadTable('support_messages');
+      },
+      notifyTitle: (r, isNew) => isNew ? 'تذكرة دعم جديدة في مساحتك' : 'تحديث على تذكرة الدعم',
+    },
+    reviews: {
+      table: 'satisfaction_reviews', label: 'تقييمات الرضا', singular: 'تقييم عميل', createLabel: '+ تسجيل تقييم يدويًا',
+      desc: 'تقييمات رضا العملاء بعد التسليم: اعتمد ما يظهر منها أو أخفِه.',
+      statuses: { pending: 'بانتظار الاعتماد', approved: 'معتمد وظاهر', hidden: 'مخفي' },
+      statusAliases: { new: 'pending', published: 'approved', rejected: 'hidden' },
+      defaultStatus: 'pending',
+      fields: [
+        cwF('display_name', 'الاسم الظاهر', 'text'),
+        cwF('rating', 'التقييم (من 5)', 'number', { required: true, min: 1, max: 5, step: 1 }),
+        cwF('status', 'الحالة', 'select', { statusField: true }),
+        cwF('testimonial_consent', 'وافق العميل على نشر تقييمه كشهادة', 'checkbox', { full: true }),
+        cwF('review_text', 'نص التقييم', 'textarea', { full: true, rows: 3 }),
+      ],
+      titleFn: r => {
+        const rating = Math.max(0, Math.min(5, Number(cwVal(r, 'rating') || 0)));
+        return ('★'.repeat(rating) + '☆'.repeat(5 - rating)) + ' — ' + (cwVal(r, 'display_name') || cwClientName(r) || 'عميل');
+      },
+      bodyFn: r => cwVal(r, 'review_text') || '',
+      meta: r => [r.testimonial_consent ? 'موافقة على النشر: نعم' : 'موافقة على النشر: لا', 'أُنشئ: ' + fmtDate(r.created_at)],
+      quick: r => {
+        const st = cwNormStatus(CW_CONFIGS.reviews, r);
+        const out = [];
+        if (st !== 'approved') out.push({ label: 'اعتماد وإظهار', act: 'review-approve' });
+        if (st !== 'hidden') out.push({ label: 'إخفاء', act: 'review-hide', confirm: 'إخفاء هذا التقييم؟ لن يظهر للزوار أو العميل كتقييم معتمد.' });
+        if (st !== 'pending') out.push({ label: 'إرجاع لبانتظار الاعتماد', act: 'status', status: 'pending' });
+        return out;
+      },
+      validate: (p, row) => {
+        const rating = Number(p.rating);
+        if (!(rating >= 1 && rating <= 5)) return 'يجب أن يكون التقييم بين 1 و5.';
+        if (!row && cwRowsOf('satisfaction_reviews').some(r => String(r.project_id) === String(p.project_id))) {
+          return 'يوجد تقييم مسجل لهذا المشروع من قبل. عدّل التقييم الموجود بدل إنشاء واحد جديد.';
+        }
+        return null;
+      },
+      notifyTitle: () => 'شكرًا لتقييمك',
+      notifyOnCreate: false,
+    },
+    notifications: {
+      table: 'client_notifications', label: 'الإشعارات', singular: 'إشعار للعميل', createLabel: '+ إشعار جديد',
+      desc: 'إشعارات تظهر للعميل داخل مساحته. يمكنك أيضًا مشاركة نصها عبر واتساب أو البريد — الإرسال الخارجي لا يحدث تلقائيًا أبدًا.',
+      statuses: { unread: 'غير مقروء', read: 'مقروء' },
+      statusAliases: {},
+      defaultStatus: 'unread',
+      fields: [
+        cwF('title', 'عنوان الإشعار', 'text', { required: true, full: true }),
+        cwF('kind', 'النوع', 'select', { options: [['general', 'عام'], ['approval', 'اعتماد'], ['task', 'مهمة'], ['meeting', 'اجتماع'], ['payment', 'دفع'], ['delivery', 'تسليم'], ['support', 'دعم'], ['quote', 'عرض سعر']] }),
+        cwF('audience', 'الموجه إلى', 'select', { options: [['client', 'العميل'], ['admin', 'الإدارة']] }),
+        cwF('body', 'نص الإشعار', 'textarea', { required: true, full: true, rows: 3 }),
+      ],
+      meta: r => [(cwVal(r, 'audience') === 'admin' ? 'موجه للإدارة' : 'موجه للعميل'),
+        cwVal(r, 'read_at') ? 'قُرئ: ' + fmtDate(cwVal(r, 'read_at')) : '',
+        'أُنشئ: ' + fmtDate(r.created_at)],
+      quick: r => {
+        const read = !!cwVal(r, 'read_at');
+        return [
+          { label: read ? 'تعليم كغير مقروء' : 'تعليم كمقروء', act: 'notification-read' },
+          { label: 'مشاركة واتساب', act: 'notification-share-wa' },
+          { label: 'مشاركة بالبريد', act: 'notification-share-mail' },
+          { label: 'نسخ النص', act: 'notification-copy' },
+        ];
+      },
+      transform: payload => {
+        if (!payload.audience) payload.audience = 'client';
+        return payload;
+      },
+      notifyTitle: () => '',
+      notifyOnCreate: false,
+    },
+  };
+  function cwNormStatus(cfg, row) {
+    if (!cfg || !row) return '';
+    if (cfg === CW_CONFIGS.notifications) return cwVal(row, 'read_at') ? 'read' : 'unread';
+    const raw = String(cwVal(row, 'status') || cfg.defaultStatus || '');
+    if (cfg.statuses && cfg.statuses[raw]) return raw;
+    if (cfg.statusAliases && cfg.statusAliases[raw]) return cfg.statusAliases[raw];
+    return raw || cfg.defaultStatus || '';
+  }
+  function cwStatusLabel(cfg, row) {
+    const st = cwNormStatus(cfg, row);
+    return (cfg.statuses && cfg.statuses[st]) || 'حالة غير معروفة';
+  }
+
+  const CW_TABS = [
+    ['overview', 'نظرة عامة'], ['approvals', 'الاعتمادات'], ['tasks', 'مهام العميل'],
+    ['feedback', 'الملاحظات'], ['changes', 'طلبات التعديل'], ['quotes', 'العروض والعقود'],
+    ['meetings', 'الاجتماعات'], ['payments', 'الأقساط وإثباتات الدفع'],
+    ['delivery', 'التسليم والضمان'], ['support', 'الدعم الفني'], ['reviews', 'التقييمات'],
+    ['notifications', 'الإشعارات'], ['access', 'روابط الوصول'], ['audit', 'سجل النشاط'],
+  ];
+  const CW_TAB_CONFIGS = {
+    approvals: ['approvals'], tasks: ['tasks'], feedback: ['feedback'], changes: ['changes'],
+    quotes: ['quotes'], meetings: ['meetings'], payments: ['installments', 'proofs'],
+    delivery: ['delivery'], support: ['support'], reviews: ['reviews'], notifications: ['notifications'],
+  };
+  const CW_TABLE_LABELS = {
+    client_approvals: 'الاعتمادات', client_tasks: 'مهام العميل', feedback_comments: 'ملاحظات العميل',
+    change_requests: 'طلبات التعديل', client_notifications: 'الإشعارات', meetings: 'الاجتماعات',
+    quotes: 'العروض والعقود', payment_installments: 'الأقساط', payment_proofs: 'إثباتات الدفع',
+    delivery_items: 'بنود التسليم', support_tickets: 'تذاكر الدعم', support_messages: 'رسائل الدعم',
+    portal_audit_events: 'سجل النشاط', satisfaction_reviews: 'التقييمات', portal_tokens: 'روابط الوصول',
+  };
+
+  async function cwFetchTable(table) {
+    try {
+      const rows = await DB.getAll(table, { publishedOnly: false, orderBy: 'created_at', asc: false });
+      delete state.loadErrors[table];
+      return Array.isArray(rows) ? rows : [];
+    } catch (e1) {
+      // جدول بلا عمود تاريخ إنشاء؟ جرّب دون ترتيب قبل اعتبار التحميل فاشلًا.
+      try {
+        const rows = await DB.getAll(table, { publishedOnly: false, orderBy: '', asc: false });
+        delete state.loadErrors[table];
+        return Array.isArray(rows) ? rows : [];
+      } catch (e2) {
+        state.loadErrors[table] = (e2 && e2.message) || String(e2 || e1);
+        return [];
+      }
+    }
+  }
+  async function cwReloadTable(table) {
+    const rows = await cwFetchTable(table);
+    state.cw.data[table] = rows;
+    if (table === 'portal_tokens') state.portalTokens = rows;
+    return rows;
+  }
+  async function loadClientWorkspace() {
+    if (state.cw.loading) return state.cw.loading;
+    state.cw.loading = (async () => {
+      const tables = [...CW_TABLES, 'portal_tokens'];
+      const results = await Promise.all(tables.map(t => cwFetchTable(t)));
+      tables.forEach((t, i) => { state.cw.data[t] = results[i]; });
+      state.portalTokens = state.cw.data.portal_tokens || state.portalTokens || [];
+      state.cw.loaded = true;
+      renderClientWorkspace();
+      renderDaily();
+    })();
+    try { await state.cw.loading; } finally { state.cw.loading = null; }
+  }
+  function cwMissingTables() {
+    return [...CW_TABLES, 'portal_tokens'].filter(t => state.loadErrors && state.loadErrors[t]);
+  }
+  // إشعار داخل مساحة العميل — أفضل جهد: لا يُفشل العملية الأصلية أبدًا.
+  const CW_ENTITY_TYPES = {
+    approvals: 'client_approval', tasks: 'client_task', feedback: 'feedback_comment',
+    changes: 'change_request', quotes: 'quote', meetings: 'meeting',
+    installments: 'payment_installment', proofs: 'payment_proof', delivery: 'delivery_item',
+    support: 'support_ticket', reviews: 'satisfaction_review', notifications: 'client_notification',
+    project_files: 'project_file', project_updates: 'project_update', project_messages: 'project_message',
+  };
+  async function cwNotifyClient(projectId, title, body, kind, entityId) {
+    if (!projectId || !title) return;
+    try {
+      const payload = {
+        project_id: projectId, audience: 'client', title,
+        body: body || '', kind: kind || 'general',
+        entity_type: CW_ENTITY_TYPES[kind] || '',
+        entity_id: entityId && /^[0-9a-f-]{36}$/i.test(String(entityId)) ? entityId : null,
+        read_at: null,
+      };
+      const row = await DB.insert('client_notifications', payload);
+      if (row && row.id) {
+        state.cw.data.client_notifications = [row, ...cwRowsOf('client_notifications')];
+        delete state.loadErrors.client_notifications;
+      }
+    } catch (e) { console.warn('إشعار العميل لم يُحفظ:', e && e.message); }
+  }
+  // سجل نشاط الإدارة — أفضل جهد أيضًا.
+  async function cwAudit(projectId, action, entityTable, entityId, details) {
+    if (!projectId) return;
+    try {
+      const payload = {
+        project_id: projectId, actor_role: 'admin', event_type: action,
+        entity_type: entityTable || '', metadata: details || {},
+      };
+      if (entityId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(entityId))) {
+        payload.entity_id = entityId;
+      } else if (entityId) {
+        payload.metadata = { ...payload.metadata, entity_ref: String(entityId) };
+      }
+      const row = await DB.insert('portal_audit_events', payload);
+      if (row && row.id) {
+        state.cw.data.portal_audit_events = [row, ...cwRowsOf('portal_audit_events')];
+        delete state.loadErrors.portal_audit_events;
+      }
+    } catch (e) { console.warn('سجل النشاط لم يُحفظ:', e && e.message); }
+  }
+  function cwCount(table, pred, allProjects) {
+    return cwRowsOf(table).filter(r => {
+      if (!allProjects && state.cw.projectId && String(r.project_id) !== String(state.cw.projectId)) return false;
+      return pred(r);
+    }).length;
+  }
+  function cwAttentionGroups(allProjects) {
+    const A = CW_CONFIGS;
+    const groups = [
+      { key: 'tasks', tab: 'tasks', status: 'submitted', icon: '📥', label: 'مهمة سلّمها العميل بانتظار مراجعتك',
+        count: cwCount('client_tasks', r => cwNormStatus(A.tasks, r) === 'submitted', allProjects) },
+      { key: 'approvals', tab: 'approvals', status: '', icon: '✅', label: 'قرار اعتماد من العميل (موافقة حديثة أو طلب تعديلات)',
+        count: cwCount('client_approvals', r => {
+          const st = cwNormStatus(A.approvals, r);
+          return st === 'changes_requested' || st === 'rejected' || (st === 'approved' && cwRecent(r, 14, ['decided_at', 'updated_at']));
+        }, allProjects) },
+      { key: 'changes', tab: 'changes', status: '', icon: '✏️', label: 'طلب تعديل جديد أو مُسعَّر بانتظار العميل',
+        count: cwCount('change_requests', r => ['submitted', 'quoted'].includes(cwNormStatus(A.changes, r)), allProjects) },
+      { key: 'quotes', tab: 'quotes', status: '', icon: '📄', label: 'رد حديث على عرض سعر (قبول أو رفض)',
+        count: cwCount('quotes', r => ['accepted', 'rejected'].includes(cwNormStatus(A.quotes, r)) && cwRecent(r, 14, ['decided_at', 'updated_at']), allProjects) },
+      { key: 'meetings', tab: 'meetings', status: '', icon: '📅', label: 'رد حديث على اجتماع (تأكيد أو اعتذار)',
+        count: cwCount('meetings', r => ['confirmed', 'reschedule_requested'].includes(cwNormStatus(A.meetings, r)) && cwRecent(r, 14, ['responded_at', 'updated_at']), allProjects) },
+      { key: 'proofs', tab: 'payments', status: 'pending', icon: '🧾', label: 'إثبات دفع بانتظار المراجعة',
+        count: cwCount('payment_proofs', r => cwNormStatus(A.proofs, r) === 'pending', allProjects) },
+      { key: 'support', tab: 'support', status: '', icon: '🛟', label: 'تذكرة دعم مفتوحة أو بانتظار الرد',
+        count: cwCount('support_tickets', r => ['open', 'in_progress', 'waiting_client'].includes(cwNormStatus(A.support, r)), allProjects) },
+      { key: 'feedback', tab: 'feedback', status: 'new', icon: '💬', label: 'ملاحظة عميل جديدة',
+        count: cwCount('feedback_comments', r => cwNormStatus(A.feedback, r) === 'new', allProjects) },
+      { key: 'reviews', tab: 'reviews', status: 'pending', icon: '⭐', label: 'تقييم رضا بانتظار الاعتماد',
+        count: cwCount('satisfaction_reviews', r => cwNormStatus(A.reviews, r) === 'pending', allProjects) },
+    ];
+    return groups.filter(g => g.count > 0);
+  }
+  function cwAttentionTotal(allProjects) {
+    return cwAttentionGroups(allProjects).reduce((s, g) => s + g.count, 0);
+  }
+  function cwUpdateBadge() {
+    const badge = document.getElementById('cwBadge');
+    if (!badge) return;
+    const total = state.cw.loaded ? cwAttentionTotal(true) : 0;
+    badge.style.display = total > 0 ? 'inline-flex' : 'none';
+    badge.textContent = String(total);
+  }
+  function cwFilteredRows(cfg) {
+    const q = String(state.cw.q || '').trim().toLowerCase();
+    let rows = cwRowsOf(cfg.table).filter(r => {
+      if (cfg.table === 'feedback_comments' && r.parent_id) return false;
+      if (state.cw.projectId && String(r.project_id) !== String(state.cw.projectId)) return false;
+      if (state.cw.status && cwNormStatus(cfg, r) !== state.cw.status) return false;
+      if (q) {
+        const hay = [cwTitle(cfg, r), cwBody(cfg, r), cwStatusLabel(cfg, r), cwProjectName(r), cwClientName(r),
+          ...Object.values(r || {}).filter(v => typeof v === 'string' || typeof v === 'number')]
+          .join(' ').toLowerCase();
+        if (!q.split(/\s+/).every(t => hay.includes(t))) return false;
+      }
+      return true;
+    });
+    rows = rows.slice();
+    if (cfg.sortFn) rows.sort(cfg.sortFn);
+    else rows.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    return rows;
+  }
+  function cwTitle(cfg, row) {
+    if (cfg.titleFn) return cfg.titleFn(row);
+    return cwVal(row, 'title') || cwVal(row, 'subject') || cwVal(row, 'label') || cfg.singular;
+  }
+  function cwBody(cfg, row) {
+    if (cfg.bodyFn) return cfg.bodyFn(row);
+    return cwVal(row, 'description') || cwVal(row, 'instructions') || cwVal(row, 'scope') || cwVal(row, 'body') || cwVal(row, 'notes') || cwVal(row, 'review_text') || cwVal(row, 'comment') || cwVal(row, 'note') || '';
+  }
+  function cwCardHTML(cfgKey, cfg, row) {
+    const st = cwNormStatus(cfg, row);
+    const meta = [];
+    if (!state.cw.projectId && cwProjectName(row)) meta.push('المشروع: ' + cwProjectName(row));
+    if (cfg.meta) meta.push(...cfg.meta(row).filter(Boolean));
+    const body = cwBody(cfg, row);
+    const quick = cfg.quick ? cfg.quick(row) : [];
+    const links = cfg.links ? cfg.links(row).filter(Boolean) : [];
+    return `<article class="cw-card" data-cw-card="${esc(cfgKey)}:${esc(row.id)}">
+      <div class="cw-card-head">
+        <strong dir="auto">${esc(cwTitle(cfg, row))}</strong>
+        ${cwStatusPill(cwStatusLabel(cfg, row), st)}
+      </div>
+      ${meta.length ? `<div class="cw-meta">${meta.map(m => `<span dir="auto">${esc(m)}</span>`).join('')}</div>` : ''}
+      ${body ? `<div class="cw-body" dir="auto">${esc(body)}</div>` : ''}
+      ${cfg.extra ? cfg.extra(row) : ''}
+      <div class="cw-actions">
+        ${quick.map(a => `<button type="button" class="btn-icon" data-cw-act="${esc(a.act)}" data-cw-cfg="${esc(cfgKey)}" data-cw-id="${esc(row.id)}" data-cw-status="${esc(a.status || '')}" data-cw-link="${esc(a.link || '')}">${esc(a.label)}</button>`).join('')}
+        ${links.join('')}
+        <button type="button" class="btn-icon" data-cw-act="edit" data-cw-cfg="${esc(cfgKey)}" data-cw-id="${esc(row.id)}">تعديل</button>
+        <button type="button" class="btn-icon danger" data-cw-act="delete" data-cw-cfg="${esc(cfgKey)}" data-cw-id="${esc(row.id)}">حذف</button>
+      </div>
+    </article>`;
+  }
+  function cwSectionHTML(cfgKey) {
+    const cfg = CW_CONFIGS[cfgKey];
+    const rows = cwFilteredRows(cfg);
+    const missing = !!(state.loadErrors && state.loadErrors[cfg.table]);
+    return `<div class="cw-section-head">
+        <div><h4>${esc(cfg.label)}</h4><p class="muted">${esc(cfg.desc)}</p></div>
+        <button type="button" class="btn btn-primary btn-sm" data-cw-act="create" data-cw-cfg="${esc(cfgKey)}">${esc(cfg.createLabel)}</button>
+      </div>
+      ${missing ? `<div class="seed-banner cw-warning"><strong>هذا القسم غير مفعّل في قاعدة البيانات بعد</strong><span class="muted">نفّذ تحديث مساحة العميل في قاعدة البيانات ثم اضغط «تحديث البيانات». بقية اللوحة تعمل كالمعتاد.</span></div>` : ''}
+      ${rows.length ? `<div class="cw-list">${rows.map(r => cwCardHTML(cfgKey, cfg, r)).join('')}</div>`
+        : `<div class="cw-empty"><strong>${state.cw.q || state.cw.status ? 'لا عناصر تطابق البحث أو الفلتر' : 'لا توجد عناصر بعد في «' + esc(cfg.label) + '»'}</strong>
+           ${state.cw.q || state.cw.status ? 'جرّب مسح البحث أو تغيير الحالة.' : 'أنشئ أول عنصر بالزر أعلاه، وسيظهر للعميل في مساحته.'}</div>`}`;
+  }
+
+  function cwRenderProjectOptions() {
+    const sel = document.getElementById('cwProjectSelect');
+    if (!sel) return;
+    const q = String(state.cw.projectQuery || '').trim().toLowerCase();
+    const matches = state.projects.filter(p => {
+      if (!q) return true;
+      return [projectTitle(p), p.client_name, p.company, p.slug].join(' ').toLowerCase().includes(q);
+    });
+    const list = matches.slice();
+    const selected = cwProject();
+    if (selected && !list.some(p => String(p.id) === String(selected.id))) list.unshift(selected);
+    sel.innerHTML = `<option value="">كل المشاريع (${state.projects.length})</option>` +
+      list.map(p => `<option value="${esc(p.id)}" ${String(state.cw.projectId) === String(p.id) ? 'selected' : ''}>${esc(projectTitle(p))}${p.client_name ? ' — ' + esc(p.client_name) : ''}</option>`).join('');
+    sel.value = state.cw.projectId || '';
+  }
+  function cwTabCount(tab) {
+    const keys = CW_TAB_CONFIGS[tab] || [];
+    return keys.reduce((s, k) => s + cwRowsOf(CW_CONFIGS[k].table)
+      .filter(r => (!state.cw.projectId || String(r.project_id) === String(state.cw.projectId))
+        && !(CW_CONFIGS[k].table === 'feedback_comments' && r.parent_id)).length, 0);
+  }
+  function cwTabAttention(tab) {
+    return cwAttentionGroups().filter(g => g.tab === tab).reduce((s, g) => s + g.count, 0);
+  }
+  function cwRenderTabs() {
+    const box = document.getElementById('cwTabs');
+    if (!box) return;
+    box.innerHTML = CW_TABS.map(([key, label]) => {
+      const att = cwTabAttention(key);
+      const total = cwTabCount(key);
+      const count = key === 'overview' ? cwAttentionTotal() : (att || total);
+      return `<button type="button" role="tab" data-cw-tab="${key}" class="${state.cw.tab === key ? 'active' : ''}" aria-selected="${state.cw.tab === key}">${esc(label)}${count ? `<span class="cw-tab-count" title="${att ? 'يحتاج انتباهك' : 'عدد العناصر'}">${count}${att ? ' ⚠' : ''}</span>` : ''}</button>`;
+    }).join('');
+  }
+  function cwRenderStatusFilter() {
+    const sel = document.getElementById('cwStatusFilter');
+    if (!sel) return;
+    let options = [['', 'كل الحالات']];
+    const tab = state.cw.tab;
+    if (CW_TAB_CONFIGS[tab]) {
+      const seen = new Map();
+      CW_TAB_CONFIGS[tab].forEach(k => Object.entries(CW_CONFIGS[k].statuses || {}).forEach(([v, l]) => { if (!seen.has(v)) seen.set(v, l); }));
+      options = options.concat([...seen.entries()]);
+    } else if (tab === 'access') {
+      options = options.concat([['active', 'نشط'], ['expired', 'منتهي الصلاحية'], ['revoked', 'ملغي']]);
+    } else if (tab === 'audit') {
+      options = [['', 'كل الفاعلين'], ['admin', 'الإدارة'], ['owner', 'العميل (المالك)'], ['viewer', 'المشاهدة'], ['finance', 'المالية'], ['system', 'النظام']];
+    }
+    sel.innerHTML = options.map(([v, l]) => `<option value="${esc(v)}" ${state.cw.status === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    if (!options.some(([v]) => v === state.cw.status)) { state.cw.status = ''; sel.value = ''; }
+    sel.disabled = tab === 'overview';
+  }
+  function cwProjectSummaryHTML() {
+    const p = cwProject();
+    if (!p) {
+      return `<div class="cw-project-summary"><strong>كل المشاريع</strong>
+        <span class="muted">اختر مشروعًا من الأعلى للتركيز على عميل واحد، أو تابع كل العملاء من هنا. عند إنشاء عنصر جديد ستختار مشروعه داخل النموذج.</span></div>`;
+    }
+    const warrantyEnd = cwVal(p, 'warranty_end_at');
+    const support = cwVal(p, 'support_enabled');
+    return `<div class="cw-project-summary">
+      <strong dir="auto">${esc(projectTitle(p))}</strong>
+      ${p.client_name ? `<span>العميل: ${esc(p.client_name)}${p.company ? ' — ' + esc(p.company) : ''}</span>` : ''}
+      <span>الحالة: ${esc(projectStatusLabel(p.status))} · التقدم ${esc(p.progress_percent || 0)}%</span>
+      ${p.deadline ? `<span>الموعد النهائي: ${esc(fmtDateOnly(p.deadline))}</span>` : ''}
+      ${warrantyEnd ? `<span>الضمان حتى: ${esc(fmtDateOnly(warrantyEnd))}</span>` : '<span>الضمان: غير محدد</span>'}
+      <span>الدعم: ${support ? 'مفعّل' : 'غير مفعّل'}</span>
+      <span style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-icon" data-cw-act="open-portal">رابط العميل</button>
+        <button type="button" class="btn-icon" data-cw-act="goto-tab" data-cw-goto="access">روابط الوصول</button>
+        <button type="button" class="btn-icon" data-cw-act="goto-tab" data-cw-goto="notifications">إشعار العميل</button>
+      </span>
+    </div>`;
+  }
+  function cwOverviewHTML() {
+    const groups = cwAttentionGroups();
+    const stats = Object.keys(CW_CONFIGS).map(k => {
+      const cfg = CW_CONFIGS[k];
+      const tab = Object.keys(CW_TAB_CONFIGS).find(t => CW_TAB_CONFIGS[t].includes(k));
+      const total = cwRowsOf(cfg.table).filter(r => !state.cw.projectId || String(r.project_id) === String(state.cw.projectId)).length;
+      const att = groups.filter(g => g.tab === tab).reduce((s, g) => s + g.count, 0);
+      return `<button type="button" class="cw-stat" data-cw-act="goto-tab" data-cw-goto="${esc(tab)}">
+        <div class="num">${total}</div><div class="lbl">${esc(cfg.label)}</div>
+        ${att ? `<div class="att">⚠ ${att} يحتاج انتباهك</div>` : ''}
+      </button>`;
+    }).join('');
+    const attention = groups.length
+      ? `<div class="cw-list" style="margin-bottom:18px;">${groups.map(g => `
+          <div class="attention-item"><span>${g.icon} ${g.count} ${esc(g.label)}</span>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="goto-tab" data-cw-goto="${esc(g.tab)}" data-cw-goto-status="${esc(g.status || '')}">فتح</button></div>`).join('')}</div>`
+      : '<p class="muted" style="margin-bottom:18px;">✅ لا شيء يحتاج انتباهك في مساحة العميل الآن.</p>';
+    const recentAudit = cwRowsOf('portal_audit_events')
+      .filter(r => !state.cw.projectId || String(r.project_id) === String(state.cw.projectId))
+      .slice(0, 5);
+    return `${cwProjectSummaryHTML()}
+      <div class="cw-section-head"><div><h4>يحتاج انتباهك</h4><p class="muted">تسليمات وقرارات وردود عملاء وإثباتات دفع وتذاكر دعم بانتظارك.</p></div></div>
+      ${attention}
+      <div class="cw-section-head"><div><h4>إنشاء سريع</h4></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-cw-act="create" data-cw-cfg="approvals">+ طلب اعتماد</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="create" data-cw-cfg="tasks">+ مهمة للعميل</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="create" data-cw-cfg="quotes">+ عرض سعر</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="create" data-cw-cfg="meetings">+ اجتماع</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="create" data-cw-cfg="notifications">+ إشعار</button>
+        </span>
+      </div>
+      <div class="cw-grid">${stats}</div>
+      ${recentAudit.length ? `<div class="cw-section-head" style="margin-top:20px;"><div><h4>أحدث النشاط</h4></div>
+        <button type="button" class="btn btn-outline btn-sm" data-cw-act="goto-tab" data-cw-goto="audit">سجل النشاط الكامل</button></div>
+        <div class="cw-list">${recentAudit.map(r => cwAuditRowHTML(r)).join('')}</div>` : ''}`;
+  }
+  const CW_AUDIT_LABELS = {
+    create: 'إنشاء عنصر', update: 'تعديل عنصر', delete: 'حذف عنصر', status_change: 'تغيير حالة',
+    token_generate: 'توليد رابط وصول', token_revoke: 'إلغاء رابط وصول', token_update: 'تعديل رابط وصول',
+    proof_accept: 'قبول إثبات دفع', proof_reject: 'رفض إثبات دفع', payment_created: 'إنشاء سجل دفعة',
+    notification_create: 'إنشاء إشعار', support_reply: 'رد على تذكرة دعم',
+    feedback_reply: 'رد على ملاحظة عميل', task_review: 'مراجعة تسليم مهمة',
+    project_settings: 'تحديث ضمان/دفع/دعم المشروع', client_login: 'دخول العميل',
+    client_action: 'إجراء من العميل', access: 'فتح مساحة العميل',
+  };
+  function cwAuditRowHTML(r) {
+    const actor = cwVal(r, 'actor_role') || 'admin';
+    const actorLabel = { admin: 'الإدارة', owner: 'العميل (المالك)', viewer: 'المشاهدة', finance: 'المالية', client: 'العميل', system: 'النظام' }[actor] || 'الإدارة';
+    const action = cwVal(r, 'action') || '';
+    const entity = cwVal(r, 'entity_table') || '';
+    const details = cwVal(r, 'details');
+    let detailText = '';
+    if (details && typeof details === 'object') detailText = details.title || details.status || details.label || '';
+    else if (details) detailText = String(details);
+    return `<div class="cw-audit-row">
+      <strong>${esc(CW_AUDIT_LABELS[action] || 'نشاط')}</strong>
+      <span class="pill">${esc(actorLabel)}</span>
+      ${entity ? `<span>${esc(CW_TABLE_LABELS[entity] || 'عنصر')}</span>` : ''}
+      ${cwProjectName(r) && !state.cw.projectId ? `<span dir="auto">${esc(cwProjectName(r))}</span>` : ''}
+      ${detailText ? `<span class="muted" dir="auto">${esc(detailText)}</span>` : ''}
+      <span class="muted" style="margin-inline-start:auto;">${esc(fmtDate(r.created_at))}</span>
+    </div>`;
+  }
+  function cwAuditHTML() {
+    const q = String(state.cw.q || '').trim().toLowerCase();
+    const rows = cwRowsOf('portal_audit_events').filter(r => {
+      if (state.cw.projectId && String(r.project_id) !== String(state.cw.projectId)) return false;
+      if (state.cw.status && String(cwVal(r, 'actor_role') || 'admin') !== state.cw.status) return false;
+      if (q) {
+        const hay = [cwVal(r, 'action'), CW_AUDIT_LABELS[cwVal(r, 'action')], cwVal(r, 'entity_table'),
+          CW_TABLE_LABELS[cwVal(r, 'entity_table')], cwProjectName(r), JSON.stringify(cwVal(r, 'details') || '')]
+          .join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).slice(0, 200);
+    const missing = !!(state.loadErrors && state.loadErrors.portal_audit_events);
+    return `<div class="cw-section-head"><div><h4>سجل النشاط والوصول</h4>
+      <p class="muted">من فعل ماذا ومتى في مساحة العميل. يُسجَّل نشاط الإدارة تلقائيًا عند الإنشاء والتعديل وتغيير الحالات وروابط الوصول.</p></div></div>
+      ${missing ? `<div class="seed-banner cw-warning"><strong>سجل النشاط غير مفعّل في قاعدة البيانات بعد</strong><span class="muted">نفّذ تحديث مساحة العميل ثم اضغط «تحديث البيانات».</span></div>` : ''}
+      ${rows.length ? `<div class="cw-list">${rows.map(r => cwAuditRowHTML(r)).join('')}</div>`
+        : `<div class="cw-empty"><strong>لا نشاط مسجل بعد</strong>ستظهر هنا إجراءات الإدارة والعميل على هذا المشروع.</div>`}`;
+  }
+  function cwShareText(project, title, body, link) {
+    const s = state.settings || {};
+    const studio = pick(s.site_name, 'ar') || s.studio_name || s.owner_name || 'Red1 Studio';
+    const lines = [];
+    lines.push(project && project.client_name ? `مرحبًا ${project.client_name}،` : 'مرحبًا،');
+    if (title) lines.push(title);
+    if (body) lines.push(body);
+    if (project) lines.push(`المشروع: ${projectTitle(project)}`);
+    if (link) lines.push(link);
+    lines.push(`— ${studio}`);
+    return lines.join('\n');
+  }
+  function cwWhatsAppHref(project, text) {
+    const digits = String((project && project.client_phone) || '').replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  }
+  function cwMailHref(project, title, text) {
+    const email = String((project && project.client_email) || '').trim();
+    if (!email) return '';
+    return `mailto:${email}?subject=${encodeURIComponent(title || 'تحديث على مشروعك')}&body=${encodeURIComponent(text)}`;
+  }
+  const CW_NOTIFY_TEMPLATES = [
+    ['general', 'تذكير عام', 'تذكير بخصوص مشروعك', 'نذكّرك بمتابعة آخر تحديثات مشروعك في مساحة العميل، ولا تتردد في مراسلتنا لأي استفسار.'],
+    ['approval', 'طلب اعتماد', 'طلب اعتماد بانتظار قرارك', 'أضفنا طلب اعتماد جديدًا في مساحة العميل. يرجى مراجعته واعتماده أو طلب التعديلات التي تريدها.'],
+    ['task', 'مهمة مطلوبة', 'مهمة مطلوبة منك لاستكمال المشروع', 'نحتاج منك إنجاز المهمة المضافة في مساحة العميل حتى نكمل العمل دون تأخير. شكرًا لتعاونك.'],
+    ['meeting', 'دعوة اجتماع', 'دعوة لاجتماع بخصوص مشروعك', 'اقترحنا موعد اجتماع جديدًا في مساحة العميل. يرجى تأكيد الموعد أو الاعتذار واقتراح بديل.'],
+    ['payment', 'دفعة مستحقة', 'دفعة مستحقة على مشروعك', 'يوجد قسط دفع مستحق في مساحة العميل. يمكنك الدفع عبر الرابط المرفق ثم رفع إثبات الدفع هناك.'],
+    ['delivery', 'التسليم جاهز', 'تسليم مشروعك جاهز', 'أصبحت بنود التسليم جاهزة في مساحة العميل. يرجى مراجعتها وتأكيد الاستلام.'],
+    ['support', 'رد الدعم', 'رد جديد على تذكرة الدعم', 'أضفنا ردًا جديدًا على تذكرة الدعم الخاصة بك في مساحة العميل.'],
+    ['quote', 'عرض سعر', 'عرض سعر جديد بانتظار مراجعتك', 'أضفنا عرض سعر جديدًا في مساحة العميل. يرجى مراجعة البنود والشروط وقبوله أو رفضه.'],
+  ];
+  function cwNotificationsHTML() {
+    const p = cwProject();
+    return `<div class="cw-inline-form">
+        <div class="cw-section-head" style="margin-bottom:10px;">
+          <div><h4>إشعار جديد للعميل</h4>
+          <p class="muted">${p ? 'سيظهر الإشعار داخل مساحة عميل «' + esc(projectTitle(p)) + '».' : 'اختر مشروعًا من الأعلى أولًا حتى يصل الإشعار إلى العميل الصحيح.'}
+          المشاركة عبر واتساب أو البريد تفتح التطبيق بالنص جاهزًا — لا يُرسل أي شيء تلقائيًا.</p></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="cwNotifyTemplate">قالب جاهز</label>
+            <select class="input" id="cwNotifyTemplate">${CW_NOTIFY_TEMPLATES.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></div>
+          <div class="field"><label for="cwNotifyKind">النوع</label>
+            <select class="input" id="cwNotifyKind">${CW_CONFIGS.notifications.fields.find(f => f.key === 'kind').options.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+          <div class="field full"><label for="cwNotifyTitle">عنوان الإشعار</label><input class="input" id="cwNotifyTitle"></div>
+          <div class="field full"><label for="cwNotifyBody">نص الإشعار</label><textarea class="textarea" id="cwNotifyBody" rows="3"></textarea></div>
+          <div class="field full"><label for="cwNotifyLink">رابط للمشاركة الخارجية فقط (اختياري، لا يُحفظ داخل الإشعار)</label><input class="input" id="cwNotifyLink" dir="ltr" placeholder="https://…"></div>
+        </div>
+        <div class="cw-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-cw-act="notify-save">حفظ الإشعار في مساحة العميل</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="notify-share-wa">مشاركة واتساب</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="notify-share-mail">مشاركة بالبريد</button>
+          <button type="button" class="btn btn-outline btn-sm" data-cw-act="notify-copy">نسخ النص</button>
+        </div>
+        ${p && !p.client_phone ? '<p class="muted" style="font-size:12.5px;margin-top:10px;">لا يوجد رقم هاتف للعميل في بيانات المشروع — أضفه من محرر المشروع لتفعيل مشاركة واتساب.</p>' : ''}
+        ${p && !p.client_email ? '<p class="muted" style="font-size:12.5px;margin-top:6px;">لا يوجد بريد للعميل في بيانات المشروع — أضفه من محرر المشروع لتفعيل المشاركة بالبريد.</p>' : ''}
+      </div>
+      ${cwSectionHTML('notifications')}`;
+  }
+  function cwDeliverySettingsHTML() {
+    const p = cwProject();
+    if (!p) {
+      return `<div class="seed-banner cw-warning"><strong>اختر مشروعًا لإدارة ضمانه ودعمه</strong>
+        <span class="muted">بنود التسليم أدناه تعرض كل المشاريع، لكن إعدادات الضمان ورابط الدفع والدعم تُضبط لكل مشروع على حدة.</span></div>`;
+    }
+    const ws = cwVal(p, 'warranty_start_at') || '';
+    const we = cwVal(p, 'warranty_end_at') || '';
+    const pay = cwVal(p, 'payment_link') || '';
+    const support = !!cwVal(p, 'support_enabled');
+    return `<div class="cw-inline-form">
+      <div class="cw-section-head" style="margin-bottom:10px;">
+        <div><h4>الضمان والدفع والدعم — ${esc(projectTitle(p))}</h4>
+        <p class="muted">تظهر هذه الإعدادات للعميل في مساحته: مدة الضمان، رابط دفع عام للمشروع، وإتاحة تذاكر الدعم.</p></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="cwWarrantyStart">بداية الضمان</label><input class="input" id="cwWarrantyStart" type="date" value="${esc(String(ws).slice(0, 10))}"></div>
+        <div class="field"><label for="cwWarrantyEnd">نهاية الضمان</label><input class="input" id="cwWarrantyEnd" type="date" value="${esc(String(we).slice(0, 10))}"></div>
+        <div class="field full"><label for="cwProjectPaymentLink">رابط دفع المشروع</label><input class="input" id="cwProjectPaymentLink" dir="ltr" placeholder="https://…" value="${esc(pay)}"></div>
+        <div class="field full"><label class="cw-checkline"><input type="checkbox" id="cwSupportEnabled" ${support ? 'checked' : ''}> تفعيل الدعم الفني لهذا المشروع (يستطيع العميل فتح تذاكر دعم)</label></div>
+      </div>
+      <div class="cw-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-cw-act="project-settings-save">حفظ إعدادات الضمان والدفع والدعم</button>
+        ${pay && cwIsUrl(pay) ? `<a class="btn-icon" href="${esc(pay)}" target="_blank" rel="noopener">فتح رابط الدفع</a>` : ''}
+      </div>
+    </div>`;
+  }
+  const CW_ROLE_LABELS = { owner: 'المالك (كل الصلاحيات)', viewer: 'مشاهدة فقط', finance: 'المالية فقط' };
+  function cwTokenStatus(tk) {
+    if (tk.revoked_at) return 'revoked';
+    if (tk.expires_at && new Date(tk.expires_at) <= new Date()) return 'expired';
+    return 'active';
+  }
+  function cwAccessHTML() {
+    const p = cwProject();
+    const q = String(state.cw.q || '').trim().toLowerCase();
+    const tokens = (state.portalTokens || []).filter(tk => {
+      if (state.cw.projectId && String(tk.project_id) !== String(state.cw.projectId)) return false;
+      if (state.cw.status && cwTokenStatus(tk) !== state.cw.status) return false;
+      if (q) {
+        const hay = [cwVal(tk, 'label'), CW_ROLE_LABELS[cwVal(tk, 'role')], cwProjectName(tk)].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const last = state.lastGeneratedLink;
+    const lastProject = last ? projectById(last.projectId) : null;
+    const showLast = last && (!state.cw.projectId || String(last.projectId) === String(state.cw.projectId));
+    const shareText = showLast ? cwShareText(lastProject, 'رابط مساحة العميل الخاصة بمشروعك', 'تابع تقدم مشروعك واعتماداتك ودفعاتك من هذا الرابط السري. لا تشاركه مع أي شخص آخر.', last.url) : '';
+    return `<div class="cw-inline-form">
+        <div class="cw-section-head" style="margin-bottom:10px;">
+          <div><h4>توليد رابط وصول جديد</h4>
+          <p class="muted">يمكن أن توجد عدة روابط نشطة للمشروع نفسه (للمالك والمشاهدة والمالية). الرابط نفسه هو المفتاح، ويمكن حمايته برقم سري إضافي. انسخ الرابط فور توليده — لا يُحفظ بصيغة قابلة للقراءة.</p></div>
+        </div>
+        <div class="form-grid">
+          ${p ? '' : `<div class="field"><label for="cwTokenProject">المشروع</label>
+            <select class="input" id="cwTokenProject"><option value="">— اختر مشروعًا —</option>
+            ${state.projects.map(pr => `<option value="${esc(pr.id)}">${esc(projectTitle(pr))}${pr.client_name ? ' — ' + esc(pr.client_name) : ''}</option>`).join('')}</select></div>`}
+          <div class="field"><label for="cwTokenLabel">اسم الرابط (لمن هذا الرابط؟)</label><input class="input" id="cwTokenLabel" placeholder="مثال: صاحب الشركة"></div>
+          <div class="field"><label for="cwTokenRole">صلاحية الرابط</label>
+            <select class="input" id="cwTokenRole">${Object.entries(CW_ROLE_LABELS).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+          <div class="field"><label for="cwTokenPin">رقم سري إضافي (اختياري، 4–10 أرقام)</label><input class="input" id="cwTokenPin" inputmode="numeric" autocomplete="off" placeholder="اتركه فارغًا دون رقم سري" dir="ltr"></div>
+          <div class="field"><label for="cwTokenExpiry">انتهاء الصلاحية</label>
+            <select class="input" id="cwTokenExpiry"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="365">365 يومًا</option><option value="0">لا ينتهي أبدًا</option></select></div>
+          <div class="field full"><label class="cw-checkline"><input type="checkbox" id="cwTokenReplace"> إلغاء كل الروابط النشطة الأخرى لهذا المشروع عند توليد هذا الرابط</label></div>
+        </div>
+        <div class="cw-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-cw-act="token-generate">توليد رابط الوصول</button>
+        </div>
+        ${showLast ? `<div class="cw-note ok" style="margin-top:14px;">
+          <strong>رابط جديد${last.label ? ' — ' + esc(last.label) : ''} (${esc(CW_ROLE_LABELS[last.role] || CW_ROLE_LABELS.owner)}):</strong>
+          انسخه الآن وشاركه مع العميل. لن يظهر مرة أخرى.
+          <div class="portal-link-row" style="margin-top:10px;">
+            <input class="input" id="cwLastLink" readonly value="${esc(last.url)}">
+            <button type="button" class="btn btn-outline btn-sm" data-cw-act="copy-last-link">نسخ الرابط</button>
+            <a class="btn btn-primary btn-sm" href="${esc(last.url)}" target="_blank" rel="noopener">فتح مساحة العميل</a>
+          </div>
+          <div class="cw-actions">
+            ${lastProject && lastProject.client_phone ? `<a class="btn-icon" href="${esc(cwWhatsAppHref(lastProject, shareText))}" target="_blank" rel="noopener">مشاركة واتساب</a>` : ''}
+            ${lastProject && lastProject.client_email ? `<a class="btn-icon" href="${esc(cwMailHref(lastProject, 'رابط مساحة العميل — ' + projectTitle(lastProject), shareText))}">مشاركة بالبريد</a>` : ''}
+          </div>
+        </div>` : ''}
+      </div>
+      <div class="cw-section-head"><div><h4>روابط الوصول ${p ? '— ' + esc(projectTitle(p)) : '(كل المشاريع)'}</h4>
+      <p class="muted">عدّل الاسم والصلاحية والانتهاء والرقم السري، أو ألغِ أي رابط فورًا.</p></div></div>
+      ${tokens.length ? `<div class="cw-list">${tokens.map(tk => {
+        const st = cwTokenStatus(tk);
+        const stLabel = { active: 'نشط', expired: 'منتهي الصلاحية', revoked: 'ملغي' }[st];
+        const isLast = last && String(last.tokenId || '') === String(tk.id);
+        return `<article class="cw-card">
+          <div class="cw-card-head"><strong dir="auto">${esc(cwVal(tk, 'label') || 'رابط دون اسم')}</strong>
+            ${cwStatusPill(stLabel, st === 'active' ? 'approved' : st === 'expired' ? 'pending' : 'cancelled')}</div>
+          <div class="cw-meta">
+            ${!state.cw.projectId && cwProjectName(tk) ? `<span dir="auto">المشروع: ${esc(cwProjectName(tk))}</span>` : ''}
+            <span>الصلاحية: ${esc(CW_ROLE_LABELS[cwVal(tk, 'role')] || CW_ROLE_LABELS.owner)}</span>
+            <span>${cwVal(tk, 'pin_hash') ? '🔒 محمي برقم سري' : 'دون رقم سري'}</span>
+            <span>أُنشئ: ${esc(fmtDate(tk.created_at))}</span>
+            <span>${tk.expires_at ? 'ينتهي: ' + esc(fmtDate(tk.expires_at)) : 'لا ينتهي'}</span>
+            ${tk.last_accessed_at ? `<span>آخر دخول: ${esc(fmtDate(tk.last_accessed_at))}</span>` : '<span>لم يدخل العميل بعد</span>'}
+            ${tk.revoked_at ? `<span>أُلغي: ${esc(fmtDate(tk.revoked_at))}</span>` : ''}
+          </div>
+          <div class="cw-actions">
+            ${isLast ? '<button type="button" class="btn-icon" data-cw-act="copy-last-link">نسخ الرابط</button>' : ''}
+            <button type="button" class="btn-icon" data-cw-act="token-edit" data-cw-id="${esc(tk.id)}">تعديل الاسم والصلاحية والرقم السري</button>
+            ${st === 'active' ? `<button type="button" class="btn-icon danger" data-cw-act="token-revoke" data-cw-id="${esc(tk.id)}">إلغاء الرابط</button>` : ''}
+          </div>
+        </article>`;
+      }).join('')}</div>`
+      : `<div class="cw-empty"><strong>لا توجد روابط وصول بعد</strong>ولّد أول رابط من النموذج أعلاه وشاركه مع العميل.</div>`}`;
+  }
+  function renderClientWorkspace() {
+    const root = document.getElementById('cwContent');
+    if (!root) return;
+    cwRenderProjectOptions();
+    cwRenderTabs();
+    cwRenderStatusFilter();
+    cwUpdateBadge();
+    const warnBox = document.getElementById('cwWarning');
+    if (warnBox) {
+      const missing = cwMissingTables();
+      warnBox.innerHTML = missing.length && state.cw.loaded
+        ? `<div class="seed-banner cw-warning"><strong>بعض أقسام مساحة العميل غير مفعّلة في قاعدة البيانات بعد (${missing.length})</strong>
+           <span class="muted">الأقسام المتأثرة: ${esc(missing.map(t => CW_TABLE_LABELS[t] || t).join('، '))}. نفّذ تحديث مساحة العميل في قاعدة البيانات ثم اضغط «تحديث البيانات». بقية لوحة التحكم تعمل كالمعتاد ولن تُفقد أي بيانات.</span></div>`
+        : '';
+    }
+    const tab = state.cw.tab;
+    if (!state.cw.loaded) { root.innerHTML = '<p class="muted">جارٍ تحميل مساحة العميل…</p>'; return; }
+    if (tab === 'overview') root.innerHTML = cwOverviewHTML();
+    else if (tab === 'notifications') { root.innerHTML = cwNotificationsHTML(); cwFillNotifyTemplate(); }
+    else if (tab === 'access') root.innerHTML = cwAccessHTML();
+    else if (tab === 'audit') root.innerHTML = cwAuditHTML();
+    else if (tab === 'delivery') root.innerHTML = cwDeliverySettingsHTML() + cwSectionHTML('delivery');
+    else if (tab === 'payments') root.innerHTML = cwSectionHTML('installments') + '<div style="height:22px;"></div>' + cwSectionHTML('proofs');
+    else if (CW_TAB_CONFIGS[tab]) root.innerHTML = CW_TAB_CONFIGS[tab].map(k => cwSectionHTML(k)).join('');
+    else root.innerHTML = cwOverviewHTML();
+  }
+  function cwFillNotifyTemplate() {
+    const sel = document.getElementById('cwNotifyTemplate');
+    if (!sel) return;
+    const tpl = CW_NOTIFY_TEMPLATES.find(t => t[0] === sel.value) || CW_NOTIFY_TEMPLATES[0];
+    const title = document.getElementById('cwNotifyTitle');
+    const body = document.getElementById('cwNotifyBody');
+    const kind = document.getElementById('cwNotifyKind');
+    if (title && !title.value) title.value = tpl[2];
+    if (body && !body.value) body.value = tpl[3];
+    if (kind) kind.value = tpl[0];
+  }
+  function openClientWorkspace(projectId, tab, status) {
+    if (projectId) state.cw.projectId = String(projectId);
+    if (tab) state.cw.tab = tab;
+    if (status !== undefined) state.cw.status = status || '';
+    switchView('workspace');
+  }
+
+  function cwFieldHTML(cfg, field, row, projectId) {
+    const id = 'cw_f_' + field.key;
+    let value = row ? cwVal(row, field.key, field.aliases) : undefined;
+    if (field.virtual && cfg.fillVirtual && row) value = cfg.fillVirtual(row)[field.key];
+    if (value === undefined || value === null) {
+      if (field.key === 'status') value = cfg.defaultStatus || '';
+      else if (field.key === 'currency') {
+        const p = projectId ? projectById(projectId) : cwProject();
+        value = (p && p.currency) || (state.settings && state.settings.default_currency) || 'DZD';
+      } else if (field.key === 'audience') value = 'client';
+      else if (field.key === 'priority') value = 'normal';
+      else if (field.key === 'quote_currency') { const p2 = projectId ? projectById(projectId) : cwProject(); value = (p2 && p2.currency) || (state.settings && state.settings.default_currency) || 'DZD'; }
+      else value = '';
+    }
+    const label = `<label for="${id}">${esc(field.label)}${field.required ? ' *' : ''}</label>`;
+    const hint = field.hint ? `<div class="field-hint">${esc(field.hint)}</div>` : '';
+    let control = '';
+    if (field.type === 'textarea') {
+      control = `<textarea class="textarea" id="${id}" rows="${field.rows || 3}" placeholder="${esc(field.placeholder || '')}">${esc(value)}</textarea>`;
+    } else if (field.type === 'select' || field.statusField) {
+      const options = field.statusField ? Object.entries(cfg.statuses || {}) : (field.options || []);
+      control = `<select class="input" id="${id}">${options.map(([v, l]) => `<option value="${esc(v)}" ${String(value) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    } else if (field.type === 'currency') {
+      control = `<select class="input" id="${id}">${currencyOptionsHtml(value)}</select>`;
+    } else if (field.type === 'invoice') {
+      const invoices = state.invoices.filter(inv => !projectId || !inv.project_id || String(inv.project_id) === String(projectId));
+      control = `<select class="input" id="${id}"><option value="">— دون فاتورة —</option>${invoices.map(inv =>
+        `<option value="${esc(inv.id)}" ${String(value) === String(inv.id) ? 'selected' : ''}>${esc(inv.number || 'فاتورة')} — ${esc(inv.client_name || '')} (المتبقي ${esc(fmtMoney(invRemaining(inv), inv.currency))})</option>`).join('')}</select>`;
+    } else if (field.type === 'installment') {
+      const list = cwRowsOf('payment_installments').filter(r => !projectId || String(r.project_id) === String(projectId));
+      control = `<select class="input" id="${id}"><option value="">— دون قسط —</option>${list.map(r =>
+        `<option value="${esc(r.id)}" ${String(value) === String(r.id) ? 'selected' : ''}>${esc(cwTitle(CW_CONFIGS.installments, r))} — ${esc(fmtMoney(cwVal(r, 'amount') || 0, cwVal(r, 'currency')))}</option>`).join('')}</select>`;
+    } else if (field.type === 'checkbox') {
+      control = `<label class="cw-checkline"><input type="checkbox" id="${id}" ${value ? 'checked' : ''}> ${esc(field.label)}</label>`;
+      return `<div class="field ${field.full ? 'full' : ''}">${control}${hint}</div>`;
+    } else if (field.type === 'date') {
+      control = `<input class="input" id="${id}" type="date" value="${esc(String(value).slice(0, 10))}">`;
+    } else if (field.type === 'datetime') {
+      control = `<input class="input" id="${id}" type="datetime-local" value="${esc(cwDateTimeInput(value))}">`;
+    } else if (field.type === 'number' || field.type === 'money') {
+      control = `<input class="input" id="${id}" type="number" step="${field.step || (field.type === 'money' ? '0.01' : '1')}" ${field.min !== undefined ? `min="${field.min}"` : ''} ${field.max !== undefined ? `max="${field.max}"` : ''} value="${esc(value)}" placeholder="${esc(field.placeholder || '')}">`;
+    } else {
+      control = `<input class="input" id="${id}" type="${field.type === 'url' ? 'url' : 'text'}" value="${esc(value)}" placeholder="${esc(field.placeholder || '')}" ${field.dir ? `dir="${field.dir}"` : ''}>`;
+    }
+    return `<div class="field ${field.full ? 'full' : ''}">${label}${control}${hint}</div>`;
+  }
+  function openCwForm(cfgKey, row, presetProjectId) {
+    const cfg = CW_CONFIGS[cfgKey];
+    if (!cfg) return;
+    if (blockIfPreview('projects')) return;
+    const isEdit = !!row;
+    const projectId = (row && row.project_id) || presetProjectId || state.cw.projectId || '';
+    const missing = !!(state.loadErrors && state.loadErrors[cfg.table]);
+    openModal((isEdit ? 'تعديل ' : 'إنشاء ') + cfg.singular, `
+      ${missing ? `<div class="seed-banner cw-warning"><strong>هذا القسم غير مفعّل في قاعدة البيانات بعد</strong><span class="muted">قد لا يُحفظ هذا العنصر قبل تنفيذ تحديث مساحة العميل في قاعدة البيانات.</span></div>` : ''}
+      <div class="form-grid">
+        <div class="field full"><label for="cw_f_project">المشروع *</label>
+          <select class="input" id="cw_f_project"><option value="">— اختر مشروعًا —</option>
+          ${state.projects.map(p => `<option value="${esc(p.id)}" ${String(projectId) === String(p.id) ? 'selected' : ''}>${esc(projectTitle(p))}${p.client_name ? ' — ' + esc(p.client_name) : ''}</option>`).join('')}
+          </select></div>
+        ${cfg.fields.map(f => cwFieldHTML(cfg, f, row, projectId)).join('')}
+      </div>
+      <div id="cw_form_status" class="form-status cw-form-status"></div>
+    `, `<button type="button" class="btn btn-outline" id="cw_form_cancel">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="cw_form_save">${isEdit ? 'حفظ التغييرات' : 'إنشاء وإظهار للعميل'}</button>`);
+    const setStatus = (kind, msg) => {
+      const box = document.getElementById('cw_form_status');
+      if (box) { box.className = 'form-status cw-form-status show ' + kind; box.textContent = msg; }
+    };
+    document.getElementById('cw_form_cancel').addEventListener('click', closeModal);
+    document.getElementById('cw_form_save').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const pid = val('cw_f_project');
+      if (!pid) { setStatus('error', 'اختر المشروع أولًا.'); return; }
+      const vals = {};
+      const payload = { project_id: pid };
+      for (const field of cfg.fields) {
+        const el = document.getElementById('cw_f_' + field.key);
+        if (!el) continue;
+        let v = field.type === 'checkbox' ? !!el.checked : String(el.value ?? '').trim();
+        vals[field.key] = v;
+        if (field.virtual) continue;
+        if (field.type === 'number' || field.type === 'money') v = v === '' ? null : Number(v);
+        else if (field.type === 'datetime') v = v ? new Date(v).toISOString() : null;
+        else if (field.type === 'date') v = v || null;
+        else if ((field.key === 'invoice_id' || field.key === 'installment_id') && !v) v = null;
+        payload[field.key] = v;
+      }
+      for (const field of cfg.fields) {
+        if (!field.required || field.virtual) continue;
+        const v = payload[field.key];
+        if (v === null || v === undefined || v === '') { setStatus('error', 'الحقل المطلوب ناقص: ' + field.label + '.'); return; }
+        if ((field.type === 'number' || field.type === 'money') && !Number.isFinite(Number(v))) { setStatus('error', 'قيمة غير صحيحة في: ' + field.label + '.'); return; }
+      }
+      for (const field of cfg.fields) {
+        if (field.type === 'url' && payload[field.key] && !cwIsUrl(payload[field.key])) {
+          setStatus('error', 'الرابط غير صحيح في: ' + field.label + '. يجب أن يبدأ بـ https://'); return;
+        }
+        if ((field.type === 'money' || field.type === 'number') && payload[field.key] !== null && payload[field.key] !== undefined
+            && field.min !== undefined && Number(payload[field.key]) < field.min) {
+          setStatus('error', 'القيمة في «' + field.label + '» لا يمكن أن تقل عن ' + field.min + '.'); return;
+        }
+      }
+      let finalPayload = payload;
+      try { if (cfg.transform) finalPayload = cfg.transform({ ...payload }, row, vals) || payload; }
+      catch (err) { setStatus('error', localizeMessage(err.message || err)); return; }
+      if (cfg.validate) {
+        const err = cfg.validate(finalPayload, row);
+        if (err) { setStatus('error', err); return; }
+      }
+      if (!canWrite()) { setStatus('error', 'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.'); return; }
+      btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+      try {
+        const dbPayload = cwPayload(cfg.table, finalPayload, row, cfg.fields);
+        const saved = isEdit ? await DB.update(cfg.table, row.id, dbPayload) : await DB.insert(cfg.table, dbPayload);
+        await cwReloadTable(cfg.table);
+        const savedRow = (saved && saved.id ? cwRowsOf(cfg.table).find(r => String(r.id) === String(saved.id)) : null) || saved || { ...row, ...finalPayload };
+        if (cfg.afterSave) {
+          try { await cfg.afterSave(savedRow, vals, !isEdit); }
+          catch (e) { console.warn('إجراء إضافي بعد الحفظ لم يكتمل:', e && e.message); }
+        }
+        const shouldNotify = cfg.notifyTitle && cfg.notifyTitle(savedRow, !isEdit)
+          && (isEdit ? (cfg.notifyWhen ? cfg.notifyWhen(savedRow, false, row) : true)
+                     : (cfg.notifyOnCreate !== false && (!cfg.notifyWhen || cfg.notifyWhen(savedRow, true, null))));
+        if (shouldNotify) {
+          await cwNotifyClient(pid, cfg.notifyTitle(savedRow, !isEdit),
+            `${cfg.singular}: ${cwTitle(cfg, savedRow)} — الحالة: ${cwStatusLabel(cfg, savedRow)}`, cfgKey, savedRow && savedRow.id);
+        }
+        await cwAudit(pid, isEdit ? 'update' : 'create', cfg.table, savedRow && savedRow.id,
+          { title: cwTitle(cfg, savedRow), status: cwNormStatus(cfg, savedRow) });
+        closeModal();
+        renderClientWorkspace();
+        renderDaily();
+        const dropped = DB.enabled && saved && typeof saved === 'object'
+          ? Object.keys(dbPayload).filter(k => !(k in saved)) : [];
+        if (dropped.length) {
+          showGlobalStatus('error', 'تم الحفظ، لكن بعض الحقول لم تُحفظ لأن تحديث قاعدة البيانات لم يُنفّذ بعد. نفّذ تحديث مساحة العميل ثم عدّل العنصر من جديد.');
+        } else {
+          showGlobalStatus('success', isEdit ? 'تم حفظ التغييرات.' : 'تم إنشاء العنصر وسيظهر للعميل في مساحته.');
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus('error', cwErrorText(err, cfg));
+        btn.disabled = false; btn.textContent = isEdit ? 'حفظ التغييرات' : 'إنشاء وإظهار للعميل';
+      }
+    });
+  }
+  function cwErrorText(err, cfg) {
+    const msg = String((err && err.message) || err || '');
+    if (/relation|does not exist|schema cache|could not find the table/i.test(msg)) {
+      return 'هذا القسم غير مفعّل في قاعدة البيانات بعد. نفّذ تحديث مساحة العميل في قاعدة البيانات ثم حاول من جديد.';
+    }
+    if (/duplicate key|unique constraint|already exists/i.test(msg)) {
+      return 'يوجد عنصر مكرر يمنع الحفظ. راجع العناصر الموجودة ثم حاول من جديد.';
+    }
+    return localizeMessage(msg);
+  }
+  async function cwApplyPatch(cfgKey, row, patch, opts) {
+    const cfg = CW_CONFIGS[cfgKey];
+    const options = opts || {};
+    const dbPatch = cwPayload(cfg.table, patch, row, cfg.fields);
+    const saved = await DB.update(cfg.table, row.id, dbPatch);
+    await cwReloadTable(cfg.table);
+    const savedRow = cwRowsOf(cfg.table).find(r => String(r.id) === String(row.id)) || saved || { ...row, ...patch };
+    if (options.notify !== false && cfg.notifyTitle && cfg.notifyTitle(savedRow, false)) {
+      await cwNotifyClient(savedRow.project_id || row.project_id, cfg.notifyTitle(savedRow, false),
+        options.notifyBody || `${cfg.singular}: ${cwTitle(cfg, savedRow)} — الحالة: ${cwStatusLabel(cfg, savedRow)}`, cfgKey, row.id);
+    }
+    await cwAudit(savedRow.project_id || row.project_id, options.auditAction || 'status_change', cfg.table, row.id,
+      { title: cwTitle(cfg, savedRow), status: cwNormStatus(cfg, savedRow), ...(options.auditDetails || {}) });
+    renderClientWorkspace();
+    renderDaily();
+    return savedRow;
+  }
+  async function cwDeleteRow(cfgKey, row) {
+    const cfg = CW_CONFIGS[cfgKey];
+    if (!(await confirmDialog(`حذف «${cwTitle(cfg, row)}» نهائيًا؟ لن يظهر للعميل بعد الآن ولا يمكن التراجع.`, 'حذف'))) return;
+    try {
+      await DB.remove(cfg.table, row.id);
+      await cwReloadTable(cfg.table);
+      await cwAudit(row.project_id, 'delete', cfg.table, row.id, { title: cwTitle(cfg, row) });
+      renderClientWorkspace();
+      renderDaily();
+      showGlobalStatus('success', 'تم حذف العنصر.');
+    } catch (err) {
+      console.error(err);
+      showGlobalStatus('error', cwErrorText(err, cfg));
+    }
+  }
+  async function cwCopyText(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showGlobalStatus('success', successMsg || 'تم النسخ.');
+    } catch (e) {
+      showGlobalStatus('error', 'فشل النسخ. انسخ النص يدويًا.');
+    }
+  }
+
+  async function cwHandleCustomAction(cfgKey, row, act, btn) {
+    const cfg = CW_CONFIGS[cfgKey];
+    try {
+      if (act === 'status') {
+        const next = btn.dataset.cwStatus;
+        const quick = (cfg.quick ? cfg.quick(row) : []).find(a => a.act === 'status' && a.status === next);
+        if (quick && quick.confirm && !(await confirmDialog(quick.confirm, 'تأكيد'))) return;
+        const patch = { status: next, ...((quick && quick.patch) || {}) };
+        if (cfgKey === 'approvals' && ['approved', 'changes_requested', 'rejected'].includes(next) && !patch.decided_at) patch.decided_at = new Date().toISOString();
+        if (cfgKey === 'meetings' && ['confirmed', 'reschedule_requested'].includes(next) && !patch.responded_at) patch.responded_at = new Date().toISOString();
+        await cwApplyPatch(cfgKey, row, patch);
+        showGlobalStatus('success', 'تم تحديث الحالة إلى: ' + (cfg.statuses[next] || next) + '.');
+        return;
+      }
+      if (act === 'copy-link') { await cwCopyText(btn.dataset.cwLink || '', 'تم نسخ رابط الدفع.'); return; }
+      if (act === 'task-accept') {
+        if (!(await confirmDialog('قبول تسليم العميل لهذه المهمة؟', 'قبول التسليم'))) return;
+        await cwApplyPatch(cfgKey, row, { status: 'accepted', reviewed_at: new Date().toISOString() },
+          { auditAction: 'task_review', notifyBody: `تم قبول تسليمك للمهمة: ${cwTitle(cfg, row)}. شكرًا لك.` });
+        showGlobalStatus('success', 'تم قبول تسليم المهمة.');
+        return;
+      }
+      if (act === 'task-redo') {
+        const feedback = await promptDialog('اكتب ما يجب على العميل تصحيحه أو إعادة تسليمه:', 'طلب إعادة التسليم');
+        if (!feedback) return;
+        await cwApplyPatch(cfgKey, row, { status: 'redo', review_note: feedback, reviewed_at: new Date().toISOString() },
+          { auditAction: 'task_review', notifyBody: `نحتاج إعادة تسليم المهمة: ${cwTitle(cfg, row)}. ملاحظتنا: ${feedback}` });
+        showGlobalStatus('success', 'تم طلب إعادة التسليم مع ملاحظتك.');
+        return;
+      }
+      if (act === 'feedback-reply') {
+        const reply = await promptDialog('اكتب ردّك على ملاحظة العميل:', 'الرد على العميل');
+        if (!reply) return;
+        const replyRow = await DB.insert('feedback_comments', {
+          project_id: row.project_id, parent_id: row.id,
+          preview_version: cwVal(row, 'preview_version') || '',
+          screen_label: cwVal(row, 'screen_label') || '',
+          author_role: 'admin', body: reply, status: 'resolved',
+        });
+        await cwReloadTable('feedback_comments');
+        const nextStatus = cwNormStatus(cfg, row) === 'new' ? 'in_progress' : cwNormStatus(cfg, row);
+        if (nextStatus !== cwNormStatus(cfg, row)) {
+          await cwApplyPatch(cfgKey, row, { status: nextStatus },
+            { auditAction: 'feedback_reply', notifyBody: `ردّنا على ملاحظتك: ${reply}` });
+        } else {
+          await cwNotifyClient(row.project_id, 'رد جديد على ملاحظتك', reply, 'feedback', row.id);
+          await cwAudit(row.project_id, 'feedback_reply', 'feedback_comments', replyRow && replyRow.id,
+            { title: cwTitle(cfg, row) });
+          renderClientWorkspace();
+        }
+        showGlobalStatus('success', 'تم حفظ الرد وسيظهر للعميل.');
+        return;
+      }
+      if (act === 'change-quote') {
+        if (Number(cwVal(row, 'quote_amount')) > 0) {
+          if (!(await confirmDialog(`إرسال التسعيرة (${fmtMoney(cwVal(row, 'quote_amount'), cwVal(row, 'quote_currency'))}) إلى العميل؟`, 'إرسال التسعيرة'))) return;
+          await cwApplyPatch(cfgKey, row, { status: 'quoted', quoted_at: new Date().toISOString() },
+            { notifyBody: `تسعيرة طلب التعديل «${cwTitle(cfg, row)}»: ${fmtMoney(cwVal(row, 'quote_amount'), cwVal(row, 'quote_currency'))}${cwVal(row, 'quote_days') ? ' خلال ' + cwVal(row, 'quote_days') + ' يوم' : ''}.` });
+          showGlobalStatus('success', 'تم إرسال التسعيرة إلى العميل.');
+        } else {
+          openCwForm(cfgKey, row);
+          showGlobalStatus('', 'أدخل مبلغ التسعيرة ومدتها وملاحظتها، وغيّر الحالة إلى «تم التسعير» ثم احفظ.');
+        }
+        return;
+      }
+      if (act === 'installment-paid') {
+        if (!(await confirmDialog(`تعليم قسط «${cwTitle(cfg, row)}» (${fmtMoney(cwVal(row, 'amount') || 0, cwVal(row, 'currency'))}) كمدفوع؟ هذا يحدّث حالة القسط فقط ولا ينشئ سجل دفعة في المالية.`, 'تعليم كمدفوع'))) return;
+        await cwApplyPatch(cfgKey, row, { status: 'paid', paid_at: new Date().toISOString() },
+          { notifyBody: `تم تسجيل قسط «${cwTitle(cfg, row)}» كمدفوع. شكرًا لك.` });
+        showGlobalStatus('success', 'تم تعليم القسط كمدفوع.');
+        return;
+      }
+      if (act === 'proof-accept') { openCwProofAccept(row); return; }
+      if (act === 'proof-reject') {
+        const reason = await promptDialog('سبب رفض إثبات الدفع (سيظهر للعميل):', 'رفض إثبات الدفع');
+        if (!reason) return;
+        await cwApplyPatch(cfgKey, row, { status: 'rejected', review_note: reason, reviewed_at: new Date().toISOString() },
+          { auditAction: 'proof_reject', notifyBody: `لم يُقبل إثبات الدفع. السبب: ${reason}. يرجى رفع إثبات صحيح.` });
+        showGlobalStatus('success', 'تم رفض إثبات الدفع مع السبب.');
+        return;
+      }
+      if (act === 'review-approve' || act === 'review-hide') {
+        const approve = act === 'review-approve';
+        if (!approve && !(await confirmDialog('إخفاء هذا التقييم؟ لن يظهر كتقييم معتمد.', 'إخفاء'))) return;
+        const patch = { status: approve ? 'approved' : 'hidden' };
+        await cwApplyPatch(cfgKey, row, patch, { notify: approve, notifyBody: 'شكرًا لتقييمك، تم اعتماده.' });
+        showGlobalStatus('success', approve ? 'تم اعتماد التقييم وإظهاره.' : 'تم إخفاء التقييم.');
+        return;
+      }
+      if (act === 'notification-read') {
+        const read = !!cwVal(row, 'read_at');
+        await cwApplyPatch(cfgKey, row, { read_at: read ? null : new Date().toISOString() },
+          { notify: false, auditAction: 'update' });
+        showGlobalStatus('success', read ? 'تم تعليم الإشعار كغير مقروء.' : 'تم تعليم الإشعار كمقروء.');
+        return;
+      }
+      if (act.startsWith('notification-share') || act === 'notification-copy') {
+        const project = projectById(row.project_id);
+        const text = cwShareText(project, cwTitle(cfg, row), cwBody(cfg, row), '');
+        if (act === 'notification-copy') { await cwCopyText(text, 'تم نسخ نص الإشعار.'); return; }
+        const href = act === 'notification-share-wa' ? cwWhatsAppHref(project, text) : cwMailHref(project, cwTitle(cfg, row), text);
+        if (!href) {
+          showGlobalStatus('error', act === 'notification-share-wa'
+            ? 'لا يوجد رقم هاتف للعميل في بيانات المشروع. أضفه من محرر المشروع أولًا.'
+            : 'لا يوجد بريد للعميل في بيانات المشروع. أضفه من محرر المشروع أولًا.');
+          return;
+        }
+        window.open(href, '_blank', 'noopener');
+        showGlobalStatus('', 'فُتح التطبيق بالنص جاهزًا — راجعه ثم أرسله بنفسك. لم يُرسل شيء تلقائيًا.');
+        return;
+      }
+      if (act === 'support-thread') { openCwSupportThread(row); return; }
+    } catch (err) {
+      console.error(err);
+      showGlobalStatus('error', cwErrorText(err, cfg));
+    }
+  }
+  function openCwProofAccept(row) {
+    const cfg = CW_CONFIGS.proofs;
+    const project = projectById(row.project_id);
+    const amount = Number(cwVal(row, 'amount') || 0);
+    const currency = cwVal(row, 'currency') || (project && project.currency) || 'DZD';
+    const invoices = state.invoices.filter(inv => !row.project_id || !inv.project_id || String(inv.project_id) === String(row.project_id));
+    const preselected = cwVal(row, 'invoice_id') || '';
+    openModal('قبول إثبات الدفع', `
+      <div class="stack" style="gap:14px;">
+        <div><strong dir="auto">${esc(cwTitle(cfg, row))}</strong>
+          <div class="muted">${esc(fmtMoney(amount, currency))}${cwVal(row, 'reference') ? ' · المرجع: ' + esc(cwVal(row, 'reference')) : ''}</div></div>
+        <div class="field"><label for="cwProofInvoice">الفاتورة التي تُسجَّل الدفعة عليها</label>
+          <select class="input" id="cwProofInvoice"><option value="">— دون إنشاء سجل دفعة —</option>
+          ${invoices.map(inv => `<option value="${esc(inv.id)}" ${String(preselected) === String(inv.id) ? 'selected' : ''}>${esc(inv.number || 'فاتورة')} — ${esc(inv.client_name || '')} (المتبقي ${esc(fmtMoney(invRemaining(inv), inv.currency))})</option>`).join('')}
+          </select>
+          <div class="field-hint">عند اختيار فاتورة سيُنشأ سجل دفعة واحد فقط بهذا المبلغ، مع فحص المرجع حتى لا تتكرر الدفعة إذا قُبل الإثبات من قبل.</div>
+        </div>
+        <div class="field"><label for="cwProofNote">ملاحظة المراجعة للعميل (اختياري)</label>
+          <textarea class="textarea" id="cwProofNote" rows="2" placeholder="مثال: تم استلام التحويل، شكرًا لك."></textarea></div>
+        <div id="cwProofStatus" class="form-status"></div>
+      </div>
+    `, `<button type="button" class="btn btn-outline" id="cwProofCancel">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="cwProofConfirm">قبول الإثبات</button>`);
+    document.getElementById('cwProofCancel').addEventListener('click', closeModal);
+    document.getElementById('cwProofConfirm').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const invoiceId = val('cwProofInvoice');
+      const note = val('cwProofNote').trim();
+      const setStatus = msg => {
+        const box = document.getElementById('cwProofStatus');
+        if (box) { box.className = 'form-status show error'; box.textContent = msg; }
+      };
+      if (!(amount > 0)) { setStatus('مبلغ إثبات الدفع غير صحيح. عدّل الإثبات أولًا.'); return; }
+      const inv = invoiceId ? state.invoices.find(i => String(i.id) === String(invoiceId)) : null;
+      if (invoiceId && !inv) { setStatus('اختر فاتورة صحيحة أو اختر «دون إنشاء سجل دفعة».'); return; }
+      if (inv && invDerivedStatus(inv) === 'cancelled') { setStatus('لا يمكن تسجيل دفعة على فاتورة ملغاة.'); return; }
+      if (inv && inv.currency && currency && inv.currency !== currency) {
+        setStatus('عملة الإثبات لا تطابق عملة الفاتورة (' + currencyLabel(inv.currency) + '). صحّح أحدهما أو اقبل دون إنشاء سجل دفعة.');
+        return;
+      }
+      if (inv && amount > invRemaining(inv) + 0.001) {
+        setStatus('المبلغ يتجاوز المتبقي على الفاتورة (' + fmtMoney(invRemaining(inv), inv.currency) + '). راجع الفاتورة أو اقبل الإثبات دون إنشاء سجل دفعة ثم سجّل الدفعة يدويًا.');
+        return;
+      }
+      const confirmMsg = inv
+        ? `قبول إثبات الدفع وإنشاء سجل دفعة بمبلغ ${fmtMoney(amount, currency)} على الفاتورة ${inv.number || ''}؟ إذا وُجدت دفعة بنفس المرجع فلن تُنشأ دفعة ثانية.`
+        : 'قبول إثبات الدفع دون إنشاء سجل دفعة في المالية؟';
+      if (!(await confirmDialog(confirmMsg, 'قبول الإثبات'))) return;
+      btn.disabled = true; btn.textContent = 'جارٍ القبول…';
+      try {
+        let paymentCreated = false;
+        let paymentId = null;
+        if (inv) {
+          const proofRef = String(cwVal(row, 'reference') || '').trim();
+          const paymentRef = proofRef ? 'إثبات دفع: ' + proofRef : 'إثبات دفع ' + row.id;
+          const duplicate = state.payments.some(pay => {
+            const ref = String(pay.reference || '').trim();
+            if (!ref) return false;
+            const sameInvoice = String(pay.invoice_id) === String(inv.id);
+            return ref === paymentRef || (proofRef && ref === proofRef && sameInvoice);
+          });
+          if (!duplicate) {
+            const payment = await DB.insert('payments', {
+              invoice_id: inv.id,
+              project_id: inv.project_id || row.project_id || null,
+              amount, currency,
+              paid_at: todayISO(),
+              method: 'bank',
+              reference: paymentRef,
+              note: 'سُجّلت تلقائيًا عند قبول إثبات دفع العميل.',
+            });
+            paymentCreated = true;
+            paymentId = payment && payment.id;
+            await cwAudit(row.project_id, 'payment_created', 'payments', paymentId,
+              { title: cwTitle(cfg, row), amount, invoice: inv.number || '' });
+          }
+        }
+        const patch = {
+          status: 'accepted', review_note: note, reviewed_at: new Date().toISOString(),
+          invoice_id: invoiceId || cwVal(row, 'invoice_id') || null,
+        };
+        await cwApplyPatch('proofs', row, patch, {
+          auditAction: 'proof_accept',
+          notifyBody: `تم قبول إثبات الدفع بمبلغ ${fmtMoney(amount, currency)}. شكرًا لك.${note ? ' ' + note : ''}`,
+        });
+        if (inv) { await loadFinance(); await recalcInvoiceStatus(inv.id); await loadFinance(); }
+        closeModal();
+        renderClientWorkspace();
+        showGlobalStatus('success', inv
+          ? (paymentCreated ? 'تم قبول الإثبات وإنشاء سجل الدفعة على الفاتورة.' : 'تم قبول الإثبات. وُجدت دفعة بنفس المرجع من قبل فلم تُنشأ دفعة ثانية.')
+          : 'تم قبول إثبات الدفع دون إنشاء سجل دفعة.');
+      } catch (err) {
+        console.error(err);
+        setStatus(cwErrorText(err, cfg));
+        btn.disabled = false; btn.textContent = 'قبول الإثبات';
+      }
+    });
+  }
+  function openCwSupportThread(ticket) {
+    const cfg = CW_CONFIGS.support;
+    const messages = cwRowsOf('support_messages')
+      .filter(m => String(cwVal(m, 'ticket_id')) === String(ticket.id))
+      .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+    const body = '';
+    const thread = [];
+    if (body && !messages.some(m => String(m.body || '') === String(body))) {
+      thread.push({ author_role: 'client', body, created_at: ticket.created_at });
+    }
+    thread.push(...messages);
+    openModal('تذكرة الدعم — ' + cwTitle(cfg, ticket), `
+      <div class="stack" style="gap:12px;">
+        <div class="cw-meta">
+          <span>${esc(cwStatusLabel(cfg, ticket))}</span>
+          <span>الأولوية: ${esc(cwPriorityLabel(cwVal(ticket, 'priority') || 'normal'))}</span>
+          ${cwProjectName(ticket) ? `<span dir="auto">المشروع: ${esc(cwProjectName(ticket))}</span>` : ''}
+          <span>أُنشئت: ${esc(fmtDate(ticket.created_at))}</span>
+        </div>
+        <div class="cw-thread" id="cwThread">
+          ${thread.length ? thread.map(m => {
+            const isAdmin = cwVal(m, 'author_role') === 'admin';
+            const att = cwVal(m, 'attachment_url');
+            return `<div class="cw-msg ${isAdmin ? 'admin' : 'client'}">${esc(m.body || '')}
+              ${att && cwIsUrl(att) ? `<div><a href="${esc(att)}" target="_blank" rel="noopener">فتح المرفق</a></div>` : ''}
+              <small>${isAdmin ? 'الإدارة' : 'العميل'} · ${esc(fmtDate(m.created_at))}</small></div>`;
+          }).join('') : '<p class="muted">لا رسائل في هذه التذكرة بعد.</p>'}
+        </div>
+        <div class="field"><label for="cwSupportReply">ردّك على العميل</label>
+          <textarea class="textarea" id="cwSupportReply" rows="3" placeholder="اكتب الرد الذي سيظهر للعميل في مساحته…"></textarea></div>
+        <div class="form-grid">
+          <div class="field"><label for="cwSupportAttachment">رابط مرفق (اختياري)</label>
+            <input class="input" id="cwSupportAttachment" dir="ltr" placeholder="https://…"></div>
+          <div class="field"><label for="cwSupportNextStatus">حالة التذكرة بعد الرد</label>
+            <select class="input" id="cwSupportNextStatus">
+              <option value="waiting_client" selected>بانتظار رد العميل</option>
+              <option value="in_progress">قيد المعالجة</option>
+              <option value="resolved">تم حلها</option>
+              <option value="open">مفتوحة</option>
+            </select></div>
+        </div>
+        <div id="cwSupportStatus" class="form-status"></div>
+      </div>
+    `, `<button type="button" class="btn btn-outline" id="cwSupportEdit">تعديل التذكرة</button>
+        <button type="button" class="btn btn-outline" id="cwSupportClose">إغلاق</button>
+        <button type="button" class="btn btn-primary" id="cwSupportSend">إرسال الرد للعميل</button>`);
+    const threadBox = document.getElementById('cwThread');
+    if (threadBox) threadBox.scrollTop = threadBox.scrollHeight;
+    // تعليم رسائل العميل كمقروءة عند فتح المحادثة، إن وُجدت أعمدة القراءة.
+    messages.filter(m => cwVal(m, 'author_role') !== 'admin' && 'read_at' in m && !cwVal(m, 'read_at'))
+      .forEach(m => {
+        DB.update('support_messages', m.id, { read_at: new Date().toISOString() })
+          .then(() => { m.read_at = new Date().toISOString(); })
+          .catch(() => {});
+      });
+    document.getElementById('cwSupportClose').addEventListener('click', closeModal);
+    document.getElementById('cwSupportEdit').addEventListener('click', () => openCwForm('support', ticket));
+    document.getElementById('cwSupportSend').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const reply = val('cwSupportReply').trim();
+      const attachment = val('cwSupportAttachment').trim();
+      const nextStatus = val('cwSupportNextStatus') || 'waiting_client';
+      const setStatus = msg => {
+        const box = document.getElementById('cwSupportStatus');
+        if (box) { box.className = 'form-status show error'; box.textContent = msg; }
+      };
+      if (!reply) { setStatus('اكتب الرد أولًا.'); return; }
+      if (attachment && !cwIsUrl(attachment)) { setStatus('رابط المرفق غير صحيح. يجب أن يبدأ بـ https://'); return; }
+      if (blockIfPreview('projects')) return;
+      btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+      try {
+        await DB.insert('support_messages', cwPayload('support_messages', {
+          ticket_id: ticket.id, project_id: ticket.project_id,
+          author_role: 'admin', body: reply, attachment_url: attachment || '',
+        }, null, []));
+        await cwReloadTable('support_messages');
+        await cwApplyPatch('support', ticket, { status: nextStatus, last_message_at: new Date().toISOString() }, {
+          auditAction: 'support_reply',
+          notifyBody: `رد جديد على تذكرة الدعم «${cwTitle(cfg, ticket)}»: ${reply.slice(0, 160)}`,
+        });
+        const fresh = cwRowsOf('support_tickets').find(r => String(r.id) === String(ticket.id)) || ticket;
+        openCwSupportThread(fresh);
+        showGlobalStatus('success', 'تم إرسال الرد وسيظهر للعميل في مساحته.');
+      } catch (err) {
+        console.error(err);
+        setStatus(cwErrorText(err, cfg));
+        btn.disabled = false; btn.textContent = 'إرسال الرد للعميل';
+      }
+    });
+  }
+
+  async function cwRevokeTokens(projectId, exceptId) {
+    const actives = (state.portalTokens || []).filter(tk =>
+      String(tk.project_id) === String(projectId) && !tk.revoked_at
+      && (!exceptId || String(tk.id) !== String(exceptId)));
+    for (const tk of actives) {
+      await DB.update('portal_tokens', tk.id, { revoked_at: new Date().toISOString() });
+      tk.revoked_at = new Date().toISOString();
+    }
+    if (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(projectId)
+        && (!exceptId || String(state.lastGeneratedLink.tokenId || '') !== String(exceptId))) {
+      state.lastGeneratedLink = null;
+    }
+    return actives.length;
+  }
+  // توليد رابط وصول: عدة روابط نشطة مسموحة، لكن إن منعت قاعدة البيانات
+  // ذلك بقيد «رابط نشط واحد» نعرض الاستبدال صراحة بدل الفشل الصامت.
+  async function cwGenerateToken(opts) {
+    const project = opts.project;
+    const label = String(opts.label || '').trim();
+    const role = ['owner', 'viewer', 'finance'].includes(opts.role) ? opts.role : 'owner';
+    const pin = String(opts.pin || '').trim();
+    if (pin && !/^[0-9]{4,10}$/.test(pin)) throw new Error('الرقم السري يجب أن يكون من 4 إلى 10 أرقام.');
+    const token = DB.randomToken();
+    const hash = await DB.hashToken(token);
+    const pinHash = pin ? await DB.hashToken('red1-pin:' + pin) : null;
+    const expiresAt = opts.days && Number(opts.days) > 0
+      ? new Date(Date.now() + Number(opts.days) * 86400000).toISOString() : null;
+    if (opts.replace) await cwRevokeTokens(project.id);
+    const payload = {
+      project_id: project.id, token_hash: hash, expires_at: expiresAt,
+      label, role, pin_hash: pinHash,
+    };
+    let row;
+    try {
+      row = await DB.insert('portal_tokens', cwPayload('portal_tokens', payload, null, []));
+    } catch (err) {
+      const msg = String((err && err.message) || err || '');
+      const isUnique = /duplicate key|unique constraint|already exists/i.test(msg) || String(err && err.code) === '23505';
+      const hasActive = (state.portalTokens || []).some(tk => String(tk.project_id) === String(project.id) && !tk.revoked_at);
+      if (!isUnique || !hasActive || opts.replace) throw err;
+      const ok = await confirmDialog(
+        'قاعدة البيانات الحالية تسمح برابط نشط واحد فقط لهذا المشروع. هل تريد إلغاء الرابط النشط الحالي واستبداله بهذا الرابط الجديد؟ سيفقد الرابط القديم الوصول فورًا.',
+        'استبدال الرابط الحالي');
+      if (!ok) throw new Error('تم إلغاء توليد الرابط. الرابط الحالي ما زال نشطًا.');
+      await cwRevokeTokens(project.id);
+      row = await DB.insert('portal_tokens', cwPayload('portal_tokens', payload, null, []));
+    }
+    const url = buildPortalUrl(token);
+    state.lastGeneratedLink = {
+      projectId: project.id, url, token, tokenId: row && row.id,
+      label, role, createdAt: new Date().toISOString(),
+    };
+    await cwReloadTable('portal_tokens');
+    await cwAudit(project.id, 'token_generate', 'portal_tokens', row && row.id, { label, role, pin: !!pin });
+    const dropped = [];
+    if (DB.enabled && row && typeof row === 'object') {
+      if (label && !('label' in row)) dropped.push('اسم الرابط');
+      if (!('role' in row)) dropped.push('صلاحية الرابط');
+      if (pin && !row.pin_hash) dropped.push('الرقم السري');
+    }
+    return { url, row, dropped };
+  }
+  function openCwTokenEdit(tk) {
+    const hasPin = !!cwVal(tk, 'pin_hash');
+    openModal('تعديل رابط الوصول', `
+      <div class="form-grid">
+        <div class="field full"><label for="cwTkLabel">اسم الرابط (لمن هذا الرابط؟)</label>
+          <input class="input" id="cwTkLabel" value="${esc(cwVal(tk, 'label') || '')}" placeholder="مثال: صاحب الشركة"></div>
+        <div class="field"><label for="cwTkRole">صلاحية الرابط</label>
+          <select class="input" id="cwTkRole">${Object.entries(CW_ROLE_LABELS).map(([v, l]) =>
+            `<option value="${v}" ${(cwVal(tk, 'role') || 'owner') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+        <div class="field"><label for="cwTkExpiry">ينتهي في (اتركه فارغًا لعدم الانتهاء)</label>
+          <input class="input" id="cwTkExpiry" type="date" value="${esc(String(tk.expires_at || '').slice(0, 10))}"></div>
+        <div class="field full"><label for="cwTkPin">${hasPin ? 'رقم سري جديد (اتركه فارغًا للإبقاء على الحالي)' : 'تعيين رقم سري (اختياري، 4–10 أرقام)'}</label>
+          <input class="input" id="cwTkPin" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="••••"></div>
+        ${hasPin ? `<div class="field full"><label class="cw-checkline"><input type="checkbox" id="cwTkRemovePin"> إزالة الرقم السري الحالي من هذا الرابط</label></div>` : ''}
+      </div>
+      <div id="cwTkStatus" class="form-status cw-form-status"></div>
+    `, `<button type="button" class="btn btn-outline" id="cwTkCancel">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="cwTkSave">حفظ التعديلات</button>`);
+    document.getElementById('cwTkCancel').addEventListener('click', closeModal);
+    document.getElementById('cwTkSave').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const pin = val('cwTkPin').trim();
+      const removePin = checked('cwTkRemovePin');
+      const setStatus = msg => {
+        const box = document.getElementById('cwTkStatus');
+        if (box) { box.className = 'form-status cw-form-status show error'; box.textContent = msg; }
+      };
+      if (pin && !/^[0-9]{4,10}$/.test(pin)) { setStatus('الرقم السري يجب أن يكون من 4 إلى 10 أرقام.'); return; }
+      if (pin && removePin) { setStatus('اختر إما تعيين رقم سري جديد أو إزالة الحالي، لا الاثنين.'); return; }
+      btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+      try {
+        const expiry = val('cwTkExpiry');
+        const patch = {
+          label: val('cwTkLabel').trim(),
+          role: val('cwTkRole') || 'owner',
+          expires_at: expiry ? new Date(expiry + 'T23:59:59').toISOString() : null,
+        };
+        if (pin) patch.pin_hash = await DB.hashToken('red1-pin:' + pin);
+        else if (removePin) patch.pin_hash = null;
+        const saved = await DB.update('portal_tokens', tk.id, cwPayload('portal_tokens', patch, tk, []));
+        await cwReloadTable('portal_tokens');
+        await cwAudit(tk.project_id, 'token_update', 'portal_tokens', tk.id,
+          { label: patch.label, role: patch.role, pin: pin ? 'set' : removePin ? 'removed' : 'unchanged' });
+        closeModal();
+        renderClientWorkspace();
+        const dropped = DB.enabled && saved && typeof saved === 'object'
+          ? ['label', 'role', ...(pin ? ['pin_hash'] : [])].filter(k => !(k in saved) || (k === 'pin_hash' && !saved.pin_hash))
+          : [];
+        if (dropped.length) {
+          showGlobalStatus('error', 'حُفظ الرابط، لكن اسم الرابط أو صلاحيته أو رقمه السري لم تُحفظ لأن تحديث قاعدة البيانات لم يُنفّذ بعد.');
+        } else {
+          showGlobalStatus('success', 'تم حفظ تعديلات رابط الوصول.');
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus(localizeMessage((err && err.message) || err));
+        btn.disabled = false; btn.textContent = 'حفظ التعديلات';
+      }
+    });
+  }
+  async function cwSaveProjectSettings() {
+    const p = cwProject();
+    if (!p) { showGlobalStatus('error', 'اختر مشروعًا أولًا.'); return; }
+    if (blockIfPreview('projects')) return;
+    const start = val('cwWarrantyStart');
+    const end = val('cwWarrantyEnd');
+    const pay = val('cwProjectPaymentLink').trim();
+    const support = checked('cwSupportEnabled');
+    if (start && end && end < start) { showGlobalStatus('error', 'لا يمكن أن تكون نهاية الضمان قبل بدايته.'); return; }
+    if (pay && !cwIsUrl(pay)) { showGlobalStatus('error', 'رابط دفع المشروع غير صحيح. يجب أن يبدأ بـ https://'); return; }
+    try {
+      const patch = {
+        warranty_start_date: start || null, warranty_end_date: end || null,
+        payment_link: pay, support_enabled: support,
+      };
+      const saved = await DB.update('projects', p.id, patch);
+      p.warranty_start_at = patch.warranty_start_date;
+      p.warranty_end_at = patch.warranty_end_date;
+      p.payment_link = patch.payment_link;
+      p.support_enabled = patch.support_enabled;
+      if (saved && typeof saved === 'object') {
+        p.warranty_start_at = cwVal(saved, 'warranty_start_at') || patch.warranty_start_at;
+        p.warranty_end_at = cwVal(saved, 'warranty_end_at') || patch.warranty_end_at;
+        p.payment_link = cwVal(saved, 'payment_link') || patch.payment_link;
+        p.support_enabled = cwVal(saved, 'support_enabled') ?? patch.support_enabled;
+      }
+      await cwNotifyClient(p.id, 'تحديث الضمان والدعم',
+        `تم تحديث إعدادات مشروعك${end ? ' — الضمان حتى ' + fmtDateOnly(end) : ''}${support ? ' — الدعم الفني مفعّل الآن' : ''}.`, 'delivery');
+      await cwAudit(p.id, 'project_settings', 'projects', p.id,
+        { warranty_end_at: end || '', support_enabled: support });
+      renderClientWorkspace();
+      const dropped = DB.enabled && saved && typeof saved === 'object'
+        ? Object.keys(patch).filter(k => !(k in saved)) : [];
+      if (dropped.length) {
+        showGlobalStatus('error', 'حُفظ المشروع، لكن إعدادات الضمان أو رابط الدفع أو الدعم لم تُحفظ لأن تحديث قاعدة البيانات لم يُنفّذ بعد.');
+      } else {
+        showGlobalStatus('success', 'تم حفظ إعدادات الضمان والدفع والدعم.');
+      }
+    } catch (err) {
+      console.error(err);
+      showGlobalStatus('error', localizeMessage((err && err.message) || err));
+    }
+  }
+  async function cwNotifyComposerAction(act) {
+    const p = cwProject();
+    const title = val('cwNotifyTitle').trim();
+    const body = val('cwNotifyBody').trim();
+    const kind = val('cwNotifyKind') || 'general';
+    const link = val('cwNotifyLink').trim();
+    if (!p) { showGlobalStatus('error', 'اختر مشروعًا من الأعلى أولًا حتى يصل الإشعار إلى العميل الصحيح.'); return; }
+    if (!title || !body) { showGlobalStatus('error', 'اكتب عنوان الإشعار ونصه أولًا.'); return; }
+    if (link && !cwIsUrl(link)) { showGlobalStatus('error', 'الرابط المرفق غير صحيح. يجب أن يبدأ بـ https://'); return; }
+    if (act === 'notify-save') {
+      if (blockIfPreview('projects')) return;
+      try {
+        const row = await DB.insert('client_notifications', {
+          project_id: p.id, audience: 'client', title, body, kind,
+          entity_type: '', entity_id: null, read_at: null,
+        });
+        await cwReloadTable('client_notifications');
+        await cwAudit(p.id, 'notification_create', 'client_notifications', row && row.id, { title, kind });
+        renderClientWorkspace();
+        showGlobalStatus('success', 'تم حفظ الإشعار وسيظهر للعميل داخل مساحته.');
+      } catch (err) {
+        console.error(err);
+        showGlobalStatus('error', cwErrorText(err, CW_CONFIGS.notifications));
+      }
+      return;
+    }
+    const text = cwShareText(p, title, body, link);
+    if (act === 'notify-copy') { await cwCopyText(text, 'تم نسخ نص الإشعار.'); return; }
+    const href = act === 'notify-share-wa' ? cwWhatsAppHref(p, text) : cwMailHref(p, title, text);
+    if (!href) {
+      showGlobalStatus('error', act === 'notify-share-wa'
+        ? 'لا يوجد رقم هاتف للعميل في بيانات المشروع. أضفه من محرر المشروع أولًا.'
+        : 'لا يوجد بريد للعميل في بيانات المشروع. أضفه من محرر المشروع أولًا.');
+      return;
+    }
+    window.open(href, '_blank', 'noopener');
+    showGlobalStatus('', 'فُتح التطبيق بالنص جاهزًا — راجعه ثم أرسله بنفسك. لم يُرسل شيء تلقائيًا.');
+  }
+  function bindClientWorkspace() {
+    const root = document.getElementById('cwContent');
+    if (!root || root.dataset.cwBound) return;
+    root.dataset.cwBound = '1';
+    const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms || 200); }; };
+    const projSearch = document.getElementById('cwProjectSearch');
+    if (projSearch) projSearch.addEventListener('input', debounce(() => {
+      state.cw.projectQuery = projSearch.value.trim();
+      cwRenderProjectOptions();
+    }));
+    const projSelect = document.getElementById('cwProjectSelect');
+    if (projSelect) projSelect.addEventListener('change', () => {
+      state.cw.projectId = projSelect.value || '';
+      renderClientWorkspace();
+      renderDaily();
+    });
+    const search = document.getElementById('cwSearch');
+    if (search) search.addEventListener('input', debounce(() => {
+      state.cw.q = search.value.trim();
+      renderClientWorkspace();
+    }));
+    const statusFilter = document.getElementById('cwStatusFilter');
+    if (statusFilter) statusFilter.addEventListener('change', () => {
+      state.cw.status = statusFilter.value || '';
+      renderClientWorkspace();
+    });
+    const reset = document.getElementById('cwResetFilters');
+    if (reset) reset.addEventListener('click', () => {
+      state.cw.projectId = ''; state.cw.projectQuery = ''; state.cw.q = ''; state.cw.status = '';
+      ['cwProjectSearch', 'cwSearch'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      renderClientWorkspace();
+      renderDaily();
+    });
+    const refresh = document.getElementById('cwRefreshBtn');
+    if (refresh) refresh.addEventListener('click', async () => {
+      refresh.disabled = true;
+      try { await loadFinance(); await loadClientWorkspace(); showGlobalStatus('success', 'تم تحديث بيانات مساحة العميل.'); }
+      catch (e) { showGlobalStatus('error', 'فشل التحديث. ' + ((e && e.message) || e)); }
+      finally { refresh.disabled = false; }
+    });
+    const tabs = document.getElementById('cwTabs');
+    if (tabs) tabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cw-tab]');
+      if (!btn) return;
+      state.cw.tab = btn.dataset.cwTab;
+      state.cw.status = '';
+      renderClientWorkspace();
+    });
+    root.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'cwNotifyTemplate') {
+        const title = document.getElementById('cwNotifyTitle');
+        const body = document.getElementById('cwNotifyBody');
+        if (title) title.value = '';
+        if (body) body.value = '';
+        cwFillNotifyTemplate();
+      }
+    });
+    root.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-cw-act]');
+      if (!btn) return;
+      const act = btn.dataset.cwAct;
+      const cfgKey = btn.dataset.cwCfg;
+      const id = btn.dataset.cwId;
+      if (act === 'goto-tab') {
+        state.cw.tab = btn.dataset.cwGoto || 'overview';
+        state.cw.status = btn.dataset.cwGotoStatus || '';
+        renderClientWorkspace();
+        return;
+      }
+      if (act === 'open-portal') {
+        const p = cwProject();
+        if (p && !blockIfPreview('projects')) openPortalModal(p);
+        return;
+      }
+      if (act === 'create') { openCwForm(cfgKey, null); return; }
+      if (act === 'project-settings-save') { await cwSaveProjectSettings(); return; }
+      if (act.startsWith('notify-')) { await cwNotifyComposerAction(act); return; }
+      if (act === 'copy-last-link') {
+        if (state.lastGeneratedLink) await cwCopyText(state.lastGeneratedLink.url, 'تم نسخ رابط العميل.');
+        return;
+      }
+      if (act === 'token-generate') {
+        if (blockIfPreview('projects')) return;
+        const project = cwProject() || projectById(val('cwTokenProject'));
+        if (!project) { showGlobalStatus('error', 'اختر المشروع أولًا.'); return; }
+        const pin = val('cwTokenPin').trim();
+        if (pin && !/^[0-9]{4,10}$/.test(pin)) { showGlobalStatus('error', 'الرقم السري يجب أن يكون من 4 إلى 10 أرقام.'); return; }
+        btn.disabled = true; btn.textContent = 'جارٍ توليد الرابط…';
+        try {
+          const result = await cwGenerateToken({
+            project, label: val('cwTokenLabel'), role: val('cwTokenRole'),
+            pin, days: Number(val('cwTokenExpiry') || 0), replace: checked('cwTokenReplace'),
+          });
+          renderClientWorkspace();
+          if (result.dropped.length) {
+            showGlobalStatus('error', 'تم توليد الرابط وانسخه الآن، لكن ' + result.dropped.join(' و') + ' لم تُحفظ لأن تحديث قاعدة البيانات لم يُنفّذ بعد.');
+          } else {
+            showGlobalStatus('success', 'تم توليد رابط الوصول — انسخه الآن وشاركه مع العميل.');
+          }
+        } catch (err) {
+          console.error(err);
+          showGlobalStatus('error', localizeMessage((err && err.message) || err));
+          btn.disabled = false; btn.textContent = 'توليد رابط الوصول';
+        }
+        return;
+      }
+      if (act === 'token-edit' || act === 'token-revoke') {
+        const tk = (state.portalTokens || []).find(x => String(x.id) === String(id));
+        if (!tk) return;
+        if (act === 'token-edit') { openCwTokenEdit(tk); return; }
+        if (!(await confirmDialog('إلغاء رابط الوصول هذا؟ سيفقد صاحبه الدخول إلى مساحة العميل فورًا.', 'إلغاء الرابط'))) return;
+        try {
+          await DB.update('portal_tokens', tk.id, { revoked_at: new Date().toISOString() });
+          await cwReloadTable('portal_tokens');
+          if (state.lastGeneratedLink && String(state.lastGeneratedLink.tokenId || '') === String(tk.id)) state.lastGeneratedLink = null;
+          await cwAudit(tk.project_id, 'token_revoke', 'portal_tokens', tk.id, { label: cwVal(tk, 'label') || '' });
+          renderClientWorkspace();
+          showGlobalStatus('success', 'تم إلغاء رابط الوصول.');
+        } catch (err) {
+          console.error(err);
+          showGlobalStatus('error', localizeMessage((err && err.message) || err));
+        }
+        return;
+      }
+      if (!cfgKey || !CW_CONFIGS[cfgKey]) return;
+      const cfg = CW_CONFIGS[cfgKey];
+      const row = cwRowsOf(cfg.table).find(r => String(r.id) === String(id));
+      if (!row) { showGlobalStatus('error', 'لم يتم العثور على العنصر. حدّث البيانات وحاول من جديد.'); return; }
+      if (act === 'edit') { openCwForm(cfgKey, row); return; }
+      if (act === 'delete') { await cwDeleteRow(cfgKey, row); return; }
+      await cwHandleCustomAction(cfgKey, row, act, btn);
+    });
+  }
+
   // ---------- Client portal links (secret token, hashed at rest) ----------
   function buildPortalUrl(token) {
     try { const u = new URL('/track.html', location.href); u.searchParams.set('t', token); u.searchParams.set('lang', 'ar'); return u.href; }
@@ -3957,63 +6102,107 @@
     return state.portalTokens.find(tk => String(tk.project_id) === String(projectId) && !tk.revoked_at && (!tk.expires_at || new Date(tk.expires_at) > new Date()));
   }
   async function revokePortalLinks(projectId) {
-    const actives = state.portalTokens.filter(tk => String(tk.project_id) === String(projectId) && !tk.revoked_at);
-    for (const tk of actives) { await DB.update('portal_tokens', tk.id, { revoked_at: new Date().toISOString() }); tk.revoked_at = new Date().toISOString(); }
-    if (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(projectId)) state.lastGeneratedLink = null;
+    await cwRevokeTokens(projectId);
+    await cwReloadTable('portal_tokens');
   }
-  async function generatePortalLink(project, days) {
-    const token = DB.randomToken();
-    const hash = await DB.hashToken(token);
-    await revokePortalLinks(project.id);
-    const expires_at = days && Number(days) > 0 ? new Date(Date.now() + Number(days) * 86400000).toISOString() : null;
-    await DB.insert('portal_tokens', { project_id: project.id, token_hash: hash, expires_at });
-    const url = buildPortalUrl(token);
-    state.lastGeneratedLink = { projectId: project.id, url, token, createdAt: new Date().toISOString() };
+  async function generatePortalLink(project, days, opts) {
+    const result = await cwGenerateToken({
+      project, days,
+      label: (opts && opts.label) || '',
+      role: (opts && opts.role) || 'owner',
+      pin: (opts && opts.pin) || '',
+      replace: !!(opts && opts.replace),
+    });
     await loadFinance();
-    return url;
+    return result.url;
   }
   function openPortalModal(project) {
     const p = projectById(project.id) || project;
-    const active = activePortalToken(p.id);
+    const actives = (state.portalTokens || []).filter(tk => String(tk.project_id) === String(p.id) && cwTokenStatus(tk) === 'active');
     const myLink = (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(p.id)) ? state.lastGeneratedLink.url : '';
     const title = projectTitle(p);
-    const phoneDigits = String(p.client_phone || '').replace(/[^0-9]/g, '');
-    const shareText = encodeURIComponent(`تتبع مشروعك في Red1 Studio (${title}):\n${myLink}`);
+    const shareText = cwShareText(p, 'رابط مساحة العميل الخاصة بمشروعك',
+      'تابع تقدم مشروعك واعتماداتك ودفعاتك من هذا الرابط السري. لا تشاركه مع أي شخص آخر.', myLink);
+    const waHref = myLink ? cwWhatsAppHref(p, shareText) : '';
+    const mailHref = myLink ? cwMailHref(p, 'مساحة العميل — ' + title, shareText) : '';
     openModal('رابط متابعة العميل', `
       <div class="stack">
-        <div><strong>${esc(title)}</strong>${p.client_name ? `<div class="muted">${esc(p.client_name)}${p.company ? ' — ' + esc(p.company) : ''}</div>` : ''}</div>
-        <div class="muted" style="font-size:13px;">${active ? 'يوجد رابط نشط لهذا المشروع. توليد رابط جديد يلغي القديم فورًا. لا يحتاج العميل إلى حساب — الرابط نفسه هو المفتاح.' : 'لا يوجد رابط نشط. ولّد رابطًا سريًا يمكنك إرساله إلى العميل عبر واتساب أو البريد الإلكتروني. لا يحتاج العميل إلى حساب؛ سيرى هذا المشروع فقط.'}</div>
+        <div><strong dir="auto">${esc(title)}</strong>${p.client_name ? `<div class="muted">${esc(p.client_name)}${p.company ? ' — ' + esc(p.company) : ''}</div>` : ''}</div>
+        <div class="muted" style="font-size:13px;">${actives.length
+          ? 'يوجد ' + actives.length + ' رابط نشط لهذا المشروع. يمكن توليد روابط إضافية بصلاحيات مختلفة (مالك، مشاهدة، مالية) دون إلغاء الحالية، أو استبدالها كلها من الخيار أسفل النموذج. لا يحتاج العميل إلى حساب — الرابط نفسه هو المفتاح.'
+          : 'لا يوجد رابط نشط. ولّد رابطًا سريًا يمكنك مشاركته مع العميل عبر واتساب أو البريد الإلكتروني. لا يحتاج العميل إلى حساب؛ سيرى هذا المشروع فقط.'}</div>
+        ${actives.length ? `<div class="cw-list">${actives.map(tk => `<div class="cw-audit-row">
+          <strong dir="auto">${esc(cwVal(tk, 'label') || 'رابط دون اسم')}</strong>
+          <span class="pill">${esc(CW_ROLE_LABELS[cwVal(tk, 'role')] || CW_ROLE_LABELS.owner)}</span>
+          <span>${cwVal(tk, 'pin_hash') ? '🔒 محمي برقم سري' : 'دون رقم سري'}</span>
+          <span class="muted">${tk.expires_at ? 'ينتهي: ' + esc(fmtDate(tk.expires_at)) : 'لا ينتهي'}</span>
+          ${tk.last_accessed_at ? `<span class="muted">آخر دخول: ${esc(fmtDate(tk.last_accessed_at))}</span>` : ''}
+        </div>`).join('')}</div>` : ''}
         ${myLink ? `<label class="muted" style="font-size:12px;">رابط جديد — انسخه الآن (لا يُحفظ بصيغة قابلة للقراءة):</label>
-        <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح صفحة المتابعة</a></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-outline btn-sm" href="https://wa.me/${esc(phoneDigits)}?text=${shareText}" target="_blank" rel="noopener">الإرسال عبر واتساب</a><a class="btn btn-outline btn-sm" href="mailto:${esc(p.client_email || '')}?subject=${encodeURIComponent('متابعة المشروع — ' + title)}&body=${encodeURIComponent('تابع تقدم مشروعك من هنا:\n' + myLink)}">الإرسال بالبريد الإلكتروني</a></div>` : ''}
-        <div class="field"><label>انتهاء صلاحية الرابط</label><select class="input" id="portal_expiry"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="0">لا ينتهي أبدًا</option><option value="365">365 يومًا</option></select></div>
+        <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح مساحة العميل</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${waHref ? `<a class="btn btn-outline btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener">مشاركة واتساب</a>` : ''}
+          ${mailHref ? `<a class="btn btn-outline btn-sm" href="${esc(mailHref)}">مشاركة بالبريد الإلكتروني</a>` : ''}
+        </div>
+        <p class="muted" style="font-size:12px;">المشاركة تفتح التطبيق بالنص جاهزًا — لا يُرسل أي شيء تلقائيًا.</p>` : ''}
+        <div class="form-grid">
+          <div class="field"><label for="portal_label">اسم الرابط (لمن هذا الرابط؟)</label><input class="input" id="portal_label" placeholder="مثال: صاحب الشركة"></div>
+          <div class="field"><label for="portal_role">صلاحية الرابط</label>
+            <select class="input" id="portal_role">${Object.entries(CW_ROLE_LABELS).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></div>
+          <div class="field"><label for="portal_pin">رقم سري إضافي (اختياري، 4–10 أرقام)</label><input class="input" id="portal_pin" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="اتركه فارغًا دون رقم سري"></div>
+          <div class="field"><label for="portal_expiry">انتهاء صلاحية الرابط</label><select class="input" id="portal_expiry"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="0">لا ينتهي أبدًا</option><option value="365">365 يومًا</option></select></div>
+          <div class="field full"><label class="cw-checkline"><input type="checkbox" id="portal_replace"> إلغاء كل الروابط النشطة الأخرى لهذا المشروع عند توليد هذا الرابط</label></div>
+        </div>
         <div id="portal_status_box" class="form-status"></div>
       </div>
     `, `
-      ${active ? '<button class="btn btn-outline" id="portal_revoke" style="color:#dc2626;border-color:#dc2626;">إلغاء الرابط</button>' : ''}
+      ${actives.length ? '<button class="btn btn-outline" id="portal_revoke" style="color:#dc2626;border-color:#dc2626;">إلغاء كل الروابط</button>' : ''}
+      <button class="btn btn-outline" id="portal_workspace">مساحة العميل</button>
       <button class="btn btn-outline" id="portal_close">إغلاق</button>
       <button class="btn btn-primary" id="portal_gen">توليد رابط العميل</button>
     `);
     document.getElementById('portal_close').addEventListener('click', closeModal);
+    const wsBtn = document.getElementById('portal_workspace');
+    if (wsBtn) wsBtn.addEventListener('click', () => { closeModal(); openClientWorkspace(p.id, 'access'); });
     const copyBtn = document.getElementById('portal_copy');
     if (copyBtn) copyBtn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(myLink); copyBtn.textContent = 'تم النسخ!'; setTimeout(() => copyBtn.textContent = 'نسخ الرابط', 1400); } catch (e) { const inp = document.getElementById('portal_url'); if (inp) { inp.select(); document.execCommand('copy'); } } });
     const revokeBtn = document.getElementById('portal_revoke');
     if (revokeBtn) revokeBtn.addEventListener('click', async () => {
-      if (!(await confirmDialog('إلغاء رابط العميل الحالي لهذا المشروع؟ سيفقد العميل الوصول فورًا.', 'إلغاء الرابط'))) return;
-      try { await revokePortalLinks(p.id); showGlobalStatus('success', 'تم إلغاء رابط العميل.'); await loadFinance(); openPortalModal(p); }
-      catch (e) { showGlobalStatus('error', 'فشل إلغاء الرابط. ' + (e.message || e)); }
+      if (!(await confirmDialog('إلغاء كل روابط العميل النشطة لهذا المشروع؟ سيفقد كل أصحابها الوصول فورًا.', 'إلغاء كل الروابط'))) return;
+      try {
+        await revokePortalLinks(p.id);
+        await cwAudit(p.id, 'token_revoke', 'portal_tokens', null, { label: 'كل الروابط' });
+        showGlobalStatus('success', 'تم إلغاء كل روابط العميل لهذا المشروع.');
+        await loadFinance(); renderClientWorkspace(); openPortalModal(p);
+      }
+      catch (e) { showGlobalStatus('error', 'فشل إلغاء الرابط. ' + localizeMessage((e && e.message) || e)); }
     });
     document.getElementById('portal_gen').addEventListener('click', async () => {
       if (!canWrite()) { const s = document.getElementById('portal_status_box'); s.className = 'form-status show error'; s.textContent = 'لم يتم إعداد الاتصال بقاعدة البيانات.'; return; }
+      const pin = val('portal_pin').trim();
+      if (pin && !/^[0-9]{4,10}$/.test(pin)) {
+        const s = document.getElementById('portal_status_box');
+        s.className = 'form-status show error'; s.textContent = 'الرقم السري يجب أن يكون من 4 إلى 10 أرقام.';
+        return;
+      }
       const btn = document.getElementById('portal_gen'); btn.disabled = true; btn.textContent = 'جارٍ توليد الرابط…';
       try {
         const days = Number((document.getElementById('portal_expiry') || {}).value || 0);
-        await generatePortalLink(p, days);
-        showGlobalStatus('success', 'تم توليد رابط العميل — انسخه من النافذة.');
+        const result = await cwGenerateToken({
+          project: p, days, label: val('portal_label'), role: val('portal_role'),
+          pin, replace: checked('portal_replace'),
+        });
+        await loadFinance();
+        renderClientWorkspace();
+        if (result.dropped.length) {
+          showGlobalStatus('error', 'تم توليد رابط العميل وانسخه من النافذة، لكن ' + result.dropped.join(' و') + ' لم تُحفظ لأن تحديث قاعدة البيانات لم يُنفّذ بعد.');
+        } else {
+          showGlobalStatus('success', 'تم توليد رابط العميل — انسخه من النافذة.');
+        }
         openPortalModal(p);
       } catch (e) {
         console.error(e);
-        const s = document.getElementById('portal_status_box'); if (s) { s.className = 'form-status show error'; s.textContent = localizeMessage('فشل توليد الرابط. ' + (e.message || e)); }
+        const s = document.getElementById('portal_status_box'); if (s) { s.className = 'form-status show error'; s.textContent = localizeMessage('فشل توليد الرابط. ' + ((e && e.message) || e)); }
         btn.disabled = false; btn.textContent = 'توليد رابط العميل';
       }
     });

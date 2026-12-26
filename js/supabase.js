@@ -326,6 +326,81 @@
       if (error) throw error;
       return !!data;
     },
+    /* ---------- client workspace (track.html) ----------
+       get_client_workspace(token, pin) returns null for an invalid link,
+       { pin_required:true, locked_until } when a PIN gate applies, or the
+       legacy 9-section project object merged with role + workspace arrays.
+       client_workspace_action(token, pin, action, payload) performs every
+       client write; the server re-checks token, PIN and role per action. */
+    async getClientWorkspace(token, pin) {
+      if (!this.enabled) return null; // local fallback handled by track.js
+      const { data, error } = await sb.rpc("get_client_workspace", { p_token: token, p_pin: pin || null });
+      if (error) throw error;
+      return data || null;
+    },
+    async clientWorkspaceAction(token, pin, action, payload) {
+      if (!this.enabled) return null;
+      const { data, error } = await sb.rpc("client_workspace_action", {
+        p_token: token, p_pin: pin || null, p_action: action, p_payload: payload || {},
+      });
+      if (error) throw error;
+      return data ?? null;
+    },
+    /* Private client files go through the `client-files` Edge Function,
+       which validates token/PIN/role server-side and returns a short-lived
+       signed URL for a PRIVATE bucket. Client files are never uploaded to
+       the public `portfolio` bucket. If the function is not deployed yet
+       this throws with code CLIENT_FILES_UNAVAILABLE so the UI can offer a
+       link submission instead of silently falling back to public storage. */
+    async _clientFilesInvoke(body) {
+      if (!this.enabled || !sb.functions || !sb.functions.invoke) {
+        const e = new Error("client-files function unavailable"); e.code = "CLIENT_FILES_UNAVAILABLE"; throw e;
+      }
+      const { data, error } = await sb.functions.invoke("client-files", { body });
+      if (error) {
+        const msg = String((error && error.message) || error || "");
+        const status = error && error.context && error.context.status;
+        if (status === 404 || /not found|failed to send|fetch/i.test(msg)) {
+          const e = new Error("client-files function unavailable"); e.code = "CLIENT_FILES_UNAVAILABLE"; throw e;
+        }
+        throw error;
+      }
+      if (data && data.error) throw new Error(String(data.error));
+      return data || {};
+    },
+    /* Returns { storage_path } after uploading via the signed URL. */
+    async clientFileSignedUpload(token, pin, file, meta = {}) {
+      const res = await this._clientFilesInvoke({
+        action: "signed-upload", token, pin: pin || null,
+        file_name: file.name, content_type: file.type || "application/octet-stream",
+        size_bytes: file.size, category: meta.category || "client", purpose: meta.purpose || "file",
+      });
+      const signedUrl = res.signed_url || res.signedUrl || res.upload_url || res.url;
+      const storagePath = res.storage_path || res.path;
+      if (!signedUrl || !storagePath) {
+        const e = new Error("client-files function unavailable"); e.code = "CLIENT_FILES_UNAVAILABLE"; throw e;
+      }
+      const put = await fetch(signedUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "false" },
+        body: file,
+      });
+      if (!put.ok) throw new Error("upload failed (" + put.status + ")");
+      return { storage_path: storagePath };
+    },
+    /* Returns a short-lived signed download URL for a private file. */
+    async clientFileSignedDownload(token, pin, fileRef = {}) {
+      const res = await this._clientFilesInvoke({
+        action: "signed-download", token, pin: pin || null,
+        file_id: fileRef.file_id || fileRef.id || null,
+        storage_path: fileRef.storage_path || null,
+      });
+      const url = res.signed_url || res.signedUrl || res.download_url || res.url;
+      if (!url) {
+        const e = new Error("client-files function unavailable"); e.code = "CLIENT_FILES_UNAVAILABLE"; throw e;
+      }
+      return url;
+    },
     uploadFile(file, folder = "uploads") { return this.uploadImage(file, folder); },
     storagePublicUrl(path) {
       if (!this.enabled || !sb) return path;

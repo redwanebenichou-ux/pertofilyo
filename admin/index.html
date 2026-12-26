@@ -56,6 +56,7 @@
           <button class="nav-item" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="m22 6-10 7L2 6"/></svg><span>الرسائل</span><span class="badge-count" id="msgBadge" style="display:none;">0</span></button>
           <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>المشاريع</span></button>
           <button class="nav-item" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>المالية</span><span class="badge-count" id="finBadge" style="display:none;">!</span></button>
+          <button class="nav-item" data-view="workspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>مساحة العميل</span><span class="badge-count" id="cwBadge" style="display:none;">0</span></button>
           <div class="nav-group">محتوى الموقع</div>
           <button class="nav-item" data-view="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>الخدمات</span></button>
           <button class="nav-item" data-view="designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>التصاميم</span></button>
@@ -111,6 +112,7 @@
                   <button class="btn btn-outline btn-sm" data-quick="payment">تسجيل دفعة</button>
                   <button class="btn btn-outline btn-sm" data-quick="messages">الرسائل الجديدة</button>
                   <button class="btn btn-outline btn-sm" data-quick="whatsapp">رقم واتساب</button>
+                  <button class="btn btn-outline btn-sm" data-quick="workspace">مساحة العميل</button>
                 </div>
                 <div id="waMissingCard" class="seed-banner" style="display:none;margin-top:16px;">
                   <strong>رقم واتساب غير مضاف</strong>
@@ -488,12 +490,51 @@
               <div class="panel">
                 <div class="panel-head row">
                   <div><h3>رسائل العملاء وتأكيد الاستلام</h3><p class="muted">الرسائل الواردة عبر رابط التتبع السري، والردود، وحالة تأكيد استلام المشروع.</p></div>
+                  <button class="btn btn-primary btn-sm" type="button" data-open-workspace>فتح مساحة العميل</button>
                 </div>
                 <div class="panel-body">
                   <div id="finTrackingMessages"><p class="muted">لا توجد رسائل بعد.</p></div>
                   <h4 style="margin:22px 0 10px;">تأكيد استلام المشاريع</h4>
                   <div id="finTrackingDeliveries"></div>
                 </div>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- مساحة العميل -->
+          <section id="view-workspace" class="view hidden">
+            <div class="panel">
+              <div class="panel-head row">
+                <div>
+                  <h3>مساحة العميل</h3>
+                  <p class="muted">كل ما يراه العميل ويفعله في رابط المتابعة: الاعتمادات، المهام، الملاحظات، طلبات التعديل، العروض، الاجتماعات، الأقساط وإثباتات الدفع، التسليم والضمان، الدعم، التقييمات، الإشعارات، وروابط الوصول.</p>
+                </div>
+                <button class="btn btn-outline btn-sm" type="button" id="cwRefreshBtn">تحديث البيانات</button>
+              </div>
+              <div class="panel-body">
+                <div id="cwWarning"></div>
+                <div class="cw-toolbar">
+                  <div class="field cw-project-search">
+                    <label for="cwProjectSearch">ابحث عن مشروع أو عميل</label>
+                    <input class="input" id="cwProjectSearch" type="search" placeholder="اسم المشروع أو العميل أو الشركة…" autocomplete="off">
+                  </div>
+                  <div class="field cw-project-select">
+                    <label for="cwProjectSelect">المشروع</label>
+                    <select class="input" id="cwProjectSelect"></select>
+                  </div>
+                  <div class="field cw-item-search">
+                    <label for="cwSearch">بحث في عناصر القسم الحالي</label>
+                    <input class="input" id="cwSearch" type="search" placeholder="عنوان، نص، حالة، عميل…" autocomplete="off">
+                  </div>
+                  <div class="field cw-status-filter">
+                    <label for="cwStatusFilter">الحالة</label>
+                    <select class="input" id="cwStatusFilter"><option value="">كل الحالات</option></select>
+                  </div>
+                  <button class="btn btn-outline btn-sm cw-reset" type="button" id="cwResetFilters">إعادة تعيين</button>
+                </div>
+                <div class="subtabs cw-tabs" id="cwTabs" role="tablist" aria-label="أقسام مساحة العميل"></div>
+                <div id="cwContent" class="cw-content"><p class="muted">جارٍ التحميل…</p></div>
               </div>
             </div>
           </section>
