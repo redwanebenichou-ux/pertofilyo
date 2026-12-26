@@ -1,6 +1,6 @@
-/* Page: Project details — unified dynamic Case Study template.
- * Layout/behavior matched to loucif.me project/case-study detail (coverflow showcase,
- * filter pills, section labels, CTA) while keeping Red1 Studio identity + data rules.
+/* Page: Project details — reference-style presentation templates.
+ * Mobile, web and software/other projects share Red's data/actions while
+ * using the presentation sequence appropriate to each project type.
  * All content is driven by project data; empty sections/fields are never rendered.
  */
 (function () {
@@ -17,7 +17,6 @@
   let lightboxList = [];
   let lightboxIndex = 0;
   let lightboxBound = false;
-  let spyObserver = null;
   let carouselState = { index: 0, items: [], filter: '__all__' };
 
   const FEATURE_ICONS = [
@@ -82,6 +81,74 @@
       scenes: Array.isArray(s.scenes) ? s.scenes : [],
       scene_devices: Array.isArray(s.scene_devices) ? s.scene_devices : []
     };
+  }
+
+  function templateOf(p) {
+    const platform = clean(p.case_platform).toLowerCase();
+    const category = clean(p.category).toLowerCase();
+    const type = clean(p.type).toLowerCase();
+    const style = clean(p.mockup_style).toLowerCase();
+    if (platform === 'mobile' || category === 'mobile' || type === 'mobile' || type === 'app' || style.includes('phone')) return 'mobile';
+    if (platform === 'desktop' || platform === 'saas' || ['software', 'desktop', 'automation', 'saas'].includes(category)) return 'software';
+    if (platform === 'web' || category === 'web' || type === 'web') return 'web';
+    return 'software';
+  }
+  function heroImages(p, items) {
+    const pool = [];
+    const seen = new Set();
+    const add = (entry) => {
+      if (!entry?.url || seen.has(entry.url)) return;
+      seen.add(entry.url); pool.push(entry);
+    };
+    (items || []).forEach(it => {
+      if (Array.isArray(it.devices)) it.devices.forEach(d => add({ url: clean(d.image || d.url), frame: d.frame || d.device || '', fit: d.fit || it.fit, caption: it.caption }));
+      if (Array.isArray(it.scene)) it.scene.forEach(d => add({ url: clean(d.image || d.url), frame: d.frame || d.device || '', fit: d.fit || it.fit, caption: it.caption }));
+      add(it);
+    });
+    if (window.R1 && R1.projectImages) R1.projectImages(p).forEach(add);
+    return pool;
+  }
+  function heroEntry(pool, kind, used) {
+    const isPhone = (x) => ['phone', 'mobile', 'smartphone'].includes(clean(x.frame).toLowerCase());
+    const isWide = (x) => ['browser', 'laptop', 'desktop', 'web', 'tablet', 'combined'].includes(clean(x.frame).toLowerCase());
+    return pool.find(x => !used.has(x.url) && (kind === 'phone' ? isPhone(x) : isWide(x)))
+      || pool.find(x => !used.has(x.url))
+      || pool[0]
+      || null;
+  }
+  function heroPanel(p, title, template, items) {
+    const pool = heroImages(p, items);
+    const used = new Set();
+    const take = (kind) => {
+      const entry = heroEntry(pool, kind, used);
+      if (entry) used.add(entry.url);
+      return entry;
+    };
+    if (!pool.length) {
+      return `<div class="cs-hero-panel cs-hero-empty" aria-hidden="true"><span class="cs-hero-empty-mark">${esc(title.slice(0, 1).toUpperCase() || 'R')}</span><span>Red<span>1</span> Studio</span></div>`;
+    }
+    if (template === 'mobile') {
+      const entries = [take('phone'), take('phone'), take('phone')];
+      const classes = ['is-side is-start', 'is-center', 'is-side is-end'];
+      return `<div class="cs-hero-panel cs-hero-mobile" role="img" aria-label="${esc(title)}">
+        <div class="cs-hero-phones">${entries.map((entry, i) => `<div class="cs-hero-phone ${classes[i]}">${frameHtml('phone', entry?.url || pool[0].url, entry?.caption || title, entry?.fit || 'cover', title)}</div>`).join('')}</div>
+      </div>`;
+    }
+    if (template === 'web') {
+      const main = take('wide');
+      const secondary = take('wide');
+      return `<div class="cs-hero-panel cs-hero-web" role="img" aria-label="${esc(title)}">
+        <div class="cs-hero-browser is-secondary">${frameHtml('browser', secondary?.url || main.url, secondary?.caption || title, secondary?.fit || 'cover', title)}</div>
+        <div class="cs-hero-browser is-main">${frameHtml('browser', main.url, main.caption || title, main.fit || 'cover', title)}</div>
+      </div>`;
+    }
+    const main = take('wide') || pool[0];
+    return `<figure class="cs-hero-panel cs-hero-flat">
+      <button type="button" class="cs-hero-flat-button" data-cs-img="${Math.max(0, lightboxList.indexOf(main.url))}" aria-label="${esc(main.caption || title)}">
+        <img src="${esc(main.url)}" alt="${esc(main.caption || title)}" class="fit-${main.fit || 'cover'}" loading="eager" decoding="async">
+      </button>
+      ${main.caption ? `<figcaption>${esc(main.caption)}</figcaption>` : ''}
+    </figure>`;
   }
 
   function itemOpts(raw, s) {
@@ -168,7 +235,7 @@
     if (!plat) {
       if (p.type === 'mobile' || p.category === 'mobile') plat = 'mobile';
       else if (p.category === 'software') plat = 'desktop';
-      else if (p.category) plat = 'web';
+      else if (p.category === 'web') plat = 'web';
     }
     let status = p.case_status;
     if (!status) {
@@ -179,7 +246,6 @@
 
     if (role) items.push({ k: t('case.my_role'), v: role });
     if (context) items.push({ k: t('case.context'), v: context });
-    else if (p.category) items.push({ k: t('case.category'), v: R1.catLabel(p.category) });
     if (timeline) items.push({ k: t('case.timeline'), v: String(timeline) });
     if (team) items.push({ k: t('case.team'), v: team });
     if (status && statusMap[status]) items.push({ k: t('case.status'), v: t(statusMap[status]) });
@@ -311,23 +377,22 @@
     const solImages = unique(Array.isArray(p.solution_images) ? p.solution_images : []).filter(isImg);
     const allItems = showcaseItems(p);
     const s = settingsOf(p);
-    lightboxList = unique([...allItems.map(i => i.url), ...solImages]).filter(isImg);
+    lightboxList = unique([...heroImages(p, allItems).map(i => i.url), ...solImages]).filter(isImg);
     carouselState = { index: 0, items: allItems, filter: '__all__' };
     const embed = videoEmbed(p.video_url || '');
     const meta = metaItems(p);
-    const mockupStyle = clean(p.mockup_style || 'auto');
-    const isPhoneProject = mockupStyle === 'phone-coverflow' || mockupStyle === 'single-phone' || ((mockupStyle === 'auto' || !mockupStyle) && (p.type === 'mobile' || p.category === 'mobile' || p.cover_display_mode === 'phone'));
-    const defaultFrame = s.type !== 'auto'
-      ? ({ browser: 'browser', laptop: 'laptop', phone: 'phone', tablet: 'tablet', combined: 'combined', custom: 'none' }[s.type] || 'browser')
-      : (s.frame !== 'auto' ? s.frame : (isPhoneProject ? 'phone' : 'browser'));
-    const platformLabel = (p.case_platform && ({web:t('case.platform_web'),mobile:t('case.platform_mobile'),desktop:t('case.platform_desktop'),saas:t('case.platform_saas')}[p.case_platform])) || (isPhoneProject ? t('case.platform_mobile') : t('case.platform_web'));
+    const template = templateOf(p);
+    const isPhoneProject = template === 'mobile';
+    const defaultFrame = template === 'mobile' ? 'phone' : template === 'web' ? 'browser' : 'none';
+    const platformLabel = (p.case_platform && ({web:t('case.platform_web'),mobile:t('case.platform_mobile'),desktop:t('case.platform_desktop'),saas:t('case.platform_saas')}[p.case_platform]))
+      || (template === 'mobile' ? t('case.platform_mobile') : template === 'web' ? t('case.platform_web') : (p.category === 'automation' ? R1.catLabel(p.category) : t('case.platform_desktop')));
 
     seo(title, summary, allItems[0]?.url || covers[0] || '');
 
     const projectLinks = [
-      { label: t('project.live'), url: p.live_url },
+      { label: t('project.live'), url: p.live_url || p.preview_url },
       { label: 'GitHub', url: p.github_url },
-      { label: 'Download', url: p.download_url },
+      { label: t('project.download'), url: p.download_url },
       { label: 'Behance', url: p.behance_url },
       { label: 'Figma', url: p.figma_url },
       { label: t('case.link_app_store') || 'App Store', url: p.app_store_url },
@@ -335,82 +400,80 @@
       ...(Array.isArray(p.custom_links) ? p.custom_links.filter(x => x && clean(x.url)).map(x => ({ label: clean(pick(x.label)) || clean(x.type) || 'Link', url: clean(x.url) })) : [])
     ].filter(x => clean(x.url) && /^https?:\/\//i.test(clean(x.url)));
 
+    const topLinks = [
+      ...projectLinks,
+      ...(p.video_url ? [{ label: t('project.video'), url: embed ? '#video' : p.video_url, internal: !!embed }] : [])
+    ].filter((link, i, arr) => arr.findIndex(x => clean(x.url) === clean(link.url)) === i);
     const topbar = `<div class="cs-topbar"><div class="cs-topbar-inner">
-      <div class="cs-topbar-group">
-        <a href="/projects.html">← ${esc(t('project.back'))}</a>
-        <span class="sep">|</span>
-        <a href="/">${esc(t('case.back_portfolio'))}</a>
-        <span class="sep">/</span>
-        <span class="cs-crumb-current">${esc(title)}</span>
-      </div>
-      <div class="cs-topbar-group">
-        ${projectLinks.slice(0, 4).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}
-      </div>
+      <a class="cs-back-pill" href="/projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>${esc(t('project.back'))}</span></a>
+      ${topLinks.length ? `<div class="cs-topbar-group cs-top-links">${topLinks.map(l => `<a class="cs-external-pill" href="${esc(l.url)}"${l.internal ? '' : ' target="_blank" rel="noopener"'}><span>${esc(l.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
     </div></div>`;
-
-    const pillValues = unique(meta.map(m => m.v));
     const heroPills = [
-      `<span class="cs-pill cs-pill-accent">01. ${esc(t('case.project_overview'))}</span>`,
-      `<span class="cs-pill">${esc(platformLabel)}</span>`,
-      ...unique([p.category ? R1.catLabel(p.category) : '']).filter(Boolean).slice(0,1).map(v => `<span class="cs-pill cs-pill-highlight">${esc(v)}</span>`)
+      p.category ? `<span class="cs-pill cs-pill-highlight">${esc(R1.catLabel(p.category))}</span>` : '',
+      platformLabel ? `<span class="cs-pill">${esc(platformLabel)}</span>` : ''
     ].filter(Boolean).join('');
-
     const heroChips = meta.map(m => `<div class="cs-chip"><span class="k">${esc(m.k)}</span><span class="v">${esc(m.v)}</span></div>`).join('');
-    const heroActions = [
-      ...projectLinks.map((l, i) => `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-outline'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`),
-      p.video_url ? (embed ? `<a class="btn btn-outline" href="#case-video">${esc(t('project.video'))}</a>` : `<a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))}</a>`) : '',
-      allItems.length ? `<a class="btn btn-outline" href="#case-gallery">${esc(t('case.screenshots'))}</a>` : ''
-    ].filter(Boolean).join('');
-
-    const heroCover = covers[0] || allItems[0]?.url || '';
+    const oneSentence = clean(subtitle || summary).split(/(?<=[.!؟?])\s+/)[0] || clean(subtitle || summary);
+    const overviewText = clean(full && full !== summary ? full : (summary && summary !== oneSentence ? summary : ''));
     const overviewBody = [
       `<div class="cs-pills">${heroPills}</div>`,
       `<div class="cs-hero-title">
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div class="cs-title-row">
           ${p.logo ? `<img src="${esc(p.logo)}" alt="" class="cs-hero-logo" loading="lazy" decoding="async">` : ''}
           <h1 class="cs-display">${esc(title)}</h1>
         </div>
-        ${subtitle ? `<p class="cs-subtitle">${esc(subtitle)}</p>` : ''}
-        ${summary ? `<p class="cs-lead">${esc(summary)}</p>` : ''}
+        ${oneSentence ? `<p class="cs-lead">${esc(oneSentence)}</p>` : ''}
       </div>`,
       heroChips ? `<div class="cs-chips">${heroChips}</div>` : '',
-      heroCover ? `<div class="cs-stage-card reveal visible">
-        <div class="cs-stage-glow" aria-hidden="true"></div>
-        <div class="cs-stage-body"><div class="project-visual">${R1.device(p, title)}</div></div>
-        <div class="cs-stage-foot">
-          <span>${esc(t('case.preview_label'))}</span>
-          <span><b>${allItems.length || covers.length}</b> ${esc(t('case.screens_label'))}</span>
-        </div>
-      </div>` : '',
-      heroActions ? `<div class="cs-actions">${heroActions}</div>` : ''
+      heroPanel(p, title, template, allItems)
     ].filter(Boolean).join('');
 
-    const blocks = [{ id: 'case-overview', label: 'case.project_overview', kicker: null, head: false, body: overviewBody }];
+    const blocks = [{ id: 'case-overview', key: 'overview', label: 'case.project_overview', kicker: null, head: false, body: overviewBody }];
+    if (overviewText) {
+      blocks.push({
+        id: 'case-overview-text', key: 'overview-text', label: 'case.overview', kicker: null,
+        center: template !== 'software',
+        body: template === 'software'
+          ? `<div class="cs-overview-card"><div class="cs-text">${parasHtml(overviewText)}</div></div>`
+          : `<div class="cs-overview-copy"><div class="cs-text">${parasHtml(overviewText)}</div></div>`
+      });
+    }
 
     const problemLines = paragraphs(problem);
     const mainProblem = problemLines[0] || '';
     const derivedPoints = problemLines.slice(1);
-    const challengeBody = [mainProblem ? `<div class="cs-text">${parasHtml(mainProblem)}</div>` : '', pointCards(challengePoints.length ? challengePoints : derivedPoints)].filter(Boolean).join('');
-    blocks.push({ id: 'case-challenge', label: 'case.challenge', kicker: 'case.the_problem', body: challengeBody });
+    const challengeInner = [mainProblem ? `<div class="cs-text">${parasHtml(mainProblem)}</div>` : '', pointCards(challengePoints.length ? challengePoints : derivedPoints)].filter(Boolean).join('');
+    const solutionInner = [solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '', solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''].filter(Boolean).join('');
+    if (template === 'software') {
+      const cards = [
+        challengeInner ? `<article class="cs-narrative-card is-challenge"><span class="cs-card-eyebrow">${esc(t('case.the_problem'))}</span><h3>${esc(t('case.challenge'))}</h3>${challengeInner}</article>` : '',
+        solutionInner ? `<article class="cs-narrative-card is-solution"><span class="cs-card-eyebrow">${esc(t('case.the_approach'))}</span><h3>${esc(t('case.solution'))}</h3>${solutionInner}</article>` : ''
+      ].filter(Boolean).join('');
+      blocks.push({ id: 'case-challenge-solution', key: 'challenge', label: 'case.challenge', kicker: null, head: false, body: cards ? `<div class="cs-narrative-pair">${cards}</div>` : '' });
+    } else {
+      blocks.push({ id: 'case-challenge', key: 'challenge', label: 'case.challenge', kicker: 'case.the_problem', body: challengeInner });
+      blocks.push({ id: 'case-solution', key: 'solution', label: 'case.solution', kicker: 'case.the_approach', body: solutionInner });
+    }
 
-    blocks.push({ id: 'case-solution', label: 'case.solution', kicker: 'case.the_approach', body: [solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '', solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''].filter(Boolean).join('') });
+    blocks.push({ id: 'case-features', key: 'features', label: 'case.features', kicker: null, body: featureGroups(features) });
 
-    blocks.push({ id: 'case-features', label: 'case.features', kicker: null, body: featureGroups(features) });
+    const showcaseBody = allItems.length && (template !== 'software' || allItems.length > 1) ? buildShowcase(allItems, s, title, defaultFrame, template) : '';
+    blocks.push({
+      id: 'case-gallery', key: 'showcase',
+      label: template === 'software' ? 'case.gallery' : 'case.final_design',
+      kicker: null, center: true, body: showcaseBody
+    });
 
-    // 04. Final design showcase (loucif-matched, data-driven mockup)
-    const showcaseBody = allItems.length ? buildShowcase(allItems, s, title, defaultFrame) : '';
-    blocks.push({ id: 'case-gallery', label: 'case.final_design', kicker: null, center: true, body: showcaseBody });
+    blocks.push({ id: 'case-video', key: 'video', label: 'project.video', kicker: null, center: true, body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (p.video_url ? `<div class="cs-actions" style="justify-content:center"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} ↗</a></div>` : '') });
 
-    blocks.push({ id: 'case-video', label: 'project.video', kicker: null, center: true, body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (p.video_url ? `<div class="cs-actions" style="justify-content:center"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} ↗</a></div>` : '') });
-
-    blocks.push({ id: 'case-tech', label: 'case.tech', kicker: null, body: tech.length ? `<div class="cs-tech-groups">${techGroups(tech)}</div>` : '' });
+    blocks.push({ id: 'case-tech', key: 'tech', label: 'case.tech', kicker: null, body: tech.length ? (template === 'software' ? `<div class="cs-tech-pills">${tech.map(n => `<span class="cs-tech-item">${R1.techLogo(n)}<span>${esc(n)}</span></span>`).join('')}</div>` : `<div class="cs-tech-groups">${techGroups(tech)}</div>`) : '' });
 
     const roleLines = paragraphs(role);
-    blocks.push({ id: 'case-role', label: 'case.role', kicker: 'case.my_role', body: roleLines.length > 1 ? `<p class="cs-role-line">${esc(roleLines[0])}</p>${pointCards(roleLines.slice(1))}` : (role ? `<p class="cs-role-line">${esc(role)}</p>` : '') });
+    blocks.push({ id: 'case-role', key: 'role', label: 'case.role', kicker: 'case.my_role', body: roleLines.length > 1 ? `<p class="cs-role-line">${esc(roleLines[0])}</p>${pointCards(roleLines.slice(1))}` : (role ? `<p class="cs-role-line">${esc(role)}</p>` : '') });
 
-    blocks.push({ id: 'case-outcome', label: 'case.outcome', kicker: 'case.results_label', body: [result ? `<div class="cs-text">${parasHtml(result)}</div>` : '', future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''].filter(Boolean).join('') });
+    blocks.push({ id: 'case-outcome', key: 'outcome', label: 'case.outcome', kicker: 'case.results_label', body: [result ? `<div class="cs-text">${parasHtml(result)}</div>` : '', future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''].filter(Boolean).join('') });
 
-    blocks.push({ id: 'case-links', label: 'project.links', kicker: null, body: projectLinks.length
+    blocks.push({ id: 'case-links', key: 'links', label: 'project.links', kicker: null, body: projectLinks.length
       ? `<div class="cs-links-grid">${projectLinks.map(l => `<a class="cs-link-card" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>`
       : '' });
 
@@ -444,40 +507,58 @@
         </div>
       </div></div>` });
 
-    // Apply per-project order & visibility, then drop empty blocks
+    // Builder order/visibility wins when explicit. Otherwise use the
+    // reference sequence for the detected template.
     const order = Array.isArray(p.sections_order) ? p.sections_order : [];
     const vis = (p.sections_visibility && typeof p.sections_visibility === 'object') ? p.sections_visibility : {};
     const keyOf = (b) => b.key || b.id.replace(/^case-/, '');
+    const defaultOrder = template === 'software'
+      ? ['overview', 'overview-text', 'challenge', 'solution', 'features', 'showcase', 'video', 'outcome', 'tech', 'role', 'links', 'cta']
+      : ['overview', 'overview-text', 'showcase', 'challenge', 'solution', 'features', 'video', 'tech', 'role', 'outcome', 'links', 'cta'];
     const rank = (b) => {
-      const i = order.indexOf(keyOf(b));
-      return i >= 0 ? i : 1000;
+      const key = keyOf(b);
+      if (key === 'overview') return -100;
+      if (key === 'overview-text') return -90;
+      // The requested presentation sequence places Final Design directly
+      // after the short overview for mobile/web. Builder visibility is
+      // still respected, and Builder order governs the narrative below.
+      if (template !== 'software' && key === 'showcase') return -80;
+      const explicit = order.indexOf(key);
+      if (explicit >= 0) return explicit;
+      if (key.startsWith('custom:')) return 109.5;
+      const fallback = defaultOrder.indexOf(key);
+      return fallback >= 0 ? 100 + fallback : 500;
     };
     const customVisible = {};
     (Array.isArray(p.sections_config) ? p.sections_config : []).forEach(cfg => {
       if (cfg && cfg.id) customVisible['custom:' + cfg.id] = cfg.visible !== false;
     });
+    const isVisible = (b) => {
+      const key = keyOf(b);
+      if (!clean(b.body) || customVisible[key] === false) return false;
+      if (key === 'overview-text') return vis.overview !== false;
+      if (b.id === 'case-challenge-solution') return vis.challenge !== false || vis.solution !== false;
+      return vis[key] !== false;
+    };
+    // In the combined software pair, respect each half's visibility too.
+    const combined = blocks.find(b => b.id === 'case-challenge-solution');
+    if (combined) {
+      if (vis.challenge === false) combined.body = combined.body.replace(/<article class="cs-narrative-card is-challenge">[\s\S]*?<\/article>/, '');
+      if (vis.solution === false) combined.body = combined.body.replace(/<article class="cs-narrative-card is-solution">[\s\S]*?<\/article>/, '');
+      if (!combined.body.includes('cs-narrative-card')) combined.body = '';
+    }
     blocks.sort((a, b) => rank(a) - rank(b));
-    const visible = blocks.filter(b => clean(b.body) && vis[keyOf(b)] !== false && (customVisible[keyOf(b)] !== false));
-    const navBlocks = visible.filter(b => b.id !== 'case-cta');
-    const sectionLabel = (b) => b.customLabel || t(b.label);
-    const sectionsHtml = visible.map((b, i) => `
+    const visible = blocks.filter(isVisible);
+    const numbered = visible.filter(b => b.head !== false);
+    const sectionsHtml = visible.map((b) => `
       <section class="cs-section ${b.center ? 'cs-final' : ''} reveal" id="${b.id}">
-        ${b.head === false ? '' : secHead(Math.max(1, navBlocks.findIndex(x => x.id === b.id) + 1), b.customLabel || '', !!b.center, b.kicker, b.customLabel)}
+        ${b.head === false ? '' : secHead(Math.max(1, numbered.findIndex(x => x.id === b.id) + 1), b.customLabel || '', !!b.center, b.kicker, b.customLabel)}
         ${b.body}
       </section>`).join('');
 
-    const navHtml = navBlocks.length >= 3
-      ? `<div class="cs-nav-wrap"><nav class="cs-section-nav" aria-label="Case study sections">
-          ${navBlocks.map((b, i) => `<a href="#${b.id}">${String(i + 1).padStart(2, '0')} · ${esc(sectionLabel(b))}</a>`).join('')}
-        </nav></div>`
-      : '';
-
-    const pagerHtml = `<div class="cs-pager"><div class="cs-pager-grid">${prevNextHtml(p, title)}</div>
-      <div class="cs-pager-foot"><a class="btn btn-outline" href="/projects.html">${esc(t('case.all_projects'))}</a></div>
-    </div>`;
-
-    root.classList.add('case-study');
-    root.innerHTML = topbar + `<div class="cs-wrap">` + navHtml + sectionsHtml + pagerHtml + `</div>` +
+    root.classList.add('case-study', 'cs-template-' + template);
+    root.dataset.projectTemplate = template;
+    root.innerHTML = topbar + `<div class="cs-wrap">` + sectionsHtml + `</div>` +
       `<div class="cs-lightbox" id="csLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="${esc(title)}">
         <button type="button" class="cs-lb-btn cs-lb-close" aria-label="Close">×</button>
         <button type="button" class="cs-lb-btn cs-lb-prev" aria-label="Previous">‹</button>
@@ -485,10 +566,8 @@
         <button type="button" class="cs-lb-btn cs-lb-next" aria-label="Next">›</button>
         <span class="cs-lb-count"></span>
       </div>`;
-
     if (window.R1) R1.refresh();
     setupCarousel();
-    setupSectionNav();
     bindLightboxOnce();
     if (location.hash === '#video' && document.getElementById('video')) {
       setTimeout(() => document.getElementById('video').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }), 120);
@@ -512,16 +591,16 @@
     return `<div class="cs-custom-frame">${img}</div>`;
   }
 
-  function deviceComposition(it, title, i, defaultFrame) {
+  function deviceComposition(it, title, i, defaultFrame, template) {
     const cap = clean(it.caption);
     const alt = cap || title;
-    const frame = it.frame === 'auto' ? defaultFrame : it.frame;
+    const frame = template === 'mobile' ? 'phone' : template === 'web' ? 'browser' : (it.frame === 'auto' ? defaultFrame : it.frame);
     const fit = it.fit || 'contain';
     const capt = clean(it.caption);
     const sceneDevices = (it.scene && it.scene.length ? it.scene : (it.devices && it.devices.length ? it.devices : []))
       .map(d => ({ ...itemOpts(d, settingsOf({})), url: clean(d.image || d.url || '') }));
 
-    if (frame === 'combined' || sceneDevices.length > 1) {
+    if (template !== 'mobile' && template !== 'web' && (frame === 'combined' || sceneDevices.length > 1)) {
       const pair = sceneDevices.length
         ? sceneDevices
         : [
@@ -547,47 +626,55 @@
     return bg.length ? ` style="${bg.join(';')}"` : '';
   }
 
-  function buildShowcase(items, s, title, defaultFrame) {
+  function buildShowcase(items, s, title, defaultFrame, template) {
     const cats = [];
     const seen = new Set();
     items.forEach(it => {
       const c = clean(it.category);
       if (c && !seen.has(c.toLowerCase())) { seen.add(c.toLowerCase()); cats.push(c); }
     });
-    const pills = cats.length ? `
-      <div class="cs-filter-pills" id="csFilterPills">
-        <button type="button" class="cs-filter-pill active" data-filter="__all__">${esc(t('case.all_images'))} <span class="count">${items.length}</span></button>
+    const hasRealCategories = cats.length > 1 || (cats.length === 1 && items.some(it => !clean(it.category)));
+    const pills = hasRealCategories ? `
+      <div class="cs-filter-pills" id="csFilterPills" role="group" aria-label="${esc(t('case.final_design'))}">
+        <button type="button" class="cs-filter-pill active" data-filter="__all__" aria-pressed="true">${esc(t('case.all_images'))} <span class="count">${items.length}</span></button>
         ${cats.map(c => {
           const n = items.filter(it => clean(it.category).toLowerCase() === c.toLowerCase()).length;
-          return `<button type="button" class="cs-filter-pill" data-filter="${esc(c)}">${esc(c)} <span class="count">${n}</span></button>`;
+          return `<button type="button" class="cs-filter-pill" data-filter="${esc(c)}" aria-pressed="false">${esc(c)} <span class="count">${n}</span></button>`;
         }).join('')}
-      </div>` : `<div class="cs-filter-pills"><span class="cs-filter-pill active">${esc(t('case.all_images'))} <span class="count">${items.length}</span></span></div>`;
+      </div>` : '';
 
-    const layout = s.gallery_layout;
+    const layout = template === 'software'
+      ? (['grid', 'editorial', 'mosaic'].includes(s.gallery_layout) ? s.gallery_layout : 'editorial')
+      : 'coverflow';
     const slides = items.map((it, i) => {
       const lb = Math.max(0, lightboxList.indexOf(it.url));
       const cap = clean(it.caption);
       const stageStyle = sceneStyle(it);
-      const classes = ['cs-slide', 'cs-frame-' + (it.frame === 'auto' ? defaultFrame : it.frame), 'cs-size-' + it.size, 'cs-pos-' + it.position];
-      return `<button type="button" class="${classes.join(' ')}" data-cs-slide="${i}" data-cs-img="${lb}" data-category="${esc(clean(it.category))}" aria-label="${esc(cap || title)} — ${i+1}">
-        <span class="cs-slide-stage"${stageStyle}>${deviceComposition(it, title, i, defaultFrame)}</span>
-        ${cap ? `<span class="cs-slide-caption">${esc(cap)}</span>` : ''}
+      const frame = template === 'mobile' ? 'phone' : template === 'web' ? 'browser' : (it.frame === 'auto' ? defaultFrame : it.frame);
+      const classes = ['cs-slide', 'cs-frame-' + frame, 'cs-size-' + it.size, 'cs-pos-' + it.position];
+      return `<button type="button" class="${classes.join(' ')}" data-cs-slide="${i}" data-cs-img="${lb}" data-category="${esc(clean(it.category))}" data-caption="${esc(cap)}" aria-label="${esc(cap || title)} — ${i + 1}">
+        <span class="cs-slide-stage"${stageStyle}>${deviceComposition(it, title, i, defaultFrame, template)}</span>
+        ${template === 'software' && cap ? `<span class="cs-slide-caption">${esc(cap)}</span>` : ''}
       </button>`;
     }).join('');
 
-    const carousel = `<div class="cs-carousel ${defaultFrame === 'phone' || defaultFrame === 'tablet' ? 'phone' : 'wide'} layout-${layout}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(t('case.final_design'))}">
+    const label = template === 'software' ? t('case.gallery') : t('case.final_design');
+    const carousel = `<div class="cs-carousel ${template === 'mobile' ? 'phone' : 'wide'} layout-coverflow" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(label)}">
         <div class="cs-carousel-viewport">${slides}</div>
       </div>
+      <p class="cs-carousel-caption" aria-live="polite">${esc(clean(items[0]?.caption))}</p>
       <div class="cs-carousel-ctrl">
         <button type="button" class="cs-carousel-arrow" data-cs-step="-1" aria-label="${esc(t('case.previous'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <span class="cs-carousel-count"><b>1</b> / ${items.length}</span>
         <button type="button" class="cs-carousel-arrow" data-cs-step="1" aria-label="${esc(t('case.next'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
       </div>`;
 
-    return `<div class="cs-showcase">
-      <div class="cs-final-head">${pills}</div>
-      ${layout === 'coverflow' ? carousel : `<div class="cs-gallery-grid layout-${layout}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(t('case.final_design'))}">${slides}</div>`}
-      <p class="muted" style="font-size:12px;margin:0;color:var(--cs-dim)">${esc(t('case.click_zoom'))}</p>
+    return `<div class="cs-showcase cs-showcase-${template}">
+      ${pills ? `<div class="cs-final-head">${pills}</div>` : ''}
+      ${template === 'software'
+        ? `<div class="cs-gallery-grid layout-${layout}" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(label)}">${slides}</div>`
+        : carousel}
+      <p class="cs-click-zoom">${esc(t('case.click_zoom'))}</p>
     </div>`;
   }
 
@@ -605,7 +692,7 @@
       const vis = getVisible();
       const slides = Array.from(wrap.querySelectorAll('[data-cs-slide]'));
       const grid = !wrap.classList.contains('cs-carousel');
-      slides.forEach(el => { el.classList.remove('pos-center','pos-prev','pos-next','pos-hide'); el.style.display='none'; el.setAttribute('aria-hidden','true'); });
+      slides.forEach(el => { el.classList.remove('pos-center','pos-prev','pos-next','pos-hide'); el.style.display='none'; el.setAttribute('aria-hidden','true'); el.tabIndex = -1; });
       if (!vis.length) {
         const count = root.querySelector('.cs-carousel-count'); if (count) count.innerHTML = `<b>0</b> / 0`;
         return;
@@ -622,6 +709,7 @@
         el.style.display = '';
         if (grid) {
           el.setAttribute('aria-hidden', 'false');
+          el.tabIndex = 0;
           return;
         }
         let cls = 'pos-hide';
@@ -629,10 +717,13 @@
         else if (pos === prev) cls = 'pos-prev';
         else if (pos === next) cls = 'pos-next';
         el.classList.add(cls);
-        el.setAttribute('aria-hidden', pos === cur ? 'false' : 'true');
+        el.setAttribute('aria-hidden', cls === 'pos-hide' ? 'true' : 'false');
+        el.tabIndex = cls === 'pos-hide' ? -1 : 0;
       });
       const count = root.querySelector('.cs-carousel-count');
       if (count) count.innerHTML = `<b>${cur + 1}</b> / ${n}`;
+      const caption = root.querySelector('.cs-carousel-caption');
+      if (caption) caption.textContent = clean(all[vis[cur]]?.caption);
       // show/hide arrows when only 1
       root.querySelectorAll('.cs-carousel-arrow').forEach(btn => { btn.style.visibility = n > 1 ? '' : 'hidden'; });
     };
@@ -648,7 +739,7 @@
       btn.addEventListener('click', () => {
         carouselState.filter = btn.getAttribute('data-filter') || '__all__';
         carouselState.index = 0;
-        root.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === btn));
+        root.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
         paint();
       });
     });
@@ -684,8 +775,11 @@
 
     // keyboard
     wrap.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      const rtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(rtl ? -1 : 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); step(rtl ? 1 : -1); }
+      else if (e.key === 'Home') { e.preventDefault(); carouselState.index = 0; paint(); }
+      else if (e.key === 'End') { e.preventDefault(); carouselState.index = Math.max(0, getVisible().length - 1); paint(); }
     });
 
     // touch swipe
@@ -703,50 +797,6 @@
     }, { passive: true });
 
     paint();
-  }
-
-  function prevNextHtml(p) {
-    const list = window.__R1_PUBLIC_PROJECTS || [];
-    const idx = list.findIndex(x => String(x.slug || x.id) === String(p.slug || p.id));
-    if (idx < 0 || list.length < 2) return '';
-    const prev = idx > 0 ? list[idx - 1] : null;
-    const next = idx < list.length - 1 ? list[idx + 1] : null;
-    const card = (item, kind) => {
-      if (!item) return '';
-      const name = clean(pick(item.title)) || 'Project';
-      const img = (Array.isArray(item.cover_images) && item.cover_images[0]) || item.image || item.image_url || item.logo || '';
-      const rtl = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
-      const arrow = kind === 'prev' ? (rtl ? '→' : '←') : (rtl ? '←' : '→');
-      return `<a class="cs-pager-card ${kind}" href="/projects/${encodeURIComponent(item.slug || item.id)}">
-        <span class="cs-pager-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ''}</span>
-        <span><span class="cs-pager-label">${arrow} ${esc(t(kind === 'prev' ? 'case.previous' : 'case.next'))}</span>
-        <span class="cs-pager-name">${esc(name)}</span></span>
-      </a>`;
-    };
-    return card(prev, 'prev') + card(next, 'next');
-  }
-
-  function setupSectionNav() {
-    if (spyObserver) { spyObserver.disconnect(); spyObserver = null; }
-    const nav = root.querySelector('.cs-section-nav');
-    if (!nav) return;
-    const links = Array.from(nav.querySelectorAll('a'));
-    links.forEach(a => a.addEventListener('click', (e) => {
-      const el = root.querySelector(a.getAttribute('href'));
-      if (!el) return;
-      e.preventDefault();
-      el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-      history.replaceState(null, '', a.getAttribute('href'));
-    }));
-    const sections = links.map(a => root.querySelector(a.getAttribute('href'))).filter(Boolean);
-    if (!sections.length) return;
-    spyObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
-      });
-    }, { rootMargin: '-28% 0px -60% 0px' });
-    sections.forEach(s => spyObserver.observe(s));
   }
 
   function bindLightboxOnce() {
@@ -782,7 +832,7 @@
       const el = lb();
       const shotEl = e.target.closest('[data-cs-img]');
       if (shotEl) { open(Number(shotEl.dataset.csImg)); return; }
-      const heroImg = e.target.closest('.cs-stage-body .device-viewport-img');
+      const heroImg = e.target.closest('.cs-hero-flat img');
       if (heroImg) { const i = lightboxList.indexOf(heroImg.getAttribute('src')); open(i >= 0 ? i : 0); return; }
       if (!el || !el.classList.contains('open')) return;
       if (e.target.closest('.cs-lb-close') || e.target === el) close();
@@ -792,9 +842,10 @@
     document.addEventListener('keydown', (e) => {
       const el = lb();
       if (!el || !el.classList.contains('open')) return;
+      const rtl = document.documentElement.dir === 'rtl';
       if (e.key === 'Escape') close();
-      else if (e.key === 'ArrowRight') step(1);
-      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(rtl ? -1 : 1);
+      else if (e.key === 'ArrowLeft') step(rtl ? 1 : -1);
     });
   }
 

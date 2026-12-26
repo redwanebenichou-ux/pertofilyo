@@ -47,59 +47,140 @@
     const t = String((p && (p.type || p.category)) || '').toLowerCase();
     return t === 'mobile' || t === 'app';
   }
+  const cleanUrl = (u) => String(u ?? '').trim();
+  const isImageUrl = (u) => /^(https?:\/\/|\/|\.\.?\/|assets\/|data:image\/)/i.test(cleanUrl(u));
+  const pickText = (v) => {
+    if (!v) return '';
+    if (typeof v === 'string') return v.trim();
+    return String((window.I18n && I18n.pickProject ? I18n.pickProject(v) : (v.ar || v.en || v.fr || '')) || '').trim();
+  };
+  function mockupSettings(p) {
+    return (p && p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {};
+  }
+  function imageEntry(raw, source, p, inherited) {
+    if (!raw) return null;
+    const settings = mockupSettings(p);
+    const obj = typeof raw === 'string' ? { url: raw } : raw;
+    const url = cleanUrl(obj.url || obj.image || obj.src || obj.image_url || '');
+    if (!isImageUrl(url)) return null;
+    const frame = String(obj.frame || obj.device || inherited?.frame || '').toLowerCase();
+    const fit = ['cover', 'contain'].includes(obj.fit) ? obj.fit
+      : (['cover', 'contain'].includes(inherited?.fit) ? inherited.fit
+        : (['cover', 'contain'].includes(settings.fit) ? settings.fit : ''));
+    return {
+      url,
+      source,
+      frame,
+      fit,
+      category: pickText(obj.category || obj.group),
+      caption: pickText(obj.caption || obj.title || obj.label),
+      isMain: !!(obj.is_main || obj.main),
+      order: Number(obj.order || 0)
+    };
+  }
+  function projectImages(p) {
+    if (!p) return [];
+    const settings = mockupSettings(p);
+    const out = [];
+    const seen = new Set();
+    const add = (raw, source, inherited) => {
+      const entry = imageEntry(raw, source, p, inherited);
+      if (!entry) return;
+      const key = entry.url + '|' + entry.frame;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(entry);
+    };
+    const addMany = (list, source, inherited) => (Array.isArray(list) ? list : []).forEach(x => add(x, source, inherited));
+
+    // Builder scenes may contain either one image or explicit device images.
+    (Array.isArray(settings.scenes) ? settings.scenes : []).forEach(scene => {
+      if (scene && Array.isArray(scene.devices) && scene.devices.length) {
+        scene.devices.forEach(d => add(d, 'scene-device', scene));
+      }
+      add(scene, 'scene');
+    });
+    (Array.isArray(settings.scene_devices) ? settings.scene_devices : []).forEach(d => add(d, 'scene-device'));
+    addMany(p.showcase_screens, 'showcase');
+    if (Array.isArray(p.gallery_items)) {
+      [...p.gallery_items]
+        .sort((a, b) => Number(!!(b && b.is_main)) - Number(!!(a && a.is_main)) || Number(a?.order || 0) - Number(b?.order || 0))
+        .forEach(x => add(x, 'gallery-item'));
+    }
+    addMany(p.cover_images, 'cover');
+    add(p.image || p.image_url || p.cover_image, 'cover');
+    addMany(p.gallery, 'gallery');
+    addMany(p.solution_images, 'solution');
+    return out;
+  }
   function imgOf(p) {
-    // Return first cover image for display, or fallback
-    const covers = p && p.cover_images && p.cover_images.length ? p.cover_images : (p && (p.image || p.image_url || p.cover_image) ? [p.image || p.image_url || p.cover_image] : []);
-    return covers[0] || '/assets/images/logo.png';
+    const images = projectImages(p);
+    return images[0]?.url || '';
   }
   function getCoverImages(p) {
-    const covers = p && p.cover_images && p.cover_images.length ? p.cover_images : (p && (p.image || p.image_url || p.cover_image) ? [p.image || p.image_url || p.cover_image] : []);
-    return covers.length ? covers : ['/assets/images/logo.png'];
+    return projectImages(p).map(x => x.url);
   }
-  function phone(img, title, cls) {
-    return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
+  function frameKind(entry) {
+    const f = String(entry?.frame || '').toLowerCase();
+    if (['phone', 'mobile', 'smartphone'].includes(f)) return 'phone';
+    if (['browser', 'laptop', 'desktop', 'web', 'tablet', 'combined'].includes(f)) return 'wide';
+    const hint = `${entry?.category || ''} ${entry?.caption || ''} ${entry?.url || ''}`.toLowerCase();
+    if (/(phone|mobile|smartphone|iphone|android|تطبيق|هاتف)/.test(hint)) return 'phone';
+    if (/(browser|laptop|desktop|web|website|dashboard|متصفح|حاسوب|موقع)/.test(hint)) return 'wide';
+    return '';
   }
-  function laptop(img, title, cls) {
-    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(title)}" loading="lazy"></div></div></div>`;
+  function chooseProjectImages(p) {
+    const images = projectImages(p);
+    if (!images.length) return { laptop: null, phone: null, images };
+    const settings = mockupSettings(p);
+    const main = images.find(x => x.isMain) || images[0];
+    let laptop = images.find(x => frameKind(x) === 'wide') || null;
+    let phone = images.find(x => frameKind(x) === 'phone') || null;
+    const category = String(p.category || '').toLowerCase();
+    const type = String(p.type || '').toLowerCase();
+    const displayMode = String(p.cover_display_mode || '').toLowerCase();
+    const mockupType = String(settings.type || settings.frame || p.mockup_style || '').toLowerCase();
+
+    if (!phone && (category === 'mobile' || type === 'mobile' || displayMode === 'phone' || mockupType.includes('phone'))) phone = main;
+    if (!laptop && (category === 'web' || type === 'web' || displayMode === 'laptop' || ['browser', 'laptop', 'combined'].includes(mockupType))) laptop = main;
+    if (!laptop) laptop = images.find(x => x !== phone) || main;
+    if (!phone) phone = images.find(x => x !== laptop) || main;
+    return { laptop, phone, images };
+  }
+  function deviceImage(entry, title, fallbackFit) {
+    if (!entry?.url) return '';
+    const fit = entry.fit || fallbackFit || 'cover';
+    return `<img class="device-viewport-img fit-${fit}" src="${esc(entry.url)}" alt="${esc(entry.caption || title)}" loading="lazy" decoding="async">`;
+  }
+  function phone(img, title, cls, entry) {
+    const item = entry || (img ? { url: img, fit: 'cover' } : null);
+    return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport">${deviceImage(item, title, 'cover')}</div></div></div>`;
+  }
+  function laptop(img, title, cls, entry) {
+    const item = entry || (img ? { url: img, fit: 'cover' } : null);
+    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport">${deviceImage(item, title, 'cover')}</div></div><div class="laptop-base" aria-hidden="true"><span></span></div></div>`;
+  }
+  function projectComposite(p, title) {
+    const { laptop: laptopEntry, phone: phoneEntry } = chooseProjectImages(p);
+    if (!laptopEntry && !phoneEntry) {
+      const initial = esc(String(title || 'R').trim().slice(0, 1).toUpperCase() || 'R');
+      return `<div class="project-device-composite is-empty" aria-hidden="true">
+        <div class="project-placeholder-laptop"><span class="project-placeholder-mark">${initial}</span><span class="project-placeholder-brand">Red<span>1</span> Studio</span></div>
+        <div class="project-placeholder-phone"><span>${initial}</span></div>
+      </div>`;
+    }
+    return `<div class="project-device-composite">
+      ${laptop(laptopEntry?.url, title, 'project-composite-laptop', laptopEntry)}
+      ${phone(phoneEntry?.url, title, 'project-composite-phone', phoneEntry)}
+    </div>`;
   }
   function device(p, title) {
-    const covers = getCoverImages(p);
-    const displayMode = p.cover_display_mode || 'auto'; // 'phone', 'laptop', 'both', 'auto'
-    const isMobileType = isMobile(p);
-    const ms = (p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {};
-    const type = ms.type || 'auto';
-    const tablet = (img, t) => `<div class="device-mockup device-tablet"><div class="tablet-frame"><div class="tablet-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(t)}" loading="lazy"></div></div></div>`;
-    const browser = (img, t) => `<div class="device-mockup device-browser"><div class="browser-frame"><div class="browser-bar"><span></span><span></span><span></span></div><div class="browser-viewport"><img class="device-viewport-img" src="${esc(img)}" alt="${esc(t)}" loading="lazy"></div></div></div>`;
-
-    // Build the device HTML based on data-driven mockup settings (or legacy display mode)
-    let deviceHtml = '';
-    if (type === 'tablet') deviceHtml = tablet(covers[0], title);
-    else if (type === 'browser') deviceHtml = browser(covers[0], title);
-    else if (type === 'laptop') deviceHtml = laptop(covers[0], title);
-    else if (type === 'phone') deviceHtml = phone(covers[0], title);
-    else if (type === 'combined' || displayMode === 'both') deviceHtml = phone(covers[0], title) + laptop(covers[1] || covers[0], title);
-    else if (type === 'custom') deviceHtml = `<div class="device-mockup device-custom"><img class="device-viewport-img" src="${esc(covers[0])}" alt="${esc(title)}" loading="lazy"></div>`;
-    else if (displayMode === 'phone' || (displayMode === 'auto' && isMobileType)) deviceHtml = phone(covers[0], title);
-    else deviceHtml = laptop(covers[0], title);
-
-    const style = [];
-    if (ms.background_type === 'color' && ms.bg_color) style.push(`background:${ms.bg_color}`);
-    else if (ms.background_type === 'gradient' && ms.background_value) style.push(`background:${ms.background_value}`);
-    else if (ms.background_type === 'image' && ms.background_value) style.push(`background-image:url("${ms.background_value}");background-size:cover;background-position:center`);
-    const cls = ['device-stage', isMobileType || type === 'phone' || type === 'tablet' ? 'device-solo-phone' : '', 'cs-size-' + (ms.device_size || 'md'), 'cs-pos-' + (ms.device_position || 'center')].filter(Boolean).join(' ');
-
-    // Carousel for multiple cover images
-    const carouselHtml = covers.length > 1 ? `
-      <div class="cover-carousel" data-covers='${esc(JSON.stringify(covers))}' data-current="0">
-        <button class="carousel-btn prev" aria-label="Previous image">‹</button>
-        <button class="carousel-btn next" aria-label="Next image">›</button>
-      </div>
-    ` : '';
-
-    return `<div class="${cls}"${style.length ? ` style="${esc(style.join(';'))}"` : ''}>${deviceHtml}${carouselHtml}</div>`;
+    // Kept for home/design compatibility; project rows use the same
+    // laptop + overlapping phone presentation for every project type.
+    return `<div class="device-stage project-device-stage">${projectComposite(p, title)}</div>`;
   }
   function designDevice(d, title) {
-    const img = imgOf(d);
+    const img = imgOf(d) || '/assets/images/logo.png';
     const cat = String(d.category || '').toLowerCase();
     if (cat === 'mobile' || cat === 'app') {
       return `<div class="device-stage device-solo-phone">${phone(img, title)}</div>`;
@@ -111,39 +192,57 @@
     return window.I18n && map[cat] ? I18n.t(map[cat]) : (cat || 'Project');
   }
   function actionBtn(url, label, primary) {
-    if (url) return `<a class="btn ${primary ? 'btn-primary' : 'btn-outline'}" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
-    return `<span class="btn btn-outline" aria-disabled="true" title="${esc(I18n.t('project.coming_soon'))}">${esc(label)} · ${esc(I18n.t('project.coming_soon'))}</span>`;
+    if (!cleanUrl(url)) return '';
+    return `<a class="btn ${primary ? 'btn-primary' : 'btn-outline'}" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  }
+  const LINK_ICONS = {
+    live: '<path d="M7 17 17 7M9 7h8v8"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
+    github: '<path d="M9 19c-4 1.2-4-2-6-3"/><path d="M15 21v-3.2c0-.8.3-1.5.8-2C19 15.4 20 13 20 10.2c0-1.3-.5-2.4-1.3-3.2.1-.3.6-1.6-.1-3.3 0 0-1.1-.3-3.5 1.3a12.6 12.6 0 0 0-6.2 0C6.5 3.4 5.4 3.7 5.4 3.7c-.7 1.7-.2 3-.1 3.3C4.5 7.8 4 8.9 4 10.2c0 2.8 1 5.2 4.2 5.6.5.5.8 1.2.8 2V21"/>',
+    download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+    video: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/>',
+    details: '<path d="M5 12h14m-6-6 6 6-6 6"/>'
+  };
+  function textLink(url, label, icon, external) {
+    const href = cleanUrl(url);
+    if (!href || !/^(https?:\/\/|mailto:|tel:|\/)/i.test(href)) return '';
+    const attrs = external ? ' target="_blank" rel="noopener"' : '';
+    return `<a class="project-text-link" href="${esc(href)}"${attrs}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINK_ICONS[icon] || LINK_ICONS.live}</svg><span>${esc(label)}</span></a>`;
   }
   function projectActions(p, includeDetails) {
     const url = `/projects/${encodeURIComponent(p.slug || p.id)}`;
-    return `<div class="project-actions">
-      ${actionBtn(p.live_url, I18n.t('project.live'))}
-      ${actionBtn(p.download_url, I18n.t('project.download'))}
-      ${p.video_url ? `<a class="btn btn-outline" href="${url}#video">${esc(I18n.t('project.video'))}</a>` : `<span class="btn btn-outline" aria-disabled="true">${esc(I18n.t('project.video'))} · ${esc(I18n.t('project.coming_soon'))}</span>`}
-      ${p.github_url ? actionBtn(p.github_url, 'GitHub') : ''}
-    </div>`;
+    const links = [
+      textLink(p.live_url || p.preview_url, I18n.t('project.live'), 'live', true),
+      textLink(p.github_url, 'GitHub', 'github', true),
+      textLink(p.download_url, I18n.t('project.download'), 'download', true),
+      textLink(p.video_url ? `${url}#video` : '', I18n.t('project.video'), 'video', false),
+      includeDetails === false ? '' : textLink(url, I18n.t('projects.view'), 'details', false)
+    ].filter(Boolean).join('');
+    return links ? `<div class="project-actions project-text-links">${links}</div>` : '';
   }
   function projectRow(p, index) {
     const title = I18n.pickProject(p.title);
     const summary = I18n.pickProject(p.summary || p.short_description);
     const url = `/projects/${encodeURIComponent(p.slug || p.id)}`;
-    const tech = (p.tech || p.tech_stack || []).slice(0, 5);
+    const tech = (p.tech || p.tech_stack || []).filter(Boolean);
     const projectLogo = p.logo ? `<img class="project-logo" src="${esc(p.logo)}" alt="" loading="lazy">` : '';
-    // Determine project type badge
     const typeKey = p.project_type === 'prototype' ? 'projects.type_prototype' : p.project_type === 'mvp' ? 'projects.type_mvp' : 'projects.type_full';
-    const typeLabel = window.I18n && I18n.t ? I18n.t(typeKey) : (p.project_type === 'prototype' ? 'Prototype' : p.project_type === 'mvp' ? 'MVP' : 'Completed project');
-    const typeClass = p.project_type === 'prototype' ? 'type-prototype' : p.project_type === 'mvp' ? 'type-mvp' : 'type-full';
-    return `<article class="project-row ${index % 2 ? 'reverse' : ''} reveal visible">
+    const typeLabel = p.project_type ? (window.I18n && I18n.t ? I18n.t(typeKey) : p.project_type) : '';
+    const year = p.case_year || (String(p.deadline || p.start_date || '').match(/\b(20\d{2})\b/) || [])[1] || '';
+    const meta = [typeLabel, year].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('<span class="project-meta-dot" aria-hidden="true">·</span>');
+    return `<article class="project-row reveal" data-project-category="${esc(p.category || '')}" data-project-type="${esc(p.project_type || '')}">
       <a class="project-visual" href="${url}" aria-label="${esc(title)}">
-        ${device(p, title)}
+        ${projectComposite(p, title)}
       </a>
       <div class="project-copy">
-        <span class="chip">${esc(catLabel(p.category))}</span>
-        <span class="chip type-badge ${typeClass}">${esc(typeLabel)}</span>
-        <h3>${projectLogo}${esc(title)}</h3>
-        <p>${esc(summary)}</p>
-        <div class="project-tech">${tech.map(techTag).join('')}</div>
-        ${projectActions(p, false)}
+        <div class="project-row-meta">
+          <span class="chip project-category-pill">${esc(catLabel(p.category))}</span>
+          ${projectLogo}
+          ${meta ? `<span class="project-quiet-meta">${meta}</span>` : ''}
+        </div>
+        <h3><a href="${url}">${esc(title)}</a></h3>
+        ${summary ? `<p>${esc(summary)}</p>` : ''}
+        ${projectActions(p, true)}
+        ${tech.length ? `<div class="project-tech" aria-label="${esc(I18n.t('project.tech'))}">${tech.map(techTag).join('')}</div>` : ''}
       </div>
     </article>`;
   }
@@ -361,5 +460,5 @@
   }
   new MutationObserver(() => refresh()).observe(document.documentElement, { childList: true, subtree: true });
 
-  window.R1 = { esc, techLogo, techTag, isMobile, imgOf, phone, laptop, device, designDevice, catLabel, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress };
+  window.R1 = { esc, techLogo, techTag, isMobile, imgOf, projectImages, chooseProjectImages, projectComposite, phone, laptop, device, designDevice, catLabel, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress };
 })();

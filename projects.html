@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/redesign.css">
   <link rel="stylesheet" href="css/assistant.css">
 </head>
-<body>
+<body class="projects-page">
   <header class="site-header" id="siteHeader">
     <div class="container nav">
       <a class="brand" href="index.html" aria-label="Red1 Studio — Home"><span class="brand-signature" dir="ltr"><span><span class="sig-red">Red</span><span class="sig-one">1</span></span><span class="sig-studio">Studio</span></span></a>
@@ -57,29 +57,29 @@
     </div>
   </header>
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <div class="breadcrumb"><a href="index.html" data-i18n="nav.home">Home</a><span class="sep">/</span><span data-i18n="nav.projects">Projects</span></div>
-        <div class="section-label" data-i18n="nav.projects">Projects</div>
-        <h1 class="section-title" data-i18n="projects.title">Projects</h1>
-        <p class="section-desc" data-i18n="projects.desc">A collection of projects across web development, apps, software, and automation.</p>
-        <p class="projects-count" id="projectsCount"></p>
+    <section class="page-hero projects-hero">
+      <div class="container projects-hero-inner">
+        <h1 class="section-title projects-page-title" data-i18n="projects.title">Projects</h1>
+        <p class="section-desc projects-page-desc" data-i18n="projects.desc">A collection of projects across web development, apps, software, and automation.</p>
+        <p class="projects-count" id="projectsCount" aria-live="polite"></p>
       </div>
     </section>
-    <section class="section">
-      <div class="container">
-        <div class="filters" id="projectFilters">
-          <button class="filter-btn active" data-filter="all" data-i18n="projects.filter_all">All</button>
-          <button class="filter-btn" data-filter="web" data-i18n="projects.filter_web">Web</button>
-          <button class="filter-btn" data-filter="mobile" data-i18n="projects.filter_mobile">Mobile</button>
-          <button class="filter-btn" data-filter="software" data-i18n="projects.filter_software">Software</button>
-          <button class="filter-btn" data-filter="automation" data-i18n="projects.filter_automation">Automation</button>
-        </div>
-        <div class="project-type-filter">
-          <span class="pill active" data-type="all" data-i18n="projects.type_all">All Types</span>
-          <span class="pill" data-type="prototype" data-i18n="projects.type_prototype">Prototype</span>
-          <span class="pill" data-type="mvp" data-i18n="projects.type_mvp">MVP</span>
-          <span class="pill" data-type="full" data-i18n="projects.type_full">Full Project</span>
+    <section class="section projects-list-section">
+      <div class="container projects-list-container">
+        <div class="projects-filter-bar" aria-label="Project filters">
+          <div class="filters" id="projectFilters" role="group" aria-label="Project category">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true"><span data-i18n="projects.filter_all">All</span></button>
+            <button type="button" class="filter-btn" data-filter="web" aria-pressed="false"><span data-i18n="projects.filter_web">Web</span></button>
+            <button type="button" class="filter-btn" data-filter="mobile" aria-pressed="false"><span data-i18n="projects.filter_mobile">Mobile</span></button>
+            <button type="button" class="filter-btn" data-filter="software" aria-pressed="false"><span data-i18n="projects.filter_software">Software</span></button>
+            <button type="button" class="filter-btn" data-filter="automation" aria-pressed="false"><span data-i18n="projects.filter_automation">Automation</span></button>
+          </div>
+          <div class="project-type-filter" role="group" aria-label="Project type">
+            <button type="button" class="pill active" data-type="all" aria-pressed="true"><span data-i18n="projects.type_all">All Types</span></button>
+            <button type="button" class="pill" data-type="prototype" aria-pressed="false"><span data-i18n="projects.type_prototype">Prototype</span></button>
+            <button type="button" class="pill" data-type="mvp" aria-pressed="false"><span data-i18n="projects.type_mvp">MVP</span></button>
+            <button type="button" class="pill" data-type="full" aria-pressed="false"><span data-i18n="projects.type_full">Full Project</span></button>
+          </div>
         </div>
         <div class="projects-editorial" id="projectsGrid"></div>
       </div>
