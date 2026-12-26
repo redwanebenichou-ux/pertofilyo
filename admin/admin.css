@@ -420,3 +420,15 @@ details.tr-panel[open] > summary { margin-bottom:10px; }
 .pb-section-card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg-elev);}
 .pb-card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:14px;}
 .pb-card-head>div{display:flex;gap:6px;}
+
+/* Daily-control reliability/accessibility additions */
+.stacked-dialog{position:fixed;inset:0;z-index:1400;display:flex;align-items:center;justify-content:center;padding:18px}
+.stacked-dialog-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}
+.stacked-dialog-panel{position:relative;width:min(560px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--panel,#171717);color:var(--text,#f5f1e8);border:1px solid var(--border,#333);border-radius:18px;box-shadow:0 28px 80px rgba(0,0,0,.55)}
+.attention-banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.12);border-radius:12px;margin:0 0 14px}
+.attention-banner.error{border-color:rgba(220,38,38,.5);background:rgba(220,38,38,.12)}
+.daily-attention{display:grid;gap:8px}
+.daily-attention .attention-item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border,#333);border-radius:12px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent,#d1001f);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (max-width:640px){.stacked-dialog{padding:10px;align-items:flex-end}.stacked-dialog-panel{border-radius:16px 16px 12px 12px}.daily-attention .attention-item{align-items:flex-start;flex-direction:column}}

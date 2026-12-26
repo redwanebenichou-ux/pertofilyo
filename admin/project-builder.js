@@ -325,9 +325,11 @@
         state.order.splice(target, 0, state.order.splice(idx, 1)[0]); render(); notify();
       }));
       // Drag-and-drop reorder for order list, scene devices, showcase rows and gallery
+      let dragFromIndex = null;
       root.querySelectorAll('[draggable="true"]').forEach(row => {
         row.addEventListener('dragstart', (e) => {
-          row.dataset.dragFrom = row.parentElement ? Array.from(row.parentElement.children).indexOf(row) : '0';
+          dragFromIndex = row.parentElement ? Array.from(row.parentElement.children).indexOf(row) : 0;
+          row.dataset.dragFrom = String(dragFromIndex);
           e.dataTransfer.effectAllowed = 'move';
           try { e.dataTransfer.setData('text/plain', row.dataset.dragFrom); } catch {}
         });
@@ -336,7 +338,7 @@
         row.addEventListener('drop', (e) => {
           e.preventDefault(); row.classList.remove('pb-drop');
           const parent = row.parentElement; if (!parent) return;
-          const from = Number(row.dataset.dragFrom);
+          const from = dragFromIndex === null ? Number(e.dataTransfer && e.dataTransfer.getData('text/plain')) : dragFromIndex;
           const to = Array.from(parent.children).indexOf(row);
           if (!Number.isFinite(from) || from === to || from < 0) return;
           const host = parent.closest('[data-pb-order]') ? 'order'

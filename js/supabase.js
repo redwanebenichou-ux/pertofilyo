@@ -61,21 +61,33 @@
       }
       return this._lsGet("settings", null) || window.DEFAULT_DATA.settings;
     },
+    _droppedColumns: [],
+    consumeDroppedColumns() { const out = [...new Set(this._droppedColumns || [])]; this._droppedColumns = []; return out; },
     _missingColumn(msg) {
-      const m = String(msg || '').match(/column\s+\"?([a-z0-9_]+)\"?\s+does not exist/i) || String(msg || '').match(/Could not find the '([a-z0-9_]+)' column/i) || String(msg || '').match(/'([a-z0-9_]+)' column/i);
+      const m = String(msg || '').match(/column\s+\"?([a-z0-9_]+)\"?\s+does not exist/i) || String(msg || '').match(/Could not find the '([a-z0-9_]+)' column/i);
       return m ? m[1] : null;
     },
     async _retryWithoutMissingColumns(payload, run) {
       let p = { ...payload };
-      for (let i = 0; i < 12; i++) {
+      const dropped = [];
+      for (let i = 0; i < 16; i++) {
         const res = await run(p);
-        if (!res.error) return res;
+        if (!res.error) {
+          if (dropped.length) {
+            this._droppedColumns = [...(this._droppedColumns || []), ...dropped];
+            try { window.dispatchEvent(new CustomEvent('r1:missing-columns', { detail: { columns: [...new Set(dropped)] } })); } catch {}
+            return { ...res, droppedColumns: [...new Set(dropped)] };
+          }
+          return res;
+        }
+        const code = String(res.error.code || '');
         const col = this._missingColumn(res.error.message || '');
-        const known = ['cv_url','instagram','site_name','accent_color_2','hero_cta_primary','hero_cta_secondary','formspree_id','profile_image_url','download_url','video_url','type','client_name','client_email','client_phone','company','budget','currency','status','progress_percent','preview_url','start_date','deadline','internal_notes','milestones','is_completed','default_currency','invoice_prefix','','total_amount','','items','number','project_id','amount','issued_at','due_at','notes','invoice_id','paid_at','method','reference','timeline','client_media_unlock_at','client_preview_unlock_at','preview_version','delivery_url','delivery_notes','delivery_confirmed_at','logo','cover_images','cover_display_mode','project_type','image_url','gallery','case_year','case_platform','case_status','challenge_points','solution_images', 'showcase_screens', 'mockup_style','future_plans','mockup_settings','sections_config','sections_order','sections_visibility','gallery_items','custom_links','app_store_url','play_store_url','figma_url','behance_url','sort_order','featured','published','updated_at'].find(c => (res.error.message||'').includes(c) && (c in p));
-        const drop = col && (col in p) ? col : known;
-        if (!drop) return res;
-        console.warn(`[DB] Column ${drop} missing; retrying without it. Run supabase/setup.sql migration.`);
-        delete p[drop];
+        // Only exact schema-cache / undefined-column errors may drop a field.
+        // Constraint, RLS, type and network errors must fail loudly.
+        if (!col || !(col in p) || (code && !['PGRST204','42703'].includes(code))) return res;
+        dropped.push(col);
+        console.warn(`[DB] Column ${col} missing; retrying without it. Run the Supabase migration.`);
+        delete p[col];
       }
       return run(p);
     },
@@ -139,11 +151,7 @@
       this._touch();
       if (!this.enabled) { const list= table==="messages" ? this._lsGet("messages",[]) : this._localTable(table); const out=list.map(x=> ids.some(i=>String(i)===String(x.id)) ? {...x,...patch, ...(table==="messages"?{}:{updated_at:new Date().toISOString()})} : x); if(table==="messages") this._lsSet("messages",out); else this._saveLocalTable(table,out); return out.filter(x=>ids.some(i=>String(i)===String(x.id))); }
       const withTs = table === "messages" ? { ...patch } : { ...patch, updated_at: new Date().toISOString() };
-      let res = await sb.from(table).update(withTs).in("id", ids).select();
-      if (res.error && /updated_at/.test(res.error.message || '')) {
-        const { updated_at, ...rest } = withTs;
-        res = await sb.from(table).update(rest).in("id", ids).select();
-      }
+      const res = await this._retryWithoutMissingColumns(withTs, (p) => sb.from(table).update(p).in("id", ids).select());
       if (res.error) throw res.error;
       return res.data || [];
     },
@@ -208,9 +216,9 @@
       this._touch();
       if (!this.enabled) { const saved={key,...value,updated_at:new Date().toISOString()}; this._lsSet("content_"+key, saved); return saved; }
       const payload = { key, ...value, updated_at: new Date().toISOString() };
-      const { data, error } = await sb.from("site_content").upsert(payload).select().single();
-      if (error) throw error;
-      return data;
+      const res = await this._retryWithoutMissingColumns(payload, (p) => sb.from("site_content").upsert(p).select().single());
+      if (res.error) throw res.error;
+      return res.data;
     },
     async upsertContent(payload) { return this.saveContent(payload.key, payload); },
 
@@ -228,9 +236,11 @@
           is_read: false,
           created_at: new Date().toISOString()
         };
-        const { data, error } = await sb.from("messages").insert(payload).select().single();
+        // Anon may INSERT but not SELECT messages; requesting the row back
+        // would make valid public submissions fail under RLS.
+        const { error } = await sb.from("messages").insert(payload);
         if (error) throw error;
-        return data;
+        return { ok: true };
       }
       // fallback: store locally so the form still "works" during local preview
       const list = this._lsGet("messages", []);
@@ -287,7 +297,8 @@
     async getPortalTokens() { return this.getAll("portal_tokens", { publishedOnly: false, orderBy: "created_at", asc: false }); },
     randomToken() {
       const bytes = new Uint8Array(32);
-      (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_,i)=>bytes[i]=Math.floor(Math.random()*256));
+      if (!window.crypto || !crypto.getRandomValues) throw new Error('Secure random generation is unavailable. Open the admin over HTTPS.');
+      crypto.getRandomValues(bytes);
       return Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('');
     },
     async hashToken(token) {
@@ -295,12 +306,7 @@
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
       }
-      // Fallback (non-secure contexts): simple hash — local trial only
-      let h1=0xdeadbeef, h2=0x41c6ce57;
-      for (let i=0;i<token.length;i++){ const ch=token.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
-      h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
-      h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
-      return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')+String(token.length).padStart(8,'0');
+      throw new Error('Secure SHA-256 is unavailable. Open the admin over HTTPS.');
     },
     async getClientProject(token) {
       if (!this.enabled) return null; // local fallback handled by track.js via local tables

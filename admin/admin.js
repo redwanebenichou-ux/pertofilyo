@@ -97,6 +97,9 @@
     currentView: 'dashboard',
     filters: { projects: {q:'',pub:'',cat:'',status:''}, designs:{q:'',pub:''}, services:{q:'',pub:''}, technologies:{q:'',pub:'',cat:''}, experiences:{q:'',pub:''}, messages:{q:'',status:''}, invoices:{q:'',status:''}, payments:{q:''} },
     previewOnly: { projects:false, services:false, technologies:false, experiences:false, designs:false },
+    loadErrors: {},
+    settingsLoaded: false,
+    contentLoaded: {},
     seedAttempted: false,
     selected: { projects:new Set(), designs:new Set(), services:new Set(), technologies:new Set(), experiences:new Set() },
     invoices: [],
@@ -307,6 +310,14 @@
   if (saveInd) saveInd.addEventListener('click', () => {
     if (lastFailedSave) { const fn = lastFailedSave; lastFailedSave = null; enqueueAutoSave(fn); }
   });
+  window.addEventListener('r1:missing-columns', (e) => {
+    const cols = (e.detail && e.detail.columns) || [];
+    if (cols.length) showGlobalStatus('error', '⚠ ' + tUI('Some fields were NOT saved because database columns are missing') + ': ' + cols.join(', ') + '. ' + tUI('Run the latest Supabase migration, then save again.'));
+  });
+  window.addEventListener('beforeunload', (e) => {
+    if (pendingSaves.size || saveInFlight || lastFailedSave) { e.preventDefault(); e.returnValue = ''; }
+  });
+  window.addEventListener('online', () => { if (lastFailedSave) { const fn = lastFailedSave; lastFailedSave = null; enqueueAutoSave(fn); } });
   function enqueueAutoSave(run) {
     saveInFlight++;
     setSaveIndicator('saving');
@@ -472,38 +483,32 @@
   }
   $('#modalClose').addEventListener('click', closeModal);
   $('#modalBackdrop').addEventListener('click', closeModal);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const c=document.getElementById('cfCancel'); if(c){c.click();} else closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('.stacked-dialog')) closeModal(); });
 
-  function confirmDialog(message, dangerLabel) {
-    // Custom modal confirm (returns a Promise<boolean>)
+  function stackedDialog({ title, bodyHTML, okLabel, cancelLabel, danger, prompt }) {
     return new Promise(resolve => {
-      openModal('Confirm', `<div class="confirm-body">${esc(message)}</div>`, `<button class="btn btn-outline" id="cfCancel">Cancel</button><button class="btn btn-primary" id="cfOk" style="${dangerLabel?'background:#dc2626;border-color:#dc2626;':''}">${esc(dangerLabel || 'Confirm')}</button>`);
-      const done = (v) => { closeModal(); resolve(v); };
-      $('#cfCancel').addEventListener('click', () => done(false));
-      $('#cfOk').addEventListener('click', () => done(true));
-      const prevClose = $('#modalClose').onclick;
-      $('#modalClose').onclick = () => done(false);
-      $('#modalBackdrop').onclick = () => done(false);
-      setTimeout(() => { const ok=$('#cfOk'); if(ok) ok.focus(); }, 50);
-      // restore default close handlers after resolve via MutationObserver-lite: rebind on next openModal
-      const restore = () => { $('#modalClose').onclick = null; $('#modalBackdrop').onclick = null; };
-      // cleanup when modal closed externally
-      const obs = new MutationObserver(() => { if (!modal.classList.contains('show')) { restore(); obs.disconnect(); } });
-      obs.observe(modal, { attributes:true, attributeFilter:['class'] });
+      const wrap = document.createElement('div');
+      wrap.className = 'stacked-dialog show';
+      wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+      wrap.innerHTML = `<div class="stacked-dialog-backdrop"></div><div class="stacked-dialog-panel"><div class="modal-head"><h3>${esc(tUI(title))}</h3><button type="button" class="icon-btn" data-sd-cancel aria-label="Close">×</button></div><div class="modal-body">${bodyHTML}</div><div class="modal-foot"><button type="button" class="btn btn-outline" data-sd-cancel>${esc(tUI(cancelLabel || 'Cancel'))}</button><button type="button" class="btn btn-primary" data-sd-ok style="${danger ? 'background:#dc2626;border-color:#dc2626;' : ''}">${esc(tUI(okLabel || 'Confirm'))}</button></div></div>`;
+      document.body.appendChild(wrap);
+      const prevFocus = document.activeElement;
+      const done = (v) => { wrap.remove(); document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); resolve(v); };
+      const okValue = () => prompt ? ((wrap.querySelector('#promptInput') || {}).value || '').trim() : true;
+      const cancelValue = () => prompt ? '' : false;
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(cancelValue()); } };
+      document.addEventListener('keydown', onKey, true);
+      wrap.querySelectorAll('[data-sd-cancel]').forEach(b => b.addEventListener('click', () => done(cancelValue())));
+      wrap.querySelector('.stacked-dialog-backdrop').addEventListener('click', () => done(cancelValue()));
+      wrap.querySelector('[data-sd-ok]').addEventListener('click', () => done(okValue()));
+      setTimeout(() => { const f = wrap.querySelector(prompt ? '#promptInput' : '[data-sd-ok]'); if (f) f.focus(); }, 30);
     });
   }
+  function confirmDialog(message, dangerLabel) {
+    return stackedDialog({ title: 'Confirm', bodyHTML: `<div class="confirm-body">${esc(message)}</div>`, okLabel: dangerLabel || 'Confirm', danger: !!dangerLabel });
+  }
   function promptDialog(message, title) {
-    return new Promise(resolve => {
-      openModal(title || 'إدخال نص', `<div class="field"><label>${esc(message)}</label><textarea class="textarea" id="promptInput" rows="4" dir="rtl"></textarea></div>`, `<button class="btn btn-outline" id="pmCancel">إلغاء</button><button class="btn btn-primary" id="pmOk">إرسال</button>`);
-      const done = (v) => { closeModal(); resolve(v); };
-      $('#pmCancel').addEventListener('click', () => done(''));
-      $('#pmOk').addEventListener('click', () => done(($('#promptInput') && $('#promptInput').value.trim()) || ''));
-      $('#modalClose').onclick = () => done('');
-      $('#modalBackdrop').onclick = () => done('');
-      setTimeout(() => { const i = $('#promptInput'); if (i) i.focus(); }, 50);
-      const obs = new MutationObserver(() => { if (!modal.classList.contains('show')) { $('#modalClose').onclick = null; $('#modalBackdrop').onclick = null; obs.disconnect(); } });
-      obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
-    });
+    return stackedDialog({ title: title || 'إدخال نص', bodyHTML: `<div class="field"><label>${esc(message)}</label><textarea class="textarea" id="promptInput" rows="4" dir="rtl"></textarea></div>`, okLabel: 'إرسال', cancelLabel: 'إلغاء', prompt: true });
   }
   function allLangs(v) {
     if (!v) return '';
@@ -665,6 +670,8 @@
       solution_images: Array.isArray(p.solution_images) ? p.solution_images : [],
       future_plans: (p.future_plans && typeof p.future_plans === 'object') ? p.future_plans : { ar: p.future_plans || '', en: '', fr: '' },
       mockup_settings: (p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {},
+      mockup_style: p.mockup_style || 'auto',
+      showcase_screens: Array.isArray(p.showcase_screens) ? p.showcase_screens : [],
       gallery_items: Array.isArray(p.gallery_items) ? p.gallery_items : [],
       sections_config: Array.isArray(p.sections_config) ? p.sections_config : [],
       sections_order: Array.isArray(p.sections_order) ? p.sections_order : [],
@@ -832,10 +839,12 @@
       showLogin();
     }
 
-    DB.onAuthStateChange(async (_event, session) => {
+    DB.onAuthStateChange(async (event, session) => {
+      if (event === 'TOKEN_REFRESHED') return; // never reload forms mid-edit
       if (session && session.user) {
+        if (state.user && String(state.user.id || state.user.email) === String(session.user.id || session.user.email)) return;
         await onAuthed(session.user);
-      } else {
+      } else if (event === 'SIGNED_OUT') {
         showLogin();
       }
     });
@@ -889,6 +898,10 @@
     });
 
     $('#logoutBtn').addEventListener('click', async () => {
+      try { await flushAllPendingSaves(); } catch (e) { console.warn(e); }
+      if (lastFailedSave && !(await confirmDialog('Some changes failed to save. Sign out anyway?', 'Logout'))) return;
+      closeModal();
+      state.lastGeneratedLink = null;
       try { localStorage.removeItem(DEMO_KEY); await DB.signOut(); } catch (e) { console.error(e); }
       showLogin();
     });
@@ -899,6 +912,7 @@
     $$('#sidebarNav .nav-item[data-view]').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
+    const refreshBtn = document.getElementById('refreshAdminBtn'); if (refreshBtn) refreshBtn.addEventListener('click', async () => { refreshBtn.disabled = true; try { await flushAllPendingSaves(); await refreshAll(); showGlobalStatus('success', tUI('Refreshed.')); } catch(e) { showGlobalStatus('error','Refresh failed: '+(e.message||e)); } finally { refreshBtn.disabled = false; } });
     $('#mobileNavToggle').addEventListener('click', () => {
       $('.sidebar').classList.toggle('open');
     });
@@ -957,7 +971,7 @@
     }
     const finBadge = document.getElementById('finBadge');
     if (finBadge) {
-      const unpaidN = state.invoices.filter(i => invRemainingSafe(i) > 0 && i.status !== 'cancelled').length;
+      const unpaidN = state.invoices.filter(i => invRemainingSafe(i) > 0 && ['overdue','partially_paid'].includes(invDerivedStatus(i))).length;
       finBadge.style.display = unpaidN > 0 ? 'inline-flex' : 'none';
       finBadge.textContent = String(unpaidN);
     }
@@ -973,6 +987,27 @@
     return tUI(({'inquiry':'Inquiry','quoted':'Quoted','deposit_paid':'Deposit paid','in_progress':'In progress','delivered':'Delivered','completed':'Completed','on_hold':'On hold','cancelled':'Cancelled'})[st] || st || 'Inquiry');
   }
   function renderDaily() {
+    const att = document.getElementById('dailyAttention');
+    if (att) {
+      const today = todayISO();
+      const overdueProjects = state.projects.filter(p => !isProjectCompleted(p) && p.deadline && String(p.deadline).slice(0,10) < today && !['cancelled','completed'].includes(p.status));
+      const overdueInvoices = state.invoices.filter(i => invDerivedStatus(i) === 'overdue' && invRemaining(i) > 0);
+      const dueSoon = state.invoices.filter(i => invRemaining(i) > 0 && i.due_at && String(i.due_at).slice(0,10) >= today && String(i.due_at).slice(0,10) <= new Date(Date.now()+7*86400000).toISOString().slice(0,10) && invDerivedStatus(i) !== 'cancelled');
+      const needsReply = (state.trackingMessages || []).filter(m => m.author_role === 'client' && !(state.trackingMessages || []).some(x => String(x.project_id) === String(m.project_id) && x.author_role === 'admin' && new Date(x.created_at) > new Date(m.created_at)));
+      const awaitingDelivery = state.projects.filter(p => (p.is_completed || ['delivered','completed'].includes(p.status)) && !p.delivery_confirmed_at);
+      const unpublished = state.projects.filter(p => p.is_completed && !p.published);
+      const loadErrs = Object.keys(state.loadErrors || {}).filter(k => state.loadErrors[k]);
+      const items = [];
+      if (loadErrs.length) items.push(['⚠', 'Data load warning: ' + loadErrs.join(', '), 'finance']);
+      if (overdueProjects.length) items.push(['⏰', overdueProjects.length + ' project deadline(s) overdue', 'projects']);
+      if (overdueInvoices.length) items.push(['💸', overdueInvoices.length + ' invoice(s) overdue', 'finance']);
+      if (dueSoon.length) items.push(['📅', dueSoon.length + ' invoice(s) due within 7 days', 'finance']);
+      if (needsReply.length) items.push(['💬', needsReply.length + ' client portal message(s) need a reply', 'finance']);
+      if (awaitingDelivery.length) items.push(['📦', awaitingDelivery.length + ' delivered project(s) awaiting client confirmation', 'finance']);
+      if (unpublished.length) items.push(['🌐', unpublished.length + ' completed project(s) not published', 'projects']);
+      att.innerHTML = items.length ? items.map(([icon,label,view]) => `<div class="attention-item"><span>${icon} ${esc(label)}</span><button type="button" class="btn btn-outline btn-sm" data-attention-view="${view}">${esc(tUI('Open'))}</button></div>`).join('') : `<p class="muted">✅ ${esc(tUI('Nothing urgent today.'))}</p>`;
+      att.querySelectorAll('[data-attention-view]').forEach(b => b.addEventListener('click', () => { switchView(b.dataset.attentionView); if (b.dataset.attentionView === 'finance') switchFinTab('tracking'); }));
+    }
     const waCard = document.getElementById('waMissingCard');
     if (waCard) waCard.style.display = (state.settings && !String(state.settings.whatsapp || '').trim()) ? 'flex' : 'none';
     // --- Active projects: status + progress editable right here ---
@@ -1004,7 +1039,7 @@
         if (blockIfPreview('projects')) { sel.value = p.status; return; }
         const next = sel.value;
         saveInline(async () => {
-          try { await DB.update('projects', p.id, { status: next }); p.status = next; showGlobalStatus('success', tUI('Status updated.')); renderProjects(); renderDaily(); }
+          try { const patch = { status: next }; if (next === 'completed') { patch.is_completed = true; patch.progress_percent = 100; } if (next === 'in_progress') patch.is_completed = false; await enqueueAutoSave(() => DB.update('projects', p.id, patch)); Object.assign(p, patch); showGlobalStatus('success', tUI('Status updated.')); renderProjects(); renderDaily(); }
           catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); sel.value = p.status; throw e; }
         });
       }));
@@ -1060,13 +1095,16 @@
       let about = null;
       try { about = await DB.getContent('about'); } catch (e) {}
       state.about = about || window.DEFAULT_DATA.about;
+      state.settingsLoaded = true; delete state.loadErrors.settings;
       populateSettingsForm();
       applyAccentPreview(state.settings.accent_color);
     } catch (e) {
       console.warn('Settings load:', e.message);
+      state.settingsLoaded = false; state.loadErrors.settings = e.message || String(e);
       state.settings = { ...window.DEFAULT_DATA.settings };
       state.about = window.DEFAULT_DATA.about;
       populateSettingsForm();
+      showGlobalStatus('error', 'Settings could not be loaded — editing is paused to avoid overwriting stored settings. ' + (e.message || e));
     }
   }
 
@@ -1439,6 +1477,7 @@
     return { payload, aboutPayload };
   }
   async function performSaveSettings({ silent = false } = {}) {
+    if (DB.enabled && !state.settingsLoaded) throw new Error('Settings were not loaded from the database; reload before editing.');
     if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
     const { payload, aboutPayload } = collectSettingsPayload();
     await DB.upsertSettings(payload);
@@ -2178,7 +2217,7 @@
     if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'Copied!'; setTimeout(()=>portalCopy.textContent='Copy link',1400); } catch(e){ showGlobalStatus('error','Copy failed'); } });
     $('#p_cancel').addEventListener('click', closeModal);
     const collectProjectPayload = () => {
-      const slug = val('p_slug').trim() || slugify(val('p_title_ar') || 'project');
+      const slug = val('p_slug').trim() || p.slug || p._stableSlug || (p._stableSlug = slugify(val('p_title_ar') || 'project'));
       // Handle fields that might be in publish section (could be hidden)
       const getVal = (id) => {
         const el = document.getElementById(id);
@@ -2192,9 +2231,10 @@
       const cpFr = getVal('p_tr_challenge_points_fr').split('\n').map(s => s.trim()).filter(Boolean);
       const displayMode = ['phone','laptop','both'].includes(getVal('p_type')) ? getVal('p_type') : 'laptop';
       const mockupStyleVal = ['auto','phone-coverflow','single-phone','laptop-browser','dual-laptop'].includes(getVal('p_mockup_style')) ? getVal('p_mockup_style') : (p.mockup_style || 'auto');
-      const covers = isCompleted ? coversUp.get() : (Array.isArray(p.cover_images) ? p.cover_images : []);
-      const solImgs = isCompleted ? solutionImagesUp.get() : (Array.isArray(p.solution_images) ? p.solution_images : []);
-      const gal = isCompleted ? galleryUp.get() : (Array.isArray(p.gallery) ? p.gallery : []);
+      const noBlob = (a) => (Array.isArray(a) ? a.filter(u => typeof u === 'string' && !u.startsWith('blob:')) : []);
+      const covers = noBlob(isCompleted ? coversUp.get() : (Array.isArray(p.cover_images) ? p.cover_images : []));
+      const solImgs = noBlob(isCompleted ? solutionImagesUp.get() : (Array.isArray(p.solution_images) ? p.solution_images : []));
+      const gal = noBlob(isCompleted ? galleryUp.get() : (Array.isArray(p.gallery) ? p.gallery : []));
       const builderData = builder ? builder.collect() : {};
       return {
         slug,
@@ -2209,8 +2249,8 @@
         solution: { ar: getVal('p_solution_ar').trim(), en: getVal('p_tr_solution_en').trim(), fr: getVal('p_tr_solution_fr').trim() },
         role: { ar: getVal('p_role_ar').trim(), en: getVal('p_tr_role_en').trim(), fr: getVal('p_tr_role_fr').trim() },
         result: { ar: getVal('p_result_ar').trim(), en: getVal('p_tr_result_en').trim(), fr: getVal('p_tr_result_fr').trim() },
-        features: { ar: featAr, en: featEn.length ? featEn : (featObj.en || []), fr: featFr.length ? featFr : (featObj.fr || []) },
-        challenge_points: { ar: cpAr, en: cpEn.length ? cpEn : (cpObj.en || []), fr: cpFr.length ? cpFr : (cpObj.fr || []) },
+        features: { ar: featAr, en: featEn, fr: featFr },
+        challenge_points: { ar: cpAr, en: cpEn, fr: cpFr },
         future_plans: {
           ar: getVal('p_future_plans_ar').trim(),
           en: getVal('p_tr_future_plans_en').trim(),
@@ -2220,10 +2260,10 @@
         case_platform: ['web','mobile','desktop','saas'].includes(getVal('p_case_platform')) ? getVal('p_case_platform') : null,
         case_status: ['live','in_development','prototype'].includes(getVal('p_case_status')) ? getVal('p_case_status') : null,
         tech_stack: getVal('p_stack').split(',').map(s => s.trim()).filter(Boolean),
-        logo: logoUp.get(),
+        logo: String(logoUp.get() || '').startsWith('blob:') ? (p.logo || '') : logoUp.get(),
         cover_images: covers,
         project_type: getVal('p_project_type') || 'full',
-        image_url: covers.length ? covers[0] : '',
+        image_url: covers.length ? covers[0] : (p.image_url || ''),
         solution_images: solImgs,
         gallery: gal,
         ...builderData,
@@ -2235,7 +2275,7 @@
         behance_url: getVal('p_behance').trim(),
         sort_order: Number(getVal('p_sort') || 0),
         featured: checked('p_featured'),
-        published: checked('p_published'),
+        published: p.is_completed === true ? checked('p_published') : false,
         is_completed: p.is_completed === true,
         client_name: getVal('p_client_name').trim(),
         client_email: getVal('p_client_email').trim(),
@@ -2423,8 +2463,8 @@
     const refresh = async () => {
       try {
         const [u, f] = await Promise.all([
-          DB.getAll('project_updates', { publishedOnly: false, orderBy: 'update_date', asc: false }).catch(() => []),
-          DB.getAll('project_files', { publishedOnly: false, orderBy: 'created_at', asc: false }).catch(() => []),
+          DB.getAll('project_updates', { publishedOnly: false, orderBy: 'update_date', asc: false }).catch(e => { state.loadErrors.project_updates = e.message || String(e); return []; }),
+          DB.getAll('project_files', { publishedOnly: false, orderBy: 'created_at', asc: false }).catch(e => { state.loadErrors.project_files = e.message || String(e); return []; }),
         ]);
         state.trackingUpdates = Array.isArray(u) ? u : [];
         state.trackingFiles = Array.isArray(f) ? f : [];
@@ -2653,7 +2693,7 @@
       const patch = value
         ? { is_completed: true, status: 'completed', progress_percent: 100, published: false }
         : { is_completed: false, published: false, status: 'in_progress' };
-      await DB.update('projects', id, patch);
+      await enqueueAutoSave(() => DB.update('projects', id, patch));
       Object.assign(p, patch);
       showGlobalStatus('success', tUI(value ? 'Project completed and moved to Completed.' : 'Project returned to in-progress.'));
       await loadProjects();
@@ -2673,7 +2713,7 @@
     }
     if (!(await confirmDialog(tUI(value ? 'Publish this project to the public site?' : 'Unpublish this project? Visitors will not see it anymore.'), tUI(value ? 'Publish to site' : 'Unpublish')))) return;
     try {
-      await DB.update('projects', id, { published: value });
+      await enqueueAutoSave(() => DB.update('projects', id, { published: value }));
       p.published = value;
       showGlobalStatus('success', tUI(value ? 'Project published.' : 'Project unpublished.'));
       renderProjects();
@@ -3155,6 +3195,8 @@
         <td>${m.is_read ? '<span class="pill">Read</span>' : '<span class="pill warn">New</span>'}</td>
         <td class="actions">
           <button class="btn-icon" data-view-msg="${esc(m.id)}">View</button>
+          ${m.phone ? `<a class="btn-icon" target="_blank" rel="noopener" href="https://wa.me/${esc(String(m.phone).replace(/[^0-9]/g,''))}">WhatsApp</a>` : ''}
+          <button class="btn-icon" data-toggle-read-msg="${esc(m.id)}">${m.is_read ? 'Mark unread' : 'Mark read'}</button>
           <button class="btn-icon danger" data-del-msg="${esc(m.id)}">Delete</button>
         </td>
       </tr>`;
@@ -3162,6 +3204,7 @@
     tb.querySelectorAll('[data-view-msg]').forEach(b => b.addEventListener('click', () => {
       const m = state.messages.find(x => String(x.id) === String(b.dataset.viewMsg)); if (m) openMessage(m);
     }));
+    tb.querySelectorAll('[data-toggle-read-msg]').forEach(b => b.addEventListener('click', async () => { const m = state.messages.find(x => String(x.id) === String(b.dataset.toggleReadMsg)); if (!m) return; try { await DB.markMessageRead(m.id, !m.is_read); m.is_read = !m.is_read; renderMessages(); renderDashboard(); } catch(e) { showGlobalStatus('error','Failed: '+(e.message||e)); } }));
     tb.querySelectorAll('[data-del-msg]').forEach(b => b.addEventListener('click', () => deleteMessage(b.dataset.delMsg)));
   }
 
@@ -3215,7 +3258,8 @@
     const titleEl = document.getElementById('contentFormTitle');
     if (titleEl) titleEl.textContent = key.charAt(0).toUpperCase()+key.slice(1)+' content';
     let row = null;
-    try { row = await DB.getContent(key); } catch(e) { console.warn(e); }
+    try { row = await DB.getContent(key); state.contentLoaded[key] = true; delete state.loadErrors['content:'+key]; }
+    catch(e) { console.warn(e); state.contentLoaded[key] = false; state.loadErrors['content:'+key] = e.message || String(e); showGlobalStatus('error', 'Content could not be loaded — editing is paused to avoid overwriting stored content.'); }
     if (!row && window.DEFAULT_DATA && window.DEFAULT_DATA[key]) row = window.DEFAULT_DATA[key];
     state.contentCache[key] = row || {};
     const f = document.getElementById('contentForm'); if(!f) return;
@@ -3244,6 +3288,7 @@
       data };
   }
   async function performSaveSiteContent(key, { silent = false } = {}) {
+    if (DB.enabled && state.contentLoaded[key] === false) throw new Error('Content was not loaded from the database; reload before editing.');
     if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
     const payload = collectSiteContentPayload(key);
     await DB.upsertContent(payload);
@@ -3350,14 +3395,14 @@
     if (inv.total_amount != null && Number(inv.total_amount) !== 0) return Number(inv.total_amount);
     return Math.round(invSubtotal(inv) * 100) / 100;
   }
-  function invPaid(inv) { return state.payments.filter(p => String(p.invoice_id) === String(inv.id)).reduce((s, p) => s + Number(p.amount || 0), 0); }
+  function invPaid(inv) { return state.payments.filter(p => String(p.invoice_id) === String(inv.id) && (!p.currency || !inv.currency || p.currency === inv.currency)).reduce((s, p) => s + Number(p.amount || 0), 0); }
   function invRemaining(inv) { return Math.max(invTotal(inv) - invPaid(inv), 0); }
   function invDerivedStatus(inv) {
     if (inv.status === 'cancelled') return 'cancelled';
     const total = invTotal(inv), paid = invPaid(inv);
     if (total > 0 && paid >= total - 0.001) return 'paid';
+    if (inv.due_at && new Date(inv.due_at) < new Date(todayISO()) && inv.status !== 'draft') return 'overdue';
     if (paid > 0) return 'partially_paid';
-    if (inv.due_at && new Date(inv.due_at) < new Date(todayISO()) && (inv.status === 'sent' || inv.status === 'partially_paid')) return 'overdue';
     return inv.status || 'draft';
   }
   const INV_STATUS_EN = { draft: 'Draft', sent: 'Sent', partially_paid: 'Partially paid', paid: 'Paid', overdue: 'Overdue', cancelled: 'Cancelled' };
@@ -3379,12 +3424,12 @@
   async function loadFinance() {
     try {
       const [invoices, payments, tokens, updates, files, msgs] = await Promise.all([
-        DB.getInvoices ? DB.getInvoices().catch(() => []) : Promise.resolve([]),
-        DB.getPayments ? DB.getPayments().catch(() => []) : Promise.resolve([]),
-        DB.getPortalTokens ? DB.getPortalTokens().catch(() => []) : Promise.resolve([]),
-        DB.getAll('project_updates', { publishedOnly: false, orderBy: 'update_date', asc: false }).catch(() => []),
-        DB.getAll('project_files', { publishedOnly: false, orderBy: 'created_at', asc: false }).catch(() => []),
-        DB.getAll('project_messages', { publishedOnly: false, orderBy: 'created_at', asc: false }).catch(() => []),
+        DB.getInvoices ? DB.getInvoices().catch(e => { state.loadErrors.invoices = e.message || String(e); return []; }) : Promise.resolve([]),
+        DB.getPayments ? DB.getPayments().catch(e => { state.loadErrors.payments = e.message || String(e); return []; }) : Promise.resolve([]),
+        DB.getPortalTokens ? DB.getPortalTokens().catch(e => { state.loadErrors.portal_tokens = e.message || String(e); return []; }) : Promise.resolve([]),
+        DB.getAll('project_updates', { publishedOnly: false, orderBy: 'update_date', asc: false }).catch(e => { state.loadErrors.project_updates = e.message || String(e); return []; }),
+        DB.getAll('project_files', { publishedOnly: false, orderBy: 'created_at', asc: false }).catch(e => { state.loadErrors.project_files = e.message || String(e); return []; }),
+        DB.getAll('project_messages', { publishedOnly: false, orderBy: 'created_at', asc: false }).catch(e => { state.loadErrors.project_messages = e.message || String(e); return []; }),
       ]);
       state.invoices = Array.isArray(invoices) ? invoices : [];
       state.payments = Array.isArray(payments) ? payments : [];
@@ -3393,6 +3438,8 @@
       state.trackingFiles = Array.isArray(files) ? files : [];
       state.trackingMessages = Array.isArray(msgs) ? msgs : [];
     } catch (e) { console.warn('Finance load:', e); state.invoices = []; state.payments = []; state.portalTokens = []; state.trackingUpdates = []; state.trackingFiles = []; state.trackingMessages = []; }
+    const loadErrs = Object.entries(state.loadErrors || {}).filter(([,v]) => v);
+    if (loadErrs.length) showGlobalStatus('error', '⚠ Some admin data could not be loaded (' + loadErrs.map(([k]) => k).join(', ') + '). Empty lists may be incomplete — check Supabase migration/RLS.');
     renderFinanceOverview();
     renderInvoicesTable();
     renderPaymentsTable();
@@ -3663,7 +3710,7 @@
         description: r.querySelector('.it-desc').value.trim(),
         qty: 1,
         price: Number(r.querySelector('.it-price').value || 0),
-      })).filter(it => it.description || it.price > 0);
+      })).filter(it => it.price > 0);
       const total = Math.round(items.reduce((s, it) => s + it.price, 0) * 100) / 100;
       return {
         number: val('inv_number').trim(),
@@ -3687,6 +3734,10 @@
       validate: (payload) => {
         if (!payload.number) return 'Invoice number is required.';
         if (!payload.client_name && !payload.project_id) return tUI('Client name or project is required.');
+        if (state.invoices.some(i => i.number === payload.number && String(i.id) !== String((inv && inv.id) || (modalAutoSaver && modalAutoSaver.id) || ''))) return 'Invoice number already exists.';
+        if (payload.client_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.client_email)) return 'Client email is not valid.';
+        if (payload.items.some(it => !Number.isFinite(it.price) || it.price < 0)) return 'Item prices cannot be negative.';
+        if (payload.due_at && payload.issued_at && payload.due_at < payload.issued_at) return 'Due date cannot be before issue date.';
         return null;
       },
       minimum: () => !!(val('inv_number').trim() && (val('inv_client_name').trim() || val('inv_project'))),
@@ -3694,17 +3745,12 @@
       reload: loadFinance,
       statusId: 'inv_status_box',
       onCreated: () => { const b = document.getElementById('inv_save'); if (b) b.textContent = tUI('Save now'); },
+      afterSave: async (_payload, id) => { if (id) await recalcInvoiceStatus(id); },
     });
     modalAutoSaver.bind();
     const cancelBtn = document.getElementById('inv_cancel'); if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
     const saveBtn = document.getElementById('inv_save');
     if (saveBtn) saveBtn.addEventListener('click', async () => { modalAutoSaver.onChange(); await modalAutoSaver.flushNow(); });
-    document.getElementById('inv_cancel').addEventListener('click', closeModal);
-    document.getElementById('inv_save').addEventListener('click', async () => {
-      if (!modalAutoSaver) return;
-      modalAutoSaver.onChange();
-      await modalAutoSaver.flushNow();
-    });
   }
   function openPaymentModal(payment, presetInvoiceId) {
     const isEdit = !!payment;
@@ -3749,7 +3795,13 @@
       }),
       validate: (payload) => {
         if (!payload.invoice_id) return 'Select an invoice.';
-        if (!(payload.amount > 0)) return 'Amount must be greater than zero.';
+        if (!(payload.amount > 0) || !Number.isFinite(payload.amount)) return 'Amount must be greater than zero.';
+        const inv = state.invoices.find(x => String(x.id) === String(payload.invoice_id));
+        if (!inv) return 'Select an invoice.';
+        if (invDerivedStatus(inv) === 'cancelled') return 'Cannot record a payment on a cancelled invoice.';
+        if (payload.currency !== (inv.currency || payload.currency)) return 'Payment currency must match the invoice currency (' + (inv.currency || '') + ').';
+        const own = payment && String(payment.invoice_id) === String(payload.invoice_id) ? Number(payment.amount || 0) : 0;
+        if (payload.amount > invRemaining(inv) + own + 0.001) return 'Amount exceeds the remaining balance (' + fmtMoney(invRemaining(inv) + own, inv.currency) + ').';
         return null;
       },
       minimum: () => !!(val('pay_invoice') && Number(val('pay_amount') || 0) > 0),
@@ -3852,7 +3904,7 @@
   }
   async function revokePortalLinks(projectId) {
     const actives = state.portalTokens.filter(tk => String(tk.project_id) === String(projectId) && !tk.revoked_at);
-    for (const tk of actives) { try { await DB.update('portal_tokens', tk.id, { revoked_at: new Date().toISOString() }); } catch (e) { console.warn(e); } }
+    for (const tk of actives) { await DB.update('portal_tokens', tk.id, { revoked_at: new Date().toISOString() }); tk.revoked_at = new Date().toISOString(); }
     if (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(projectId)) state.lastGeneratedLink = null;
   }
   async function generatePortalLink(project, days) {
@@ -3880,7 +3932,7 @@
         ${myLink ? `<label class="muted" style="font-size:12px;">New link — copy it now (it is not stored in readable form):</label>
         <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">Copy link</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">Open tracking page</a></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-outline btn-sm" href="https://wa.me/${esc(phoneDigits)}?text=${shareText}" target="_blank" rel="noopener">Send via WhatsApp</a><a class="btn btn-outline btn-sm" href="mailto:${esc(p.client_email || '')}?subject=${encodeURIComponent('Project tracking — ' + title)}&body=${encodeURIComponent('Track your project progress here:\n' + myLink)}">Send by email</a></div>` : ''}
-        <div class="field"><label>Link expiry</label><select class="input" id="portal_expiry"><option value="0">Never expires</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">365 days</option></select></div>
+        <div class="field"><label>Link expiry</label><select class="input" id="portal_expiry"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="0">Never expires</option><option value="365">365 days</option></select></div>
         <div id="portal_status_box" class="form-status"></div>
       </div>
     `, `

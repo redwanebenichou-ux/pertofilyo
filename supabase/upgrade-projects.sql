@@ -11,6 +11,15 @@
 --     shared with the client through the secret tracking link.
 -- ============================================
 
+-- SUPERSEDED GUARD: never re-run after tracking/setup hardening; it would
+-- regress get_client_project and storage policies.
+do $$
+begin
+  if to_regclass('public.project_messages') is not null or to_regclass('public.portal_tokens') is not null then
+    raise exception 'upgrade-projects.sql is superseded: tracking already exists. Run upgrade-portfolio-v2.sql, upgrade-tracking.sql, then upgrade-admin-hardening.sql instead.';
+  end if;
+end $$;
+
 alter table public.projects add column if not exists is_completed boolean not null default false;
 
 update public.projects set is_completed = true where published = true and is_completed = false;

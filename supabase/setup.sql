@@ -220,6 +220,21 @@ alter table public.projects add column if not exists download_url text default '
 alter table public.projects add column if not exists video_url text default '';
 alter table public.projects add column if not exists is_completed boolean not null default false;
 
+create table if not exists public.admin_users (
+  email text primary key,
+  created_at timestamptz default now()
+);
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select case
+    when not exists (select 1 from public.admin_users) then auth.uid() is not null
+    else exists (select 1 from public.admin_users where lower(email) = lower(coalesce(auth.jwt() ->> 'email','')))
+  end;
+$$;
+revoke all on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
 -- ---------- Row Level Security (RLS) ----------
 alter table public.settings enable row level security;
 alter table public.site_content enable row level security;
@@ -256,59 +271,59 @@ create policy "Public read published designs" on public.designs for select to an
 
 -- Public can INSERT messages (contact form), but cannot read/update/delete them
 drop policy if exists "Public insert messages" on public.messages;
-create policy "Public insert messages" on public.messages for insert to anon, authenticated with check (true);
+create policy "Public insert messages" on public.messages for insert to anon, authenticated with check (coalesce(is_read,false) = false and length(coalesce(name,'')) between 1 and 200 and length(coalesce(message,'')) between 1 and 5000 and length(coalesce(email,'')) <= 320);
 
 -- Admin (authenticated) FULL access
 drop policy if exists "Admin manage settings" on public.settings;
-create policy "Admin manage settings" on public.settings for all to authenticated using (true) with check (true);
+create policy "Admin manage settings" on public.settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage site_content" on public.site_content;
-create policy "Admin manage site_content" on public.site_content for all to authenticated using (true) with check (true);
+create policy "Admin manage site_content" on public.site_content for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage projects" on public.projects;
-create policy "Admin manage projects" on public.projects for all to authenticated using (true) with check (true);
+create policy "Admin manage projects" on public.projects for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage services" on public.services;
-create policy "Admin manage services" on public.services for all to authenticated using (true) with check (true);
+create policy "Admin manage services" on public.services for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage technologies" on public.technologies;
-create policy "Admin manage technologies" on public.technologies for all to authenticated using (true) with check (true);
+create policy "Admin manage technologies" on public.technologies for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage experiences" on public.experiences;
-create policy "Admin manage experiences" on public.experiences for all to authenticated using (true) with check (true);
+create policy "Admin manage experiences" on public.experiences for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage designs" on public.designs;
-create policy "Admin manage designs" on public.designs for all to authenticated using (true) with check (true);
+create policy "Admin manage designs" on public.designs for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin manage messages" on public.messages;
-create policy "Admin manage messages" on public.messages for all to authenticated using (true) with check (true);
+create policy "Admin manage messages" on public.messages for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- ---------- Storage bucket for images ----------
 -- Creates a public bucket named "portfolio" for site/admin uploads.
-insert into storage.buckets (id, name, public)
-values ('portfolio', 'portfolio', true)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('portfolio', 'portfolio', true, 10485760)
+on conflict (id) do update set public = true, file_size_limit = 10485760;
 
 -- Storage policies (public read, authenticated upload/update/delete)
 drop policy if exists "Public read portfolio bucket" on storage.objects;
 create policy "Public read portfolio bucket" on storage.objects
-for select to anon, authenticated
-using (bucket_id = 'portfolio');
+for select to authenticated
+using (bucket_id = 'portfolio' and public.is_admin());
 
 drop policy if exists "Admin upload portfolio bucket" on storage.objects;
 create policy "Admin upload portfolio bucket" on storage.objects
 for insert to authenticated
-with check (bucket_id = 'portfolio');
+with check (bucket_id = 'portfolio' and public.is_admin());
 
 drop policy if exists "Admin update portfolio bucket" on storage.objects;
 create policy "Admin update portfolio bucket" on storage.objects
 for update to authenticated
-using (bucket_id = 'portfolio');
+using (bucket_id = 'portfolio' and public.is_admin()) with check (bucket_id = 'portfolio' and public.is_admin());
 
 drop policy if exists "Admin delete portfolio bucket" on storage.objects;
 create policy "Admin delete portfolio bucket" on storage.objects
 for delete to authenticated
-using (bucket_id = 'portfolio');
+using (bucket_id = 'portfolio' and public.is_admin());
 
 -- ============================================
 -- FINANCE + CLIENT PORTAL (admin-only data + secure client links)
@@ -344,23 +359,7 @@ alter table public.settings add column if not exists tax_default_percent numeric
 -- After you create your admin user, run ONCE in SQL Editor:
 --   insert into public.admin_users (email) values ('YOUR_ADMIN_EMAIL_HERE') on conflict do nothing;
 -- From then on, only that email can manage finance/portal data.)
-create table if not exists public.admin_users (
-  email text primary key,
-  created_at timestamptz default now()
-);
-
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select case
-    when not exists (select 1 from public.admin_users) then auth.uid() is not null
-    else exists (select 1 from public.admin_users where email = (auth.jwt() ->> 'email'))
-  end;
-$$;
+-- admin_users + is_admin() are defined before the RLS section above.
 
 -- Invoices (multiple per project supported)
 create table if not exists public.invoices (
@@ -439,9 +438,6 @@ create policy "Admin manage payments" on public.payments for all to authenticate
 drop policy if exists "Admin manage portal_tokens" on public.portal_tokens;
 create policy "Admin manage portal_tokens" on public.portal_tokens for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
-revoke all on function public.get_client_project(text) from public;
-grant execute on function public.get_client_project(text) to anon, authenticated;
-
 -- ---------- Data API privileges (REQUIRED on new Supabase projects) ----------
 -- New projects no longer auto-grant table access to anon/authenticated roles.
 -- RLS policies above still decide WHICH rows each role can touch:
@@ -456,7 +452,7 @@ grant usage, select on all sequences in schema public to anon, authenticated;
 alter default privileges in schema public
   grant select, insert, update, delete on tables to authenticated;
 alter default privileges in schema public
-  grant select on tables to anon;
+  revoke select on tables from anon;
 notify pgrst, 'reload schema';
 
 -- ============================================
@@ -583,9 +579,8 @@ grant select (
   id, slug, title, category, type, short_description, full_description,
   problem, solution, role, result, features, tech_stack, image_url,
   cover_images, cover_display_mode, logo, gallery, live_url, github_url,
-  download_url, video_url, preview_url, sort_order, featured, published,
-  is_completed, project_type, currency, status, progress_percent,
-  start_date, deadline, created_at, updated_at,
+  download_url, video_url, sort_order, featured, published,
+  is_completed, project_type, created_at, updated_at,
   case_year, case_platform, case_status, challenge_points, solution_images,
   future_plans, showcase_screens, mockup_style, mockup_settings,
   sections_config, sections_order, sections_visibility, gallery_items,
@@ -864,7 +859,8 @@ begin
   update public.projects
      set delivery_confirmed_at = coalesce(delivery_confirmed_at, now()),
          updated_at = now()
-   where id = v_project_id;
+   where id = v_project_id
+     and (is_completed = true or status in ('delivered', 'completed'));
 
   return found;
 end;

@@ -110,9 +110,8 @@ grant select (
   id, slug, title, category, type, short_description, full_description,
   problem, solution, role, result, features, tech_stack, image_url,
   cover_images, cover_display_mode, logo, gallery, live_url, github_url,
-  download_url, video_url, preview_url, sort_order, featured, published,
-  is_completed, project_type, currency, status, progress_percent,
-  start_date, deadline, created_at, updated_at,
+  download_url, video_url, sort_order, featured, published,
+  is_completed, project_type, created_at, updated_at,
   case_year, case_platform, case_status, challenge_points, solution_images,
   future_plans, showcase_screens, mockup_style, mockup_settings,
   sections_config, sections_order, sections_visibility, gallery_items,
@@ -391,7 +390,8 @@ begin
   update public.projects
      set delivery_confirmed_at = coalesce(delivery_confirmed_at, now()),
          updated_at = now()
-   where id = v_project_id;
+   where id = v_project_id
+     and (is_completed = true or status in ('delivered', 'completed'));
 
   return found;
 end;
