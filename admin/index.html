@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#D1001F">
-  <title>Red1 Studio â€” Admin</title>
+  <title>لوحة تحكم Red1 Studio</title>
   <link rel="icon" href="/assets/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/case-study.css">
   <link rel="stylesheet" href="/admin/admin.css">
@@ -22,24 +22,24 @@
         <div class="login-brand">
           <img src="/assets/images/logo.png" alt="Red1 Studio">
           <div>
-            <h1>Red1 Studio</h1>
-            <p>Admin Dashboard</p>
+            <h1 class="brand-wordmark">Red1 Studio</h1>
+            <p>لوحة التحكم</p>
           </div>
         </div>
-        <p class="login-note">Sign in with your Supabase admin account. This page is private and not linked from the public site.</p>
+        <p class="login-note">سجّل الدخول بحساب الإدارة الخاص بك. هذه الصفحة خاصة وغير مرتبطة بالموقع العام.</p>
         <form id="loginForm" class="login-form" novalidate>
           <div class="field">
-            <label for="loginEmail">Email</label>
-            <input class="input" id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+            <label for="loginEmail">البريد الإلكتروني</label>
+            <input class="input" id="loginEmail" type="email" autocomplete="email" required placeholder="name@example.com" dir="ltr">
           </div>
           <div class="field">
-            <label for="loginPassword">Password</label>
-            <input class="input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+            <label for="loginPassword">كلمة المرور</label>
+            <input class="input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••">
           </div>
-          <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%; justify-content:center;">Sign in</button>
+          <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%; justify-content:center;">تسجيل الدخول</button>
           <div class="form-status" id="loginStatus"></div>
         </form>
-        <p class="login-foot" id="loginFoot">Configure Supabase in <code>js/config.js</code> then create your admin user in Supabase Auth.</p>
+        <p class="login-foot" id="loginFoot">اضبط إعدادات الاتصال في <code dir="ltr">js/config.js</code> ثم أنشئ حساب الإدارة في خدمة المصادقة.</p>
       </div>
     </div>
 
@@ -48,46 +48,46 @@
       <aside class="sidebar">
         <div class="sidebar-brand">
           <img src="/assets/images/logo.png" alt="Red1">
-          <div><strong>Red1 Studio</strong><span>Admin</span></div>
+          <div><strong class="brand-wordmark">Red1 Studio</strong><span>لوحة التحكم</span></div>
         </div>
         <nav class="sidebar-nav" id="sidebarNav">
-          <div class="nav-group">Daily work</div>
-          <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></button>
-          <button class="nav-item" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="m22 6-10 7L2 6"/></svg><span>Messages</span><span class="badge-count" id="msgBadge" style="display:none;">0</span></button>
-          <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Projects</span></button>
-          <button class="nav-item" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Finance</span><span class="badge-count" id="finBadge" style="display:none;">!</span></button>
-          <div class="nav-group">Website</div>
-          <button class="nav-item" data-view="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Services</span></button>
-          <button class="nav-item" data-view="designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>UI Designs</span></button>
-          <button class="nav-item" data-view="technologies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Technologies</span></button>
-          <button class="nav-item" data-view="experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Experience</span></button>
-          <button class="nav-item" data-view="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Site Content</span></button>
-          <div class="nav-group">System</div>
-          <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.53 15a1.7 1.7 0 0 0-1.55-1.04H2.9a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.49 1.7 1.7 0 0 0 9.94 2.94V2.9a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.27.6.86 1 1.55 1.04h.11a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1.04Z"/></svg><span>Settings</span></button>
-          <button class="nav-item" data-view="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Media Library</span></button>
+          <div class="nav-group">العمل اليومي</div>
+          <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>الرئيسية</span></button>
+          <button class="nav-item" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/><path d="m22 6-10 7L2 6"/></svg><span>الرسائل</span><span class="badge-count" id="msgBadge" style="display:none;">0</span></button>
+          <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>المشاريع</span></button>
+          <button class="nav-item" data-view="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>المالية</span><span class="badge-count" id="finBadge" style="display:none;">!</span></button>
+          <div class="nav-group">محتوى الموقع</div>
+          <button class="nav-item" data-view="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>الخدمات</span></button>
+          <button class="nav-item" data-view="designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>التصاميم</span></button>
+          <button class="nav-item" data-view="technologies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>التقنيات</span></button>
+          <button class="nav-item" data-view="experience"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>الخبرة</span></button>
+          <button class="nav-item" data-view="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>محتوى الصفحات</span></button>
+          <div class="nav-group">النظام</div>
+          <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.53 15a1.7 1.7 0 0 0-1.55-1.04H2.9a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.49 1.7 1.7 0 0 0 9.94 2.94V2.9a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87c.27.6.86 1 1.55 1.04h.11a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1.04Z"/></svg><span>الإعدادات</span></button>
+          <button class="nav-item" data-view="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>مكتبة الوسائط</span></button>
         </nav>
         <div class="sidebar-foot">
-          <a class="nav-item" href="/index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>View site</span></a>
-          <button class="nav-item" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
+          <a class="nav-item" href="/index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>عرض الموقع</span></a>
+          <button class="nav-item" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>تسجيل الخروج</span></button>
         </div>
       </aside>
 
       <div class="main">
         <header class="topbar">
           <div>
-            <button class="icon-btn mobile-nav-toggle" id="mobileNavToggle" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-            <h2 id="viewTitle">Dashboard</h2>
-            <p id="viewSubtitle" class="muted">Manage your portfolio content.</p>
+            <button class="icon-btn mobile-nav-toggle" id="mobileNavToggle" aria-label="فتح القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            <h2 id="viewTitle">الرئيسية</h2>
+            <p id="viewSubtitle" class="muted">كل عملك اليومي في مكان واحد.</p>
           </div>
           <div class="topbar-right">
+            <div class="global-search">
+              <label class="sr-only" for="globalSearch">بحث سريع في المشاريع والرسائل والفواتير</label>
+              <input class="input" id="globalSearch" type="search" placeholder="بحث سريع: مشروع، عميل، فاتورة، رسالة…" autocomplete="off" aria-label="بحث سريع: مشروع، عميل، فاتورة، رسالة">
+              <div class="global-search-results hidden" id="globalSearchResults" role="listbox" aria-label="نتائج البحث السريع"></div>
+            </div>
             <span id="saveIndicator" class="save-indicator" data-state="idle" role="status" aria-live="polite">
               <span class="save-dot"></span><span id="saveIndicatorText"></span>
             </span>
-            <select class="input admin-lang-sel" id="adminLangSel" aria-label="Admin language">
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-              <option value="fr">Français</option>
-            </select>
             <span class="user-pill" id="userPill"></span>
           </div>
         </header>
@@ -98,75 +98,75 @@
           <!-- Dashboard -->
           <section id="view-dashboard" class="view">
             <div id="seedBanner" class="seed-banner" style="display:none;">
-              <strong>Site content is not in the database yet</strong>
-              <span class="muted">The projects and services shown on the public site currently come from local fallback data, so they cannot be edited here yet. Import them once into the database — the public site will look exactly the same, but every row becomes editable.</span>
-              <button class="btn btn-primary btn-sm js-import-defaults">Import current site content</button>
+              <strong>محتوى الموقع غير موجود في قاعدة البيانات بعد</strong>
+              <span class="muted">المشاريع والخدمات الظاهرة في الموقع العام تأتي حاليًا من بيانات محلية احتياطية، لذلك لا يمكن تعديلها هنا بعد. استوردها مرة واحدة إلى قاعدة البيانات — سيبقى الموقع كما هو تمامًا، لكن كل عنصر سيصبح قابلًا للتعديل.</span>
+              <button class="btn btn-primary btn-sm js-import-defaults">استيراد محتوى الموقع الحالي</button>
             </div>
             <div class="panel">
-              <div class="panel-head"><h3>Quick actions</h3><p class="muted">The things you do every day, in one click. Project status and progress can also be changed directly in the Projects table.</p></div>
+              <div class="panel-head"><h3>إجراءات سريعة</h3><p class="muted">أهم ما تفعله كل يوم، بنقرة واحدة. يمكنك أيضًا تغيير حالة المشروع وتقدمه مباشرة من قسم المشاريع.</p></div>
               <div class="panel-body">
                 <div class="quick-actions">
-                  <button class="btn btn-primary btn-sm" data-quick="project">+ New project</button>
-                  <button class="btn btn-outline btn-sm" data-quick="invoice">+ New invoice</button>
-                  <button class="btn btn-outline btn-sm" data-quick="payment">Record payment</button>
-                  <button class="btn btn-outline btn-sm" data-quick="messages">New messages</button>
-                  <button class="btn btn-outline btn-sm" data-quick="whatsapp">WhatsApp number</button>
+                  <button class="btn btn-primary btn-sm" data-quick="project">+ مشروع جديد</button>
+                  <button class="btn btn-outline btn-sm" data-quick="invoice">+ فاتورة جديدة</button>
+                  <button class="btn btn-outline btn-sm" data-quick="payment">تسجيل دفعة</button>
+                  <button class="btn btn-outline btn-sm" data-quick="messages">الرسائل الجديدة</button>
+                  <button class="btn btn-outline btn-sm" data-quick="whatsapp">رقم واتساب</button>
                 </div>
                 <div id="waMissingCard" class="seed-banner" style="display:none;margin-top:16px;">
-                  <strong>WhatsApp number missing</strong>
-                  <span class="muted">WhatsApp buttons on the site fall back to the contact page until you add your number in Settings, Contact &amp; social links. Visitors then chat with you directly, with a ready-made message.</span>
-                  <button class="btn btn-outline btn-sm" data-quick="whatsapp">Open settings</button>
+                  <strong>رقم واتساب غير مضاف</strong>
+                  <span class="muted">أزرار واتساب في الموقع تحوّل الزائر إلى صفحة التواصل حتى تضيف رقمك في الإعدادات، قسم التواصل والروابط. بعدها سيحادثك الزوار مباشرة برسالة جاهزة.</span>
+                  <button class="btn btn-outline btn-sm" data-quick="whatsapp">فتح الإعدادات</button>
                 </div>
               </div>
             </div>
-            <div class="panel"><div class="panel-head row"><div><h3>Needs attention today</h3><p class="muted">Overdue work, client replies, delivery confirmations and data-load warnings.</p></div><button class="btn btn-outline btn-sm" id="refreshAdminBtn" type="button">Refresh</button></div><div class="panel-body"><div id="dailyAttention" class="daily-attention"><p class="muted">Loading...</p></div></div></div>
+            <div class="panel"><div class="panel-head row"><div><h3>يحتاج انتباهك اليوم</h3><p class="muted">أعمال متأخرة، وردود عملاء، وتأكيدات استلام، وتنبيهات تحميل البيانات.</p></div><button class="btn btn-outline btn-sm" id="refreshAdminBtn" type="button">تحديث</button></div><div class="panel-body"><div id="dailyAttention" class="daily-attention"><p class="muted">جارٍ التحميل…</p></div></div></div>
             <div class="daily-grid">
               <div class="panel">
-                <div class="panel-head row"><div><h3>Active projects</h3><p class="muted">Ordered by stage, then progress. Change status or progress here — it saves automatically.</p></div><button class="btn btn-outline btn-sm" data-goto-view="projects">View all</button></div>
-                <div class="panel-body"><div id="dailyProjects" class="daily-list"><p class="muted">Loading...</p></div></div>
+                <div class="panel-head row"><div><h3>المشاريع الجارية</h3><p class="muted">مرتبة حسب المرحلة ثم التقدم. غيّر الحالة أو التقدم هنا — وسيُحفظ تلقائيًا.</p></div><button class="btn btn-outline btn-sm" data-goto-view="projects">عرض الكل</button></div>
+                <div class="panel-body"><div id="dailyProjects" class="daily-list"><p class="muted">جارٍ التحميل…</p></div></div>
               </div>
               <div class="panel">
-                <div class="panel-head row"><h3>New messages</h3><button class="btn btn-outline btn-sm" data-goto-view="messages">View all</button></div>
-                <div class="panel-body"><div id="dailyMessages" class="daily-list"><p class="muted">Loading...</p></div></div>
+                <div class="panel-head row"><h3>الرسائل الجديدة</h3><button class="btn btn-outline btn-sm" data-goto-view="messages">عرض الكل</button></div>
+                <div class="panel-body"><div id="dailyMessages" class="daily-list"><p class="muted">جارٍ التحميل…</p></div></div>
               </div>
               <div class="panel">
-                <div class="panel-head row"><h3>Unpaid invoices</h3><button class="btn btn-outline btn-sm" data-goto-view="finance">View all</button></div>
-                <div class="panel-body"><div id="dailyFinance" class="daily-list"><p class="muted">Loading...</p></div></div>
+                <div class="panel-head row"><h3>فواتير غير مدفوعة</h3><button class="btn btn-outline btn-sm" data-goto-view="finance">عرض الكل</button></div>
+                <div class="panel-body"><div id="dailyFinance" class="daily-list"><p class="muted">جارٍ التحميل…</p></div></div>
               </div>
             </div>
             <div class="stats-grid">
-              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div><div class="stat-num" id="statProjects">-</div><div class="stat-label">Projects</div></div></div>
-              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="stat-num" id="statServices">-</div><div class="stat-label">Services</div></div></div>
-              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div><div class="stat-num" id="statTech">-</div><div class="stat-label">Technologies</div></div></div>
-              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg></div><div><div class="stat-num" id="statMessages">-</div><div class="stat-label">Messages</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div><div class="stat-num" id="statProjects">-</div><div class="stat-label">المشاريع</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="stat-num" id="statServices">-</div><div class="stat-label">الخدمات</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div><div class="stat-num" id="statTech">-</div><div class="stat-label">التقنيات</div></div></div>
+              <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg></div><div><div class="stat-num" id="statMessages">-</div><div class="stat-label">الرسائل</div></div></div>
             </div>
             <div class="stats-grid" style="margin-top:16px;">
-              <div class="stat-card clickable" data-goto="designs"><div><div class="stat-num" id="statDesigns">-</div><div class="stat-label">UI Designs</div></div></div>
-              <div class="stat-card clickable" data-goto="experience"><div><div class="stat-num" id="statExperience">-</div><div class="stat-label">Experience</div></div></div>
-              <div class="stat-card clickable" data-goto="projects"><div><div class="stat-num" id="statFeatured">-</div><div class="stat-label">Featured Projects</div></div></div>
-              <div class="stat-card clickable" data-goto="messages"><div><div class="stat-num" id="statUnread">-</div><div class="stat-label">Unread Messages</div></div></div>
+              <div class="stat-card clickable" data-goto="designs"><div><div class="stat-num" id="statDesigns">-</div><div class="stat-label">التصاميم</div></div></div>
+              <div class="stat-card clickable" data-goto="experience"><div><div class="stat-num" id="statExperience">-</div><div class="stat-label">الخبرة</div></div></div>
+              <div class="stat-card clickable" data-goto="projects"><div><div class="stat-num" id="statFeatured">-</div><div class="stat-label">مشاريع مميزة</div></div></div>
+              <div class="stat-card clickable" data-goto="messages"><div><div class="stat-num" id="statUnread">-</div><div class="stat-label">رسائل غير مقروءة</div></div></div>
             </div>
             <div class="panel">
-              <div class="panel-head row"><div><h3>Data controls</h3><p class="muted">Export a backup of all content, or import a previously exported file.</p></div><div class="dashboard-actions" style="margin-top:0;">
-                <button class="btn btn-outline btn-sm" id="exportBtn">Export all (JSON)</button>
-                <label class="btn btn-outline btn-sm" for="importFile">Import (JSON)</label><input type="file" id="importFile" accept=".json,application/json" class="file-input">
-                <button class="btn btn-outline btn-sm" id="resetDefaultsBtn">Reset preview to defaults</button>
+              <div class="panel-head row"><div><h3>أدوات البيانات</h3><p class="muted">صدّر نسخة احتياطية من كل المحتوى، أو استورد ملفًا سبق تصديره.</p></div><div class="dashboard-actions" style="margin-top:0;">
+                <button class="btn btn-outline btn-sm" id="exportBtn">تصدير الكل (JSON)</button>
+                <label class="btn btn-outline btn-sm" for="importFile">استيراد (JSON)</label><input type="file" id="importFile" aria-label="اختيار ملف النسخة الاحتياطية" accept=".json,application/json" class="file-input">
+                <button class="btn btn-outline btn-sm" id="resetDefaultsBtn">إعادة تعيين المعاينة إلى الافتراضي</button>
               </div></div>
               <div class="panel-body">
                 <ul class="notes-list">
-                  <li>Export downloads settings, projects, services, technologies, experiences, designs and messages as one JSON file.</li>
-                  <li>Import replaces matching rows/items by id where present, otherwise inserts new rows. Keep a backup before importing.</li>
+                  <li>التصدير ينزّل الإعدادات والمشاريع والخدمات والتقنيات والخبرة والتصاميم والرسائل في ملف JSON واحد.</li>
+                  <li>الاستيراد يستبدل العناصر المطابقة بالمعرّف عند وجودها، وإلا يُدخل عناصر جديدة. احتفظ بنسخة احتياطية قبل الاستيراد.</li>
                 </ul>
               </div>
             </div>
             <div class="panel">
-              <div class="panel-head"><h3>Quick notes</h3></div>
+              <div class="panel-head"><h3>ملاحظات مهمة</h3></div>
               <div class="panel-body">
                 <ul class="notes-list">
-                  <li><strong>Supabase:</strong> set your URL and anon key in <code>js/config.js</code> (see <code>supabase/setup.sql</code> for the database setup).</li>
-                  <li><strong>Private admin:</strong> this page is not linked from the public site and has <code>noindex</code>. Real protection is Supabase Auth + RLS.</li>
-                  <li><strong>Content:</strong> the public site reads from Supabase when configured, otherwise it shows the local fallback content from <code>js/data.js</code>.</li>
-                  <li><strong>Images:</strong> upload from your device in Projects, Designs and Settings — no URLs needed. Files are stored in the Supabase Storage bucket <code>portfolio</code>.</li>
+                  <li><strong>الاتصال بقاعدة البيانات:</strong> ضع الرابط والمفتاح العام في <code dir="ltr">js/config.js</code> (راجع <code dir="ltr">supabase/setup.sql</code> لإعداد قاعدة البيانات).</li>
+                  <li><strong>لوحة خاصة:</strong> هذه الصفحة غير مرتبطة بالموقع العام وممنوعة من الفهرسة. الحماية الحقيقية تأتي من المصادقة وسياسات الأمان في قاعدة البيانات.</li>
+                  <li><strong>المحتوى:</strong> الموقع العام يقرأ من قاعدة البيانات عند ضبطها، وإلا يعرض المحتوى المحلي الاحتياطي من <code dir="ltr">js/data.js</code>.</li>
+                  <li><strong>الصور:</strong> ارفعها من جهازك في المشاريع والتصاميم والإعدادات — دون الحاجة إلى روابط. تُحفظ الملفات في مساحة التخزين <code dir="ltr">portfolio</code>.</li>
                 </ul>
               </div>
             </div>
@@ -175,93 +175,93 @@
           <!-- Settings -->
           <section id="view-settings" class="view hidden">
             <div class="settings-jump" id="settingsJump">
-              <button type="button" data-jump="setProfile">Identity &amp; branding</button>
-              <button type="button" data-jump="setContact">Contact &amp; social</button>
-              <button type="button" data-jump="setFinance">Finance defaults</button>
-              <button type="button" data-jump="setAbout">About / bio</button>
+              <button type="button" data-jump="setProfile">الهوية والعلامة</button>
+              <button type="button" data-jump="setContact">التواصل والروابط</button>
+              <button type="button" data-jump="setFinance">الإعدادات المالية</button>
+              <button type="button" data-jump="setAbout">النبذة التعريفية</button>
             </div>
             <form id="settingsForm" class="stack">
               <div class="panel" id="setProfile">
-                <div class="panel-head"><h3>Profile &amp; branding</h3><p class="muted">These values appear across the whole site.</p></div>
+                <div class="panel-head"><h3>الملف الشخصي والهوية</h3><p class="muted">تظهر هذه القيم في الموقع كله.</p></div>
                 <div class="panel-body form-grid">
-                  <div class="field"><label>Brand / owner name</label><input class="input" name="owner_name" placeholder="Redouane Benichou"></div>
-                  <div class="field"><label>Studio name</label><input class="input" name="studio_name" placeholder="Red1 Studio"></div>
-                  <div class="field"><label>Accent color (Red1)</label><div class="color-row"><input class="input color-input" name="accent_color" type="color" value="#D1001F"><input class="input" name="accent_color_text" placeholder="#D1001F"></div></div>
-                  <div class="field"><label>Accent color 2</label><div class="color-row"><input class="input color-input" name="accent_color_2" type="color" value="#FF2A3D"><input class="input" name="accent_color_2_text" placeholder="#FF2A3D"></div></div>
-                  <div class="field"><label>Default theme</label><select class="input" name="default_theme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
-                  <div class="field"><label>Formspree ID (optional form fallback)</label><input class="input" name="formspree_id" placeholder="xxxxxxxx"></div>
-                  <div class="field"><label>Logo (upload from device)</label>
+                  <div class="field"><label>اسم المالك</label><input class="input" name="owner_name" placeholder="Redouane Benichou"></div>
+                  <div class="field"><label>اسم الاستوديو</label><input class="input" name="studio_name" placeholder="Red1 Studio"></div>
+                  <div class="field"><label>اللون الأساسي (أحمر Red1)</label><div class="color-row"><input class="input color-input" name="accent_color" type="color" aria-label="اختيار اللون الأساسي" value="#D1001F"><input class="input" name="accent_color_text" placeholder="#D1001F"></div></div>
+                  <div class="field"><label>اللون الأساسي الثاني</label><div class="color-row"><input class="input color-input" name="accent_color_2" type="color" aria-label="اختيار اللون الأساسي الثاني" value="#FF2A3D"><input class="input" name="accent_color_2_text" placeholder="#FF2A3D"></div></div>
+                  <div class="field"><label>المظهر الافتراضي للموقع</label><select class="input" name="default_theme"><option value="dark">داكن</option><option value="light">فاتح</option></select></div>
+                  <div class="field"><label>معرّف خدمة النماذج الاحتياطية (اختياري)</label><input class="input" name="formspree_id" placeholder="xxxxxxxx"></div>
+                  <div class="field"><label>الشعار (رفع من الجهاز)</label>
                     <div class="upload-row">
                       <input type="hidden" name="logo_url">
-                      <input type="file" id="logoFile" accept="image/*" class="file-input">
-                      <label for="logoFile" class="btn btn-outline btn-sm">📁 Upload from device</label>
-                      <button type="button" class="btn btn-outline btn-sm" id="logoClearBtn">Remove</button>
+                      <input type="file" id="logoFile" aria-label="اختيار ملف الشعار" accept="image/*" class="file-input">
+                      <label for="logoFile" class="btn btn-outline btn-sm">رفع من الجهاز</label>
+                      <button type="button" class="btn btn-outline btn-sm" id="logoClearBtn">إزالة</button>
                     </div>
                     <img class="img-preview" id="logoPreview" alt="">
                   </div>
-                  <div class="field"><label>Profile image (upload from device)</label>
+                  <div class="field"><label>الصورة الشخصية (رفع من الجهاز)</label>
                     <div class="upload-row">
                       <input type="hidden" name="profile_image_url">
-                      <input type="file" id="profileFile" accept="image/*" class="file-input">
-                      <label for="profileFile" class="btn btn-outline btn-sm">📁 Upload from device</label>
-                      <button type="button" class="btn btn-outline btn-sm" id="profileClearBtn">Remove</button>
+                      <input type="file" id="profileFile" aria-label="اختيار ملف الصورة الشخصية" accept="image/*" class="file-input">
+                      <label for="profileFile" class="btn btn-outline btn-sm">رفع من الجهاز</label>
+                      <button type="button" class="btn btn-outline btn-sm" id="profileClearBtn">إزالة</button>
                     </div>
                     <img class="img-preview" id="profilePreview" alt="">
                   </div>
-                  <div class="field"><label>Site name (EN)</label><input class="input" name="site_name_en" placeholder="Redouane Benichou"></div>
-                  <div class="field"><label>Site name (FR)</label><input class="input" name="site_name_fr" placeholder="Redouane Benichou"></div>
-                  <div class="field full"><label>Site name (AR)</label><input class="input" name="site_name_ar" dir="rtl" placeholder="رضوان بن يشو"></div>
-                  <div class="field"><label>Hero CTA primary (EN)</label><input class="input" name="cta1_en"></div>
-                  <div class="field"><label>Hero CTA primary (FR)</label><input class="input" name="cta1_fr"></div>
-                  <div class="field full"><label>Hero CTA primary (AR)</label><input class="input" name="cta1_ar" dir="rtl"></div>
-                  <div class="field"><label>Hero CTA secondary (EN)</label><input class="input" name="cta2_en"></div>
-                  <div class="field"><label>Hero CTA secondary (FR)</label><input class="input" name="cta2_fr"></div>
-                  <div class="field full"><label>Hero CTA secondary (AR)</label><input class="input" name="cta2_ar" dir="rtl"></div>
-                  <div class="field full"><label>Hero tagline (EN)</label><input class="input" name="tagline_en"></div>
-                  <div class="field full"><label>Hero tagline (FR)</label><input class="input" name="tagline_fr"></div>
-                  <div class="field full"><label>Hero tagline (AR)</label><input class="input" name="tagline_ar" dir="rtl"></div>
+                  <div class="field"><label>اسم الموقع بالإنجليزية</label><input class="input" name="site_name_en" placeholder="Redouane Benichou"></div>
+                  <div class="field"><label>اسم الموقع بالفرنسية</label><input class="input" name="site_name_fr" placeholder="Redouane Benichou"></div>
+                  <div class="field full"><label>اسم الموقع بالعربية</label><input class="input" name="site_name_ar" dir="rtl" placeholder="رضوان بن يشو" aria-label="رضوان بن يشو"></div>
+                  <div class="field"><label>نص الزر الرئيسي في الواجهة بالإنجليزية</label><input class="input" name="cta1_en"></div>
+                  <div class="field"><label>نص الزر الرئيسي في الواجهة بالفرنسية</label><input class="input" name="cta1_fr"></div>
+                  <div class="field full"><label>نص الزر الرئيسي في الواجهة بالعربية</label><input class="input" name="cta1_ar" dir="rtl"></div>
+                  <div class="field"><label>نص الزر الثاني في الواجهة بالإنجليزية</label><input class="input" name="cta2_en"></div>
+                  <div class="field"><label>نص الزر الثاني في الواجهة بالفرنسية</label><input class="input" name="cta2_fr"></div>
+                  <div class="field full"><label>نص الزر الثاني في الواجهة بالعربية</label><input class="input" name="cta2_ar" dir="rtl"></div>
+                  <div class="field full"><label>السطر التعريفي في الواجهة بالإنجليزية</label><input class="input" name="tagline_en"></div>
+                  <div class="field full"><label>السطر التعريفي في الواجهة بالفرنسية</label><input class="input" name="tagline_fr"></div>
+                  <div class="field full"><label>السطر التعريفي في الواجهة بالعربية</label><input class="input" name="tagline_ar" dir="rtl"></div>
                 </div>
               </div>
 
               <div class="panel" id="setContact">
-                <div class="panel-head"><h3>Contact &amp; social links</h3></div>
+                <div class="panel-head"><h3>التواصل وروابط الشبكات</h3></div>
                 <div class="panel-body form-grid">
-                  <div class="field"><label>Email</label><input class="input" name="email" type="email" placeholder="contact@red1studio.com"></div>
-                  <div class="field"><label>WhatsApp (number or full link)</label><input class="input" name="whatsapp" placeholder="+213... or https://wa.me/..."></div>
-                  <div class="field"><label>GitHub URL</label><input class="input" name="github" placeholder="https://github.com/..."></div>
-                  <div class="field"><label>LinkedIn URL</label><input class="input" name="linkedin" placeholder="https://linkedin.com/in/..."></div>
-                  <div class="field"><label>Facebook URL</label><input class="input" name="facebook" placeholder="https://facebook.com/..."></div>
-                  <div class="field"><label>Instagram URL</label><input class="input" name="instagram" placeholder="https://instagram.com/..."></div>
-                  <div class="field"><label>CV / résumé URL</label><input class="input" name="cv_url" placeholder="https://.../cv.pdf"></div>
-                  <div class="field"><label>X (Twitter) URL</label><input class="input" name="x_url" placeholder="https://x.com/..."></div>
+                  <div class="field"><label>البريد الإلكتروني</label><input class="input" name="email" type="email" placeholder="contact@red1studio.com"></div>
+                  <div class="field"><label>واتساب (رقم أو رابط كامل)</label><input class="input" name="whatsapp" placeholder="+213… أو https://wa.me/…" dir="ltr" aria-label="+213 أو https://wa.me/"></div>
+                  <div class="field"><label>رابط GitHub</label><input class="input" name="github" placeholder="https://github.com/..."></div>
+                  <div class="field"><label>رابط LinkedIn</label><input class="input" name="linkedin" placeholder="https://linkedin.com/in/..."></div>
+                  <div class="field"><label>رابط فيسبوك</label><input class="input" name="facebook" placeholder="https://facebook.com/..."></div>
+                  <div class="field"><label>رابط إنستغرام</label><input class="input" name="instagram" placeholder="https://instagram.com/..."></div>
+                  <div class="field"><label>رابط السيرة الذاتية</label><input class="input" name="cv_url" placeholder="https://.../cv.pdf"></div>
+                  <div class="field"><label>رابط منصة X</label><input class="input" name="x_url" placeholder="https://x.com/..."></div>
                 </div>
               </div>
 
               <div class="panel" id="setFinance">
-                <div class="panel-head"><h3>Finance defaults</h3><p class="muted">Used when creating new invoices. Amounts per invoice/project can override currency.</p></div>
+                <div class="panel-head"><h3>الإعدادات المالية الافتراضية</h3><p class="muted">تُستخدم عند إنشاء فواتير جديدة. ويمكن تغيير العملة لكل فاتورة أو مشروع على حدة.</p></div>
                 <div class="panel-body form-grid">
-                  <div class="field"><label>Default currency</label><select class="input" name="default_currency"><option value="DZD">DZD — Algerian Dinar</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div>
-                  <div class="field"><label>Invoice prefix</label><input class="input" name="invoice_prefix" placeholder="INV"></div>
+                  <div class="field"><label>العملة الافتراضية</label><select class="input" name="default_currency"><option value="DZD">دينار جزائري (DZD)</option><option value="USD">دولار أمريكي (USD)</option><option value="EUR">يورو (EUR)</option><option value="GBP">جنيه إسترليني (GBP)</option></select></div>
+                  <div class="field"><label>بادئة رقم الفاتورة</label><input class="input" name="invoice_prefix" placeholder="INV"></div>
                 </div>
               </div>
 
               <div class="panel" id="setAbout">
-                <div class="panel-head"><h3>About / bio</h3></div>
+                <div class="panel-head"><h3>النبذة التعريفية</h3></div>
                 <div class="panel-body form-grid">
-                  <div class="field"><label>About title (EN)</label><input class="input" name="about_title_en"></div>
-                  <div class="field"><label>About title (FR)</label><input class="input" name="about_title_fr"></div>
-                  <div class="field full"><label>About title (AR)</label><input class="input" name="about_title_ar" dir="rtl"></div>
-                  <div class="field"><label>About subtitle (EN)</label><input class="input" name="about_subtitle_en"></div>
-                  <div class="field"><label>About subtitle (FR)</label><input class="input" name="about_subtitle_fr"></div>
-                  <div class="field full"><label>About subtitle (AR)</label><input class="input" name="about_subtitle_ar" dir="rtl"></div>
-                  <div class="field full"><label>About body (EN)</label><textarea class="textarea" name="about_body_en" rows="4"></textarea></div>
-                  <div class="field full"><label>About body (FR)</label><textarea class="textarea" name="about_body_fr" rows="4"></textarea></div>
-                  <div class="field full"><label>About body (AR)</label><textarea class="textarea" name="about_body_ar" rows="4" dir="rtl"></textarea></div>
+                  <div class="field"><label>عنوان النبذة بالإنجليزية</label><input class="input" name="about_title_en"></div>
+                  <div class="field"><label>عنوان النبذة بالفرنسية</label><input class="input" name="about_title_fr"></div>
+                  <div class="field full"><label>عنوان النبذة بالعربية</label><input class="input" name="about_title_ar" dir="rtl"></div>
+                  <div class="field"><label>العنوان الفرعي للنبذة بالإنجليزية</label><input class="input" name="about_subtitle_en"></div>
+                  <div class="field"><label>العنوان الفرعي للنبذة بالفرنسية</label><input class="input" name="about_subtitle_fr"></div>
+                  <div class="field full"><label>العنوان الفرعي للنبذة بالعربية</label><input class="input" name="about_subtitle_ar" dir="rtl"></div>
+                  <div class="field full"><label>نص النبذة بالإنجليزية</label><textarea class="textarea" name="about_body_en" rows="4"></textarea></div>
+                  <div class="field full"><label>نص النبذة بالفرنسية</label><textarea class="textarea" name="about_body_fr" rows="4"></textarea></div>
+                  <div class="field full"><label>نص النبذة بالعربية</label><textarea class="textarea" name="about_body_ar" rows="4" dir="rtl"></textarea></div>
                 </div>
               </div>
 
               <div class="form-actions">
-                <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save settings</button>
+                <button type="submit" class="btn btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
               </div>
             </form>
           </section>
@@ -270,49 +270,49 @@
           <section id="view-projects" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Projects</h3><p class="muted">Write each project once in Arabic — EN/FR translations are added automatically. In-progress projects never appear on the public site.</p></div>
-                <button class="btn btn-primary btn-sm" id="addProjectBtn">+ Add project</button>
+                <div><h3>المشاريع</h3><p class="muted">اكتب كل مشروع مرة واحدة بالعربية — وتُضاف الترجمات الإنجليزية والفرنسية تلقائيًا. المشاريع قيد الإنجاز لا تظهر أبدًا في الموقع العام.</p></div>
+                <button class="btn btn-primary btn-sm" id="addProjectBtn">+ إضافة مشروع</button>
               </div>
               <div class="panel-body">
                 <div id="projectsUpgradeBanner" class="seed-banner" style="display:none;margin-bottom:16px;">
-                  <strong>Database upgrade required</strong>
-                  <span class="muted">One step to finish: run <code>supabase/upgrade-projects.sql</code> in the Supabase SQL Editor to enable the in-progress/completed separation and device uploads storage policies.</span>
-                  <button class="btn btn-primary btn-sm" id="copyUpgradeSqlBtn">Copy SQL</button>
+                  <strong>يلزم تحديث قاعدة البيانات</strong>
+                  <span class="muted">خطوة أخيرة: نفّذ ملف <code dir="ltr">supabase/upgrade-projects.sql</code> في محرر SQL لتفعيل فصل المشاريع قيد الإنجاز عن المكتملة وسياسات رفع الملفات من الجهاز.</span>
+                  <button class="btn btn-primary btn-sm" id="copyUpgradeSqlBtn">نسخ كود التحديث</button>
                 </div>
                 <div id="projectsSeedBanner" class="seed-banner" style="display:none;margin-bottom:16px;">
-                  <strong>Preview only</strong>
-                  <span class="muted">These are the projects currently shown on the site, but they are not saved in the database yet — editing, deleting and progress updates are disabled until you import them.</span>
-                  <button class="btn btn-primary btn-sm js-import-defaults">Import current site content</button>
+                  <strong>معاينة فقط</strong>
+                  <span class="muted">هذه هي المشاريع الظاهرة حاليًا في الموقع، لكنها غير محفوظة في قاعدة البيانات بعد — التعديل والحذف وتحديث التقدم معطّلة حتى تستوردها.</span>
+                  <button class="btn btn-primary btn-sm js-import-defaults">استيراد محتوى الموقع الحالي</button>
                 </div>
                 <div class="subtabs" id="projectTabs">
-                  <button data-ptab="active" class="active">In progress</button>
-                  <button data-ptab="done">Completed</button>
+                  <button data-ptab="active" class="active">قيد الإنجاز</button>
+                  <button data-ptab="done">مكتملة</button>
                 </div>
                 <div class="project-toolbar">
-                  <input class="input project-search" id="projectSearch" placeholder="Search title / slug / client...">
+                  <input class="input project-search" id="projectSearch" placeholder="ابحث بالعنوان أو الرابط أو العميل…" aria-label="ابحث بالعنوان أو الرابط أو العميل">
                   <select class="input" id="projectStatusFilter">
-                    <option value="">All work statuses</option>
-                    <option value="inquiry">Inquiry</option><option value="quoted">Quoted</option><option value="deposit_paid">Deposit paid</option>
-                    <option value="in_progress">In progress</option><option value="delivered">Delivered</option><option value="completed">Completed</option>
-                    <option value="on_hold">On hold</option><option value="cancelled">Cancelled</option>
+                    <option value="">كل حالات العمل</option>
+                    <option value="inquiry">استفسار</option><option value="quoted">تم تقديم عرض</option><option value="deposit_paid">تم دفع العربون</option>
+                    <option value="in_progress">قيد التنفيذ</option><option value="delivered">تم التسليم</option><option value="completed">مكتمل</option>
+                    <option value="on_hold">متوقف مؤقتًا</option><option value="cancelled">ملغي</option>
                   </select>
                   <select class="input" id="projectCatFilter">
-                    <option value="">All categories</option><option value="web">web</option><option value="mobile">mobile</option><option value="software">software</option><option value="automation">automation</option>
+                    <option value="">كل التصنيفات</option><option value="web">مواقع</option><option value="mobile">تطبيقات</option><option value="software">برمجيات</option><option value="automation">أتمتة وبوتات</option>
                   </select>
-                  <button class="btn btn-outline btn-sm" id="projectResetFilters" type="button">Reset</button>
+                  <button class="btn btn-outline btn-sm" id="projectResetFilters" type="button">إعادة تعيين</button>
                 </div>
                 <div class="project-summary">
                   <span class="muted" id="projectsCount"></span>
-                  <label class="pc-select-all"><input type="checkbox" class="row-check" id="projectSelectAll"> Select all visible</label>
+                  <label class="pc-select-all"><input type="checkbox" class="row-check" id="projectSelectAll"> تحديد كل الظاهر</label>
                   <div class="bulk-bar" id="projectBulkBar">
-                    <span class="muted" data-bulk-count>0 selected</span>
-                    <button class="btn btn-outline btn-sm" data-pbulk="finish">Finish selected</button>
-                    <button class="btn btn-outline btn-sm" data-pbulk="publish">Publish selected</button>
-                    <button class="btn btn-outline btn-sm" data-pbulk="unpublish">Unpublish selected</button>
-                    <button class="btn btn-outline btn-sm" data-pbulk="delete" style="color:#f87171;">Delete selected</button>
+                    <span class="muted" data-bulk-count>0 محدد</span>
+                    <button class="btn btn-outline btn-sm" data-pbulk="finish">إنهاء المحدد</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="publish">نشر المحدد</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="unpublish">إلغاء نشر المحدد</button>
+                    <button class="btn btn-outline btn-sm" data-pbulk="delete" class="danger-text">حذف المحدد</button>
                   </div>
                 </div>
-                <div id="projectsGrid" class="projects-grid"><p class="muted">Loading...</p></div>
+                <div id="projectsGrid" class="projects-grid"><p class="muted">جارٍ التحميل…</p></div>
               </div>
             </div>
           </section>
@@ -321,14 +321,14 @@
           <section id="view-designs" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>UI Designs</h3><p class="muted">Manage UI/UX design shots shown on the UI Designs page.</p></div>
-                <button class="btn btn-primary btn-sm" id="addDesignBtn">+ Add design</button>
+                <div><h3>التصاميم</h3><p class="muted">أدر لقطات التصميم المعروضة في صفحة التصاميم.</p></div>
+                <button class="btn btn-primary btn-sm" id="addDesignBtn">+ إضافة تصميم</button>
               </div>
               <div class="panel-body">
-                <div class="table-tools"><input class="input" id="designSearch" placeholder="Search designs..."><select class="input" id="designPubFilter"><option value="">All status</option><option value="published">Published</option><option value="hidden">Hidden</option></select></div>
-                <div class="bulk-bar" id="designBulkBar"><span class="muted" data-bulk-count>0 selected</span><button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button><button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button></div>
+                <div class="table-tools"><input class="input" id="designSearch" placeholder="ابحث في التصاميم…" aria-label="ابحث في التصاميم"><select class="input" id="designPubFilter"><option value="">كل حالات النشر</option><option value="published">منشور</option><option value="hidden">مخفي</option></select></div>
+                <div class="bulk-bar" id="designBulkBar"><span class="muted" data-bulk-count>0 محدد</span><button class="btn btn-outline btn-sm" data-bulk="publish">نشر</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">إلغاء النشر</button><button class="btn btn-outline btn-sm" data-bulk="delete" class="danger-text">حذف المحدد</button></div>
                 <div class="table-wrap">
-                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="designSelectAll"></th><th>Image</th><th>Title (EN / FR / AR)</th><th>Category</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="designsTbody"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody></table>
+                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="designSelectAll" aria-label="تحديد الكل"></th><th>الصورة</th><th>العنوان (عربي / إنجليزي / فرنسي)</th><th>التصنيف</th><th>النشر</th><th>الترتيب</th><th>إجراءات</th></tr></thead><tbody id="designsTbody"><tr><td colspan="7" class="muted">جارٍ التحميل…</td></tr></tbody></table>
                 </div>
               </div>
             </div>
@@ -338,14 +338,14 @@
           <section id="view-services" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Services</h3><p class="muted">Manage the services you offer.</p></div>
-                <button class="btn btn-primary btn-sm" id="addServiceBtn">+ Add service</button>
+                <div><h3>الخدمات</h3><p class="muted">أدر الخدمات التي تقدمها.</p></div>
+                <button class="btn btn-primary btn-sm" id="addServiceBtn">+ إضافة خدمة</button>
               </div>
               <div class="panel-body">
-                <div class="table-tools"><input class="input" id="serviceSearch" placeholder="Search services..."><select class="input" id="servicePubFilter"><option value="">All status</option><option value="published">Published</option><option value="hidden">Hidden</option></select></div>
-                <div class="bulk-bar" id="serviceBulkBar"><span class="muted" data-bulk-count>0 selected</span><button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button><button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button></div>
+                <div class="table-tools"><input class="input" id="serviceSearch" placeholder="ابحث في الخدمات…" aria-label="ابحث في الخدمات"><select class="input" id="servicePubFilter"><option value="">كل حالات النشر</option><option value="published">منشور</option><option value="hidden">مخفي</option></select></div>
+                <div class="bulk-bar" id="serviceBulkBar"><span class="muted" data-bulk-count>0 محدد</span><button class="btn btn-outline btn-sm" data-bulk="publish">نشر</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">إلغاء النشر</button><button class="btn btn-outline btn-sm" data-bulk="delete" class="danger-text">حذف المحدد</button></div>
                 <div class="table-wrap">
-                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="serviceSelectAll"></th><th>Title (EN / FR / AR)</th><th>Icon</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="servicesTbody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="serviceSelectAll" aria-label="تحديد الكل"></th><th>العنوان (عربي / إنجليزي / فرنسي)</th><th>الأيقونة</th><th>النشر</th><th>الترتيب</th><th>إجراءات</th></tr></thead><tbody id="servicesTbody"><tr><td colspan="6" class="muted">جارٍ التحميل…</td></tr></tbody></table>
                 </div>
               </div>
             </div>
@@ -355,14 +355,14 @@
           <section id="view-technologies" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Technologies</h3><p class="muted">Tools and technologies shown on the site.</p></div>
-                <button class="btn btn-primary btn-sm" id="addTechBtn">+ Add technology</button>
+                <div><h3>التقنيات</h3><p class="muted">الأدوات والتقنيات المعروضة في الموقع.</p></div>
+                <button class="btn btn-primary btn-sm" id="addTechBtn">+ إضافة تقنية</button>
               </div>
               <div class="panel-body">
-                <div class="table-tools"><input class="input" id="techSearch" placeholder="Search technologies..."><select class="input" id="techPubFilter"><option value="">All status</option><option value="published">Published</option><option value="hidden">Hidden</option></select><select class="input" id="techCatFilter"><option value="">All categories</option></select></div>
-                <div class="bulk-bar" id="techBulkBar"><span class="muted" data-bulk-count>0 selected</span><button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button><button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button></div>
+                <div class="table-tools"><input class="input" id="techSearch" placeholder="ابحث في التقنيات…" aria-label="ابحث في التقنيات"><select class="input" id="techPubFilter"><option value="">كل حالات النشر</option><option value="published">منشور</option><option value="hidden">مخفي</option></select><select class="input" id="techCatFilter"><option value="">كل التصنيفات</option></select></div>
+                <div class="bulk-bar" id="techBulkBar"><span class="muted" data-bulk-count>0 محدد</span><button class="btn btn-outline btn-sm" data-bulk="publish">نشر</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">إلغاء النشر</button><button class="btn btn-outline btn-sm" data-bulk="delete" class="danger-text">حذف المحدد</button></div>
                 <div class="table-wrap">
-                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="techSelectAll"></th><th>Name</th><th>Category</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="techTbody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="techSelectAll" aria-label="تحديد الكل"></th><th>الاسم</th><th>التصنيف</th><th>النشر</th><th>الترتيب</th><th>إجراءات</th></tr></thead><tbody id="techTbody"><tr><td colspan="6" class="muted">جارٍ التحميل…</td></tr></tbody></table>
                 </div>
               </div>
             </div>
@@ -372,14 +372,14 @@
           <section id="view-experience" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Experience</h3><p class="muted">Your journey / timeline entries.</p></div>
-                <button class="btn btn-primary btn-sm" id="addExpBtn">+ Add entry</button>
+                <div><h3>الخبرة</h3><p class="muted">محطات مسيرتك المهنية وخطك الزمني.</p></div>
+                <button class="btn btn-primary btn-sm" id="addExpBtn">+ إضافة محطة</button>
               </div>
               <div class="panel-body">
-                <div class="table-tools"><input class="input" id="expSearch" placeholder="Search experience..."><select class="input" id="expPubFilter"><option value="">All status</option><option value="published">Published</option><option value="hidden">Hidden</option></select></div>
-                <div class="bulk-bar" id="expBulkBar"><span class="muted" data-bulk-count>0 selected</span><button class="btn btn-outline btn-sm" data-bulk="publish">Publish</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">Unpublish</button><button class="btn btn-outline btn-sm" data-bulk="delete" style="color:#f87171;">Delete selected</button></div>
+                <div class="table-tools"><input class="input" id="expSearch" placeholder="ابحث في الخبرة…" aria-label="ابحث في الخبرة"><select class="input" id="expPubFilter"><option value="">كل حالات النشر</option><option value="published">منشور</option><option value="hidden">مخفي</option></select></div>
+                <div class="bulk-bar" id="expBulkBar"><span class="muted" data-bulk-count>0 محدد</span><button class="btn btn-outline btn-sm" data-bulk="publish">نشر</button><button class="btn btn-outline btn-sm" data-bulk="unpublish">إلغاء النشر</button><button class="btn btn-outline btn-sm" data-bulk="delete" class="danger-text">حذف المحدد</button></div>
                 <div class="table-wrap">
-                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="expSelectAll"></th><th>Year</th><th>Title (EN / FR / AR)</th><th>Published</th><th>Order</th><th>Actions</th></tr></thead><tbody id="expTbody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+                  <table class="table"><thead><tr><th><input type="checkbox" class="row-check" id="expSelectAll" aria-label="تحديد الكل"></th><th>السنة</th><th>العنوان (عربي / إنجليزي / فرنسي)</th><th>النشر</th><th>الترتيب</th><th>إجراءات</th></tr></thead><tbody id="expTbody"><tr><td colspan="6" class="muted">جارٍ التحميل…</td></tr></tbody></table>
                 </div>
               </div>
             </div>
@@ -389,13 +389,13 @@
           <section id="view-messages" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Messages</h3><p class="muted">Messages sent from the website contact form.</p></div>
-                <button class="btn btn-outline btn-sm" id="refreshMessagesBtn">Refresh</button>
+                <div><h3>الرسائل</h3><p class="muted">الرسائل المرسلة من نموذج التواصل في الموقع.</p></div>
+                <button class="btn btn-outline btn-sm" id="refreshMessagesBtn">تحديث</button>
               </div>
               <div class="panel-body">
-                <div class="table-tools"><input class="input" id="msgSearch" placeholder="Search name / email / subject / message..."><select class="input" id="msgFilter"><option value="">All</option><option value="unread">Unread only</option><option value="read">Read only</option></select><button class="btn btn-outline btn-sm" id="markAllReadBtn">Mark all as read</button></div>
+                <div class="table-tools"><input class="input" id="msgSearch" placeholder="ابحث بالاسم أو البريد أو الموضوع أو نص الرسالة…" aria-label="ابحث بالاسم أو البريد أو الموضوع أو نص الرسالة"><select class="input" id="msgFilter"><option value="">الكل</option><option value="unread">غير المقروءة فقط</option><option value="read">المقروءة فقط</option></select><button class="btn btn-outline btn-sm" id="markAllReadBtn">تعليم الكل كمقروء</button></div>
                 <div class="table-wrap">
-                  <table class="table"><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead><tbody id="messagesTbody"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+                  <table class="table"><thead><tr><th>التاريخ</th><th>الاسم</th><th>البريد الإلكتروني</th><th>الموضوع</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="messagesTbody"><tr><td colspan="6" class="muted">جارٍ التحميل…</td></tr></tbody></table>
                 </div>
               </div>
             </div>
@@ -404,69 +404,69 @@
           <!-- Site Content -->
           <section id="view-content" class="view hidden">
             <div class="subtabs" id="contentTabs">
-              <button data-content-key="hero" class="active">Hero (Home)</button>
-              <button data-content-key="studio">Studio</button>
-              <button data-content-key="about">About</button>
+              <button data-content-key="hero" class="active">واجهة الصفحة الرئيسية</button>
+              <button data-content-key="studio">صفحة الاستوديو</button>
+              <button data-content-key="about">صفحة «من أنا»</button>
             </div>
             <form id="contentForm" class="stack">
               <div class="panel">
-                <div class="panel-head"><h3 id="contentFormTitle">Hero content</h3><p class="muted">Saved to <code>site_content</code> table. Public pages use these keys when present, otherwise local defaults.</p></div>
+                <div class="panel-head"><h3 id="contentFormTitle">محتوى الواجهة</h3><p class="muted">يُحفظ في جدول محتوى الصفحات. تستخدم الصفحات العامة هذه النصوص عند وجودها، وإلا تعرض النصوص الافتراضية المحلية.</p></div>
                 <div class="panel-body form-grid">
-                  <div class="field"><label>Title (EN)</label><input class="input" name="c_title_en"></div>
-                  <div class="field"><label>Title (FR)</label><input class="input" name="c_title_fr"></div>
-                  <div class="field full"><label>Title (AR)</label><input class="input" name="c_title_ar" dir="rtl"></div>
-                  <div class="field"><label>Subtitle (EN)</label><input class="input" name="c_subtitle_en"></div>
-                  <div class="field"><label>Subtitle (FR)</label><input class="input" name="c_subtitle_fr"></div>
-                  <div class="field full"><label>Subtitle (AR)</label><input class="input" name="c_subtitle_ar" dir="rtl"></div>
-                  <div class="field full"><label>Body (EN)</label><textarea class="textarea" name="c_body_en" rows="5"></textarea></div>
-                  <div class="field full"><label>Body (FR)</label><textarea class="textarea" name="c_body_fr" rows="5"></textarea></div>
-                  <div class="field full"><label>Body (AR)</label><textarea class="textarea" name="c_body_ar" rows="5" dir="rtl"></textarea></div>
-                  <div class="field full"><label>Extra data (JSON, optional)</label><textarea class="textarea" name="c_data" rows="3" placeholder='{"key":"value"}'></textarea><p class="field-hint">Stored in <code>data</code> jsonb column. Leave empty to keep {}.</p></div>
+                  <div class="field"><label>العنوان بالإنجليزية</label><input class="input" name="c_title_en"></div>
+                  <div class="field"><label>العنوان بالفرنسية</label><input class="input" name="c_title_fr"></div>
+                  <div class="field full"><label>العنوان بالعربية</label><input class="input" name="c_title_ar" dir="rtl"></div>
+                  <div class="field"><label>العنوان الفرعي بالإنجليزية</label><input class="input" name="c_subtitle_en"></div>
+                  <div class="field"><label>العنوان الفرعي بالفرنسية</label><input class="input" name="c_subtitle_fr"></div>
+                  <div class="field full"><label>العنوان الفرعي بالعربية</label><input class="input" name="c_subtitle_ar" dir="rtl"></div>
+                  <div class="field full"><label>النص بالإنجليزية</label><textarea class="textarea" name="c_body_en" rows="5"></textarea></div>
+                  <div class="field full"><label>النص بالفرنسية</label><textarea class="textarea" name="c_body_fr" rows="5"></textarea></div>
+                  <div class="field full"><label>النص بالعربية</label><textarea class="textarea" name="c_body_ar" rows="5" dir="rtl"></textarea></div>
+                  <div class="field full"><label>بيانات إضافية بصيغة JSON (اختياري)</label><textarea class="textarea" name="c_data" rows="3" placeholder='{"key":"value"}'></textarea><p class="field-hint">تُحفظ في عمود البيانات الإضافية. اتركه فارغًا للإبقاء على القيمة الحالية.</p></div>
                 </div>
               </div>
-              <div class="form-actions"><button type="submit" class="btn btn-primary" id="saveContentBtn">Save content</button><button type="button" class="btn btn-outline" id="reloadContentBtn">Reload</button></div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary" id="saveContentBtn">حفظ المحتوى</button><button type="button" class="btn btn-outline" id="reloadContentBtn">إعادة التحميل</button></div>
             </form>
           </section>
 
           <!-- Finance -->
           <section id="view-finance" class="view hidden">
             <div class="subtabs" id="financeTabs">
-              <button data-fin-tab="overview" class="active">Overview</button>
-              <button data-fin-tab="invoices">Invoices</button>
-              <button data-fin-tab="payments">Payments</button>
+              <button data-fin-tab="overview" class="active">نظرة عامة</button>
+              <button data-fin-tab="invoices">الفواتير</button>
+              <button data-fin-tab="payments">المدفوعات</button>
               <button data-fin-tab="tracking">رسائل العملاء والتسليم</button>
             </div>
 
             <div id="fin-overview" class="stack">
               <div class="stats-grid">
-                <div class="stat-card"><div><div class="stat-num" id="finTotalIncome">-</div><div class="stat-label">Total income</div></div></div>
-                <div class="stat-card"><div><div class="stat-num" id="finMonthIncome">-</div><div class="stat-label">Income this month</div></div></div>
-                <div class="stat-card"><div><div class="stat-num" id="finOutstanding">-</div><div class="stat-label">Outstanding (unpaid)</div></div></div>
-                <div class="stat-card"><div><div class="stat-num" id="finPipeline">-</div><div class="stat-label">Active projects</div></div></div>
+                <div class="stat-card"><div><div class="stat-num" id="finTotalIncome">-</div><div class="stat-label">إجمالي المدخول</div></div></div>
+                <div class="stat-card"><div><div class="stat-num" id="finMonthIncome">-</div><div class="stat-label">مدخول هذا الشهر</div></div></div>
+                <div class="stat-card"><div><div class="stat-num" id="finOutstanding">-</div><div class="stat-label">المستحق غير المدفوع</div></div></div>
+                <div class="stat-card"><div><div class="stat-num" id="finPipeline">-</div><div class="stat-label">المشاريع الجارية</div></div></div>
               </div>
               <div class="panel">
-                <div class="panel-head"><h3>Income — last 6 months</h3></div>
-                <div class="panel-body"><div id="finChart" class="fin-chart"><p class="muted">Loading...</p></div></div>
+                <div class="panel-head"><h3>المدخول — آخر 6 أشهر</h3></div>
+                <div class="panel-body"><div id="finChart" class="fin-chart"><p class="muted">جارٍ التحميل…</p></div></div>
               </div>
               <div class="panel">
-                <div class="panel-head row"><div><h3>Unpaid invoices</h3></div><button class="btn btn-primary btn-sm" data-fin-goto="invoices">View invoices</button></div>
-                <div class="panel-body"><div id="finUnpaid"><p class="muted">Loading...</p></div></div>
+                <div class="panel-head row"><div><h3>فواتير غير مدفوعة</h3></div><button class="btn btn-primary btn-sm" data-fin-goto="invoices">عرض الفواتير</button></div>
+                <div class="panel-body"><div id="finUnpaid"><p class="muted">جارٍ التحميل…</p></div></div>
               </div>
               <div class="panel">
-                <div class="panel-head"><h3>Recent payments</h3></div>
-                <div class="panel-body"><div id="finRecent"><p class="muted">Loading...</p></div></div>
+                <div class="panel-head"><h3>أحدث المدفوعات</h3></div>
+                <div class="panel-body"><div id="finRecent"><p class="muted">جارٍ التحميل…</p></div></div>
               </div>
             </div>
 
             <div id="fin-invoices" class="stack hidden">
               <div class="panel">
                 <div class="panel-head row">
-                  <div><h3>Invoices</h3><p class="muted">Create, print and track invoices per project. Record payments against an invoice to update income.</p></div>
-                  <button class="btn btn-primary btn-sm" id="addInvoiceBtn">+ New invoice</button>
+                  <div><h3>الفواتير</h3><p class="muted">أنشئ الفواتير واطبعها وتابعها لكل مشروع. وسجّل الدفعات مقابل كل فاتورة لتحديث المدخول.</p></div>
+                  <button class="btn btn-primary btn-sm" id="addInvoiceBtn">+ فاتورة جديدة</button>
                 </div>
                 <div class="panel-body">
-                  <div class="table-tools"><input class="input" id="invoiceSearch" placeholder="Search number / client / project..."><select class="input" id="invoiceStatusFilter"><option value="">All statuses</option><option value="draft">Draft</option><option value="sent">Sent</option><option value="partially_paid">Partially paid</option><option value="paid">Paid</option><option value="overdue">Overdue</option><option value="cancelled">Cancelled</option></select></div>
-                  <div class="table-wrap"><table class="table"><thead><tr><th>Number</th><th>Client</th><th>Project</th><th>Total</th><th>Paid</th><th>Remaining</th><th>Status</th><th>Due</th><th>Actions</th></tr></thead><tbody id="invoicesTbody"><tr><td colspan="9" class="muted">Loading...</td></tr></tbody></table></div>
+                  <div class="table-tools"><input class="input" id="invoiceSearch" placeholder="ابحث برقم الفاتورة أو العميل أو المشروع…" aria-label="ابحث برقم الفاتورة أو العميل أو المشروع"><select class="input" id="invoiceStatusFilter"><option value="">كل الحالات</option><option value="draft">مسودة</option><option value="sent">مُرسلة</option><option value="partially_paid">مدفوعة جزئيًا</option><option value="paid">مدفوعة</option><option value="overdue">متأخرة</option><option value="cancelled">ملغي</option></select></div>
+                  <div class="table-wrap"><table class="table"><thead><tr><th>الرقم</th><th>العميل</th><th>المشروع</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>تاريخ الاستحقاق</th><th>إجراءات</th></tr></thead><tbody id="invoicesTbody"><tr><td colspan="9" class="muted">جارٍ التحميل…</td></tr></tbody></table></div>
                 </div>
               </div>
             </div>
@@ -474,12 +474,12 @@
             <div id="fin-payments" class="stack hidden">
               <div class="panel">
                 <div class="panel-head row">
-                  <div><h3>Payments</h3><p class="muted">Every payment you receive. Income totals are calculated from this list.</p></div>
-                  <button class="btn btn-primary btn-sm" id="addPaymentBtn">+ Record payment</button>
+                  <div><h3>المدفوعات</h3><p class="muted">كل دفعة تستلمها. تُحسب إجماليات المدخول من هذه القائمة.</p></div>
+                  <button class="btn btn-primary btn-sm" id="addPaymentBtn">+ تسجيل دفعة</button>
                 </div>
                 <div class="panel-body">
-                  <div class="table-tools"><input class="input" id="paymentSearch" placeholder="Search client / invoice / method..."></div>
-                  <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Invoice</th><th>Client / Project</th><th>Method</th><th>Amount</th><th>Reference</th><th>Actions</th></tr></thead><tbody id="paymentsTbody"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody></table></div>
+                  <div class="table-tools"><input class="input" id="paymentSearch" placeholder="ابحث بالعميل أو الفاتورة أو طريقة الدفع…" aria-label="ابحث بالعميل أو الفاتورة أو طريقة الدفع"></div>
+                  <div class="table-wrap"><table class="table"><thead><tr><th>التاريخ</th><th>الفاتورة</th><th>العميل / المشروع</th><th>طريقة الدفع</th><th>المبلغ</th><th>المرجع</th><th>إجراءات</th></tr></thead><tbody id="paymentsTbody"><tr><td colspan="7" class="muted">جارٍ التحميل…</td></tr></tbody></table></div>
                 </div>
               </div>
             </div>
@@ -502,11 +502,11 @@
           <section id="view-media" class="view hidden">
             <div class="panel">
               <div class="panel-head row">
-                <div><h3>Media Library</h3><p class="muted">Images uploaded from your device in Projects, Designs and Settings live in the Supabase Storage bucket <code>portfolio</code>. You can open or delete unused files here.</p></div>
-                <div class="toolbar-row"><input class="input" id="mediaSearch" placeholder="Search files..." style="max-width:260px;"><button class="btn btn-outline btn-sm" id="refreshMediaBtn">Refresh</button></div>
+                <div><h3>مكتبة الوسائط</h3><p class="muted">الصور المرفوعة من جهازك في المشاريع والتصاميم والإعدادات محفوظة في مساحة التخزين <code dir="ltr">portfolio</code>. يمكنك فتح الملفات أو حذف غير المستعمل منها هنا.</p></div>
+                <div class="toolbar-row"><input class="input" id="mediaSearch" placeholder="ابحث في الملفات…" style="max-width:260px;" aria-label="ابحث في الملفات"><button class="btn btn-outline btn-sm" id="refreshMediaBtn">تحديث</button></div>
               </div>
               <div class="panel-body">
-                <div id="mediaGrid" class="media-grid"><p class="muted">Loading...</p></div>
+                <div id="mediaGrid" class="media-grid"><p class="muted">جارٍ التحميل…</p></div>
               </div>
             </div>
           </section>
@@ -515,13 +515,21 @@
     </div>
   </div>
 
+  <nav class="mobile-bottom-nav" aria-label="التنقل السريع">
+    <button type="button" data-mobile-view="dashboard" class="active"><span>الرئيسية</span></button>
+    <button type="button" data-mobile-view="projects"><span>المشاريع</span></button>
+    <button type="button" data-mobile-view="messages"><span>الرسائل</span></button>
+    <button type="button" data-mobile-view="finance"><span>المالية</span></button>
+    <button type="button" id="mobileMoreBtn"><span>المزيد</span></button>
+  </nav>
+
   <!-- Modal -->
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-backdrop" id="modalBackdrop"></div>
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 id="modalTitle">Edit</h3>
-        <button class="icon-btn" id="modalClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <h3 id="modalTitle">تعديل</h3>
+        <button class="icon-btn" id="modalClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>

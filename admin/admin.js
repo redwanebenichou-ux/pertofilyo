@@ -18,10 +18,10 @@
   // ---------- Category / technology / tracking constants ----------
   const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
   const CATEGORY_OPTIONS = [
-    { id: 'web', label: 'Web', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>' },
-    { id: 'mobile', label: 'Mobile', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>' },
-    { id: 'software', label: 'Software', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>' },
-    { id: 'automation', label: 'Automation', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 4h6M9 13h.01M15 13h.01M9 17h6"/></svg>' }
+    { id: 'web', label: 'موقع', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>' },
+    { id: 'mobile', label: 'تطبيق جوال', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>' },
+    { id: 'software', label: 'برمجيات', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>' },
+    { id: 'automation', label: 'أتمتة وبوتات', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 4h6M9 13h.01M15 13h.01M9 17h6"/></svg>' }
   ];
   const categoryIcon = (cat) => (CATEGORY_OPTIONS.find(c => c.id === cat) || CATEGORY_OPTIONS[0]).icon;
   const TECH_LOGOS = {
@@ -55,7 +55,7 @@
     return `<span class="tech-chip-fallback" aria-hidden="true">${esc((label || id || '?').slice(0, 1).toUpperCase())}</span><span>${esc(label)}</span>`;
   };
   const TIMELINE_STAGES = [
-    'تحليل المتطلبات', 'دراسة وتصميم UI/UX', 'تطوير الواجهات', 'تطوير Backend',
+    'تحليل المتطلبات', 'دراسة وتصميم واجهة وتجربة المستخدم', 'تطوير الواجهات', 'تطوير الخادم الخلفي',
     'ربط قاعدة البيانات', 'الاختبارات', 'النشر والتسليم'
   ];
   const defaultTimeline = () => TIMELINE_STAGES.map(title => ({ title, status: 'pending', date: null }));
@@ -70,15 +70,15 @@
     custom: [],
     timeline: TIMELINE_STAGES.map(title => ({ title: { ar: title, en: '', fr: '' }, done: false, state: 'pending', due: '' })),
     web: ['اعتماد التصميم', 'تطوير الصفحة الرئيسية', 'تطوير الصفحات الداخلية', 'ربط قاعدة البيانات', 'الاختبارات والنشر'].map(title => ({ title: { ar: title, en: '', fr: '' }, done: false, state: 'pending', due: '' })),
-    mobile: ['اعتماد التصميم', 'إعداد المشروع', 'تطوير الشاشات', 'ربط API', 'اختبار التطبيق والنشر'].map(title => ({ title: { ar: title, en: '', fr: '' }, done: false, state: 'pending', due: '' }))
+    mobile: ['اعتماد التصميم', 'إعداد المشروع', 'تطوير الشاشات', 'ربط واجهة البرمجة', 'اختبار التطبيق والنشر'].map(title => ({ title: { ar: title, en: '', fr: '' }, done: false, state: 'pending', due: '' }))
   };
   const TRACKING_KINDS = {
     message: 'رسالة', feedback: 'ملاحظة', change_request: 'طلب تعديل',
     bug_report: 'إبلاغ عن مشكلة', design_approval: 'اعتماد التصميم', reply: 'رد المطور'
   };
   const FILE_CATEGORIES = {
-    requirements: 'وثيقة المتطلبات', designs: 'التصاميم الأولية', mockups: 'مخططات UI/UX',
-    pdf: 'ملفات PDF', screens: 'صور الواجهات', doc: 'مستندات المشروع', final: 'النسخة النهائية'
+    requirements: 'وثيقة المتطلبات', designs: 'التصاميم الأولية', mockups: 'مخططات الواجهات',
+    pdf: 'ملفات مستندات', screens: 'صور الواجهات', doc: 'مستندات المشروع', final: 'النسخة النهائية'
   };
 
   // ---------- State ----------
@@ -112,10 +112,10 @@
     finTab: 'overview',
     projectsTab: 'active',
     missingIsCompleted: false,
-    adminLang: (function(){ const v = localStorage.getItem('r1_admin_lang'); return ['ar','en','fr'].includes(v) ? v : 'ar'; })(),
+    adminLang: 'ar',
   };
 
-  // ---------- Admin UI language (AR default / EN / FR + RTL) ----------
+  // ---------- واجهة الإدارة: العربية فقط + RTL ----------
   const UI_TEXT = {
     ar: {
       'Dashboard':'لوحة التحكم','Settings':'الإعدادات','Projects':'المشاريع','UI Designs':'التصاميم','Services':'الخدمات','Technologies':'التقنيات','Experience':'الخبرة','Messages':'الرسائل','Site Content':'محتوى الموقع','Media Library':'مكتبة الوسائط','Finance':'المالية','View site':'عرض الموقع','Logout':'تسجيل الخروج','Admin Dashboard':'لوحة الإدارة','Admin':'الإدارة',
@@ -128,10 +128,10 @@
       'Client & finance':'العميل والمالية','Client name':'اسم العميل','Client email':'بريد العميل','Client phone':'هاتف العميل','Company':'الشركة','Budget':'الميزانية','Currency':'العملة','Progress':'التقدم','Preview URL':'رابط المعاينة','Start date':'تاريخ البداية','Deadline':'الموعد النهائي','Internal notes (admin only)':'ملاحظات داخلية (للإدارة فقط)','Milestones':'مراحل المشروع','Add milestone':'إضافة مرحلة','Done':'منجز',
       'Inquiry':'استفسار','Quoted':'تم تقديم عرض','Deposit paid':'تم الدفع الأولي','In progress':'قيد التنفيذ','Delivered':'تم التسليم','Completed':'مكتمل','On hold':'متوقف مؤقتاً','Cancelled':'ملغي',
       'Search projects...':'بحث في المشاريع...','Search designs...':'بحث في التصاميم...','Search services...':'بحث في الخدمات...','Search technologies...':'بحث في التقنيات...','Search experience...':'بحث في الخبرة...','Search messages...':'بحث في الرسائل...','Search number / client / project...':'بحث برقم / عميل / مشروع...','Search client / invoice / method...':'بحث بعميل / فاتورة / طريقة...',
-      'No projects yet.':'لا توجد مشاريع بعد.','No invoices yet.':'لا توجد فواتير بعد.','No payments yet.':'لا توجد مدفوعات بعد.',
+      'No projects yet.':'لا توجد مشاريع بعد.','No invoices yet.':'لا توجد فواتير بعد.','لا توجد مدفوعات بعد.':'لا توجد مدفوعات بعد.',
       'Subtotal':'المجموع الفرعي','Qty':'الكمية','Price':'السعر','Description':'البيان','Tax':'الضريبة','Edit invoice':'تعديل الفاتورة','New invoice':'فاتورة جديدة','Edit payment':'تعديل دفعة','Record payment':'تسجيل دفعة','Add item':'إضافة بند','Items':'البنود','Notes':'ملاحظات',
       'Generate client link':'توليد رابط العميل','Revoke link':'إلغاء الرابط','Copy link':'نسخ الرابط','Open tracking page':'فتح صفحة المتابعة',
-      'Daily work':'العمل اليومي','Website':'الموقع','System':'النظام','Quick actions':'إجراءات سريعة','Active projects':'مشاريع جارية','New messages':'رسائل جديدة','View all':'عرض الكل','All work statuses':'كل حالات العمل','Open':'فتح','Preview':'معاينة','Preview only':'معاينة فقط','View':'عرض','+ New project':'+ مشروع جديد','WhatsApp number missing':'رقم الواتساب مفقود','Open settings':'فتح الإعدادات','Site content is not in the database yet':'محتوى الموقع غير موجود في قاعدة البيانات بعد','Import current site content':'استيراد محتوى الموقع الحالي','No active projects. Create one with + New project.':'لا توجد مشاريع جارية. أنشئ واحداً بزر + مشروع جديد.','No unread messages.':'لا توجد رسائل جديدة.','No unpaid invoices.':'لا توجد فواتير مستحقة.','Progress saved.':'تم حفظ التقدم.','Status updated.':'تم تحديث الحالة.','Site content imported':'تم استيراد محتوى الموقع','Import partly failed.':'فشل استيراد بعض الصفوف — تحقق من الصلاحيات.','Preview only — import the current site content into the database first, then you can edit.':'وضع المعاينة فقط — استورد محتوى الموقع الحالي إلى قاعدة البيانات أولاً لتتمكن من التعديل.','Saving...':'جارٍ الحفظ…','Saved':'تم الحفظ','Unsaved changes':'تغييرات غير محفوظة','Auto-saved':'حُفظ تلقائيًا','Save failed — retry':'فشل الحفظ — إعادة المحاولة','All changes are saved automatically.':'كل التغييرات تُحفظ تلقائيًا.','Reset':'إعادة تعيين','All visibility':'كل حالات الظهور','All categories':'كل التصنيفات','Search title / slug / client...':'ابحث بالعنوان / الرابط / العميل...','Select all visible':'تحديد كل الظاهرين','More':'المزيد','Order':'الترتيب','Identity & branding':'الهوية والعلامة','Contact & social':'التواصل والشبكات','Finance defaults':'الإعدادات المالية','About / bio':'نبذة About','Save now':'حفظ الآن','Close':'إغلاق','Type':'النوع','Required field missing.':'حقل مطلوب ناقص.','Client name or project is required.':'اسم العميل أو المشروع مطلوب.','Update progress':'تحديث التقدم',
+      'Daily work':'العمل اليومي','Website':'الموقع','System':'النظام','Quick actions':'إجراءات سريعة','Active projects':'مشاريع جارية','New messages':'رسائل جديدة','View all':'عرض الكل','All work statuses':'كل حالات العمل','Open':'فتح','Preview':'معاينة','Preview only':'معاينة فقط','View':'عرض','+ New project':'+ مشروع جديد','WhatsApp number missing':'رقم الواتساب مفقود','Open settings':'فتح الإعدادات','Site content is not in the database yet':'محتوى الموقع غير موجود في قاعدة البيانات بعد','Import current site content':'استيراد محتوى الموقع الحالي','No active projects. Create one with + New project.':'لا توجد مشاريع جارية. أنشئ واحداً بزر + مشروع جديد.','No unread messages.':'لا توجد رسائل جديدة.','No unpaid invoices.':'لا توجد فواتير مستحقة.','Progress saved.':'تم حفظ التقدم.','Status updated.':'تم تحديث الحالة.','Site content imported':'تم استيراد محتوى الموقع','Import partly failed.':'فشل استيراد بعض الصفوف — تحقق من الصلاحيات.','Preview only — import the current site content into the database first, then you can edit.':'وضع المعاينة فقط — استورد محتوى الموقع الحالي إلى قاعدة البيانات أولاً لتتمكن من التعديل.','Saving...':'جارٍ الحفظ…','Saved':'تم الحفظ','Unsaved changes':'تغييرات غير محفوظة','Auto-saved':'حُفظ تلقائيًا','Save failed — retry':'فشل الحفظ — إعادة المحاولة','All changes are saved automatically.':'كل التغييرات تُحفظ تلقائيًا.','Reset':'إعادة تعيين','All visibility':'كل حالات الظهور','All categories':'كل التصنيفات','Search title / slug / client...':'ابحث بالعنوان / الرابط / العميل...','Select all visible':'تحديد كل الظاهرين','More':'المزيد','Order':'الترتيب','Identity & branding':'الهوية والعلامة','Contact & social':'التواصل والشبكات','Finance defaults':'الإعدادات المالية','About / bio':'النبذة التعريفية','Save now':'حفظ الآن','Close':'إغلاق','Type':'النوع','Required field missing.':'حقل مطلوب ناقص.','Client name or project is required.':'اسم العميل أو المشروع مطلوب.','Update progress':'تحديث التقدم',
       'Title is required (at least one language).':'العنوان مطلوب (لغة واحدة على الأقل).','Name is required.':'الاسم مطلوب.','Invoice number is required.':'رقم الفاتورة مطلوب.','Select an invoice.':'اختر فاتورة.','Amount must be greater than zero.':'يجب أن يكون المبلغ أكبر من صفر.',
       'Type a project title to create and save it automatically.':'اكتب عنوان المشروع ليُنشأ ويُحفظ تلقائيًا.','Type a service title to create and save it automatically.':'اكتب عنوان الخدمة لإنشائها وحفظها تلقائيًا.','Type a technology name to create and save it automatically.':'اكتب اسم التقنية لإنشائها وحفظها تلقائيًا.','Type an experience title to create and save it automatically.':'اكتب عنوان الخبرة لإنشائها وحفظها تلقائيًا.','Type a design title to create and save it automatically.':'اكتب عنوان التصميم لإنشائه وحفظه تلقائيًا.','Enter a client name or pick a project to create and save the invoice automatically.':'أدخل اسم العميل أو اختر مشروعًا لإنشاء الفاتورة وحفظها تلقائيًا.','Select an invoice and enter an amount to record the payment automatically.':'اختر فاتورة وأدخل المبلغ لتسجيل الدفعة تلقائيًا.',
       'Move up':'تحريك لأعلى','Move down':'تحريك لأسفل','Order updated.':'تم تحديث الترتيب.','selected':'محدد','Try clearing the search or filters.':'جرّب مسح البحث أو الفلاتر.','Click "+ Add project" to create your first project.':'اضغط «+ إضافة مشروع» لإنشاء أول مشروع.','No projects match your search/filter.':'لا توجد مشاريع تطابق البحث أو الفلتر.',
@@ -141,88 +141,101 @@
       'Database upgrade required':'الترقية مطلوبة في قاعدة البيانات','Copy SQL':'نسخ SQL','SQL copied — paste it in Supabase SQL Editor and run it.':'تم نسخ SQL — الصقه في Supabase SQL Editor ونفّذه.','Run supabase/upgrade-projects.sql in the Supabase SQL Editor to enable the in-progress/completed separation and device uploads storage policies.':'نفّذ ملف supabase/upgrade-projects.sql في Supabase SQL Editor لتفعيل فصل «قيد الإنجاز/مكتملة» وسياسات رفع الصور.',
       'Cover image':'صورة الغلاف','Gallery images':'صور المعرض','Design image':'صورة التصميم','Choose image':'اختيار صورة','Choose images':'اختيار صور','Remove':'إزالة','Replace':'استبدال','Uploading...':'جارٍ رفع الصورة...','Image uploaded.':'تم رفع الصورة.','Files must be images (JPG/PNG/WebP/GIF/SVG).':'يجب أن تكون الملفات صورًا (JPG/PNG/WebP/GIF/SVG).','Image is too large (max 8MB).':'حجم الصورة كبير جدًا (الحد الأقصى 8 ميغابايت).','No image yet':'لا توجد صورة بعد',
       'Title (Arabic)':'العنوان (عربي)','Short description (Arabic)':'وصف مختصر (عربي)','Full description (Arabic)':'الوصف الكامل (عربي)','Problem (Arabic)':'المشكلة (عربي)','Solution (Arabic)':'الحل (عربي)','My role (Arabic)':'دوري (عربي)','Result / outcome (Arabic)':'النتيجة (عربي)','Features — one per line (Arabic)':'المميزات — سطر لكل ميزة (عربي)','Write once in Arabic — the site translates to EN/FR automatically.':'اكتب مرة واحدة بالعربية — الموقع يترجم تلقائيًا إلى الإنجليزية والفرنسية.','Arabic title is required.':'العنوان العربي مطلوب.','Type an Arabic project title to create and save it automatically.':'اكتب عنوان المشروع بالعربية ليُنشأ ويُحفظ تلقائيًا.',
-      'Auto-translation (EN / FR)':'الترجمة التلقائية (EN / FR)','Retranslate':'إعادة الترجمة','Translating...':'جارٍ الترجمة...','Translation done':'تمت الترجمة ✓','Translation failed — Arabic will be shown to visitors.':'تعذرت الترجمة — سيظهر النص العربي للزوار.','Nothing new to translate.':'لا جديد للترجمة.','English translation':'الترجمة الإنجليزية','French translation':'الترجمة الفرنسية','Manual edits here are kept — retranslating overwrites them.':'تعديلاتك اليدوية هنا محفوظة — «إعادة الترجمة» تستبدلها.','In-progress project: hidden from the public site. The client follows it via the secret tracking link.':'مشروع قيد الإنجاز: مخفي عن الموقع العام. العميل يتابعه عبر رابط التتبع السري.','Completed project':'مشروع مكتمل','Upload images from your device — no URLs needed.':'ارفع الصور من جهازك — بدون روابط.','No completed projects yet.':'لا توجد مشاريع مكتملة بعد.','Finish an in-progress project and it will appear here.':'أنهِ مشروعًا قيد الإنجاز وسيظهر هنا.','No in-progress projects.':'لا توجد مشاريع قيد الإنجاز.',
+      'Auto-translation (EN / FR)':'الترجمة التلقائية (الإنجليزية / الفرنسية)','Retranslate':'إعادة الترجمة','Translating...':'جارٍ الترجمة...','Translation done':'تمت الترجمة ✓','Translation failed — Arabic will be shown to visitors.':'تعذرت الترجمة — سيظهر النص العربي للزوار.','Nothing new to translate.':'لا جديد للترجمة.','English translation':'الترجمة الإنجليزية','French translation':'الترجمة الفرنسية','Manual edits here are kept — retranslating overwrites them.':'تعديلاتك اليدوية هنا محفوظة — «إعادة الترجمة» تستبدلها.','In-progress project: hidden from the public site. The client follows it via the secret tracking link.':'مشروع قيد الإنجاز: مخفي عن الموقع العام. العميل يتابعه عبر رابط التتبع السري.','Completed project':'مشروع مكتمل','Upload images from your device — no URLs needed.':'ارفع الصور من جهازك — بدون روابط.','No completed projects yet.':'لا توجد مشاريع مكتملة بعد.','Finish an in-progress project and it will appear here.':'أنهِ مشروعًا قيد الإنجاز وسيظهر هنا.','No in-progress projects.':'لا توجد مشاريع قيد الإنجاز.',
       'Write each project once in Arabic — EN/FR translations are added automatically. In-progress projects never appear on the public site.'
-        :'اكتب كل مشروع مرة واحدة بالعربية — تُضاف ترجمات EN/FR تلقائيًا. المشاريع قيد الإنجاز لا تظهر أبدًا في الموقع العام.',
-    },
-    fr: {
-      'Dashboard':'Tableau de bord','Settings':'Paramètres','Projects':'Projets','UI Designs':'Designs UI','Services':'Services','Technologies':'Technologies','Experience':'Expérience','Messages':'Messages','Site Content':'Contenu du site','Media Library':'Médiathèque','Finance':'Finance','View site':'Voir le site','Logout':'Se déconnecter','Admin Dashboard':'Administration','Admin':'Administration',
-      'Sign in':'Se connecter','Email':'E-mail','Password':'Mot de passe',
-      'Data controls':'Données','Export all (JSON)':'Exporter tout (JSON)','Import (JSON)':'Importer (JSON)','Reset preview to defaults':'Réinitialiser l’aperçu','Quick notes':'Notes rapides',
-      'Edit':'Modifier','Delete':'Supprimer','Save':'Enregistrer','Save changes':'Enregistrer','Cancel':'Annuler','Add project':'Ajouter un projet','Edit project':'Modifier le projet','Create project':'Créer le projet','Published':'Publié','Hidden':'Masqué','Featured':'À la une','Yes':'Oui','No':'Non','Loading...':'Chargement...','Loading files...':'Chargement des fichiers...',
-      'Finance defaults':'Finance par défaut','Default currency':'Devise par défaut','Invoice prefix':'Préfixe facture',
-      'Overview':'Aperçu','Invoices':'Factures','Payments':'Paiements','Total income':'Revenu total','Income this month':'Revenu du mois','Outstanding (unpaid)':'Impayés','Active project budgets':'Budgets actifs','Income — last 6 months':'Revenus — 6 derniers mois','Unpaid invoices':'Factures impayées','View invoices':'Voir les factures','Recent payments':'Paiements récents','+ New invoice':'+ Nouvelle facture','+ Record payment':'+ Enregistrer un paiement','Record payment':'Enregistrer un paiement',
-      'All statuses':'Tous les statuts','Draft':'Brouillon','Sent':'Envoyée','Partially paid':'Partiellement payée','Paid':'Payée','Overdue':'En retard','Cancelled':'Annulée','Number':'Numéro','Client':'Client','Project':'Projet','Total':'Total','Remaining':'Restant','Status':'Statut','Due':'Échéance','Actions':'Actions','Date':'Date','Method':'Méthode','Amount':'Montant','Reference':'Référence','Print':'Imprimer','Client link':'Lien client','Invoice':'Facture','Payment':'Paiement',
-      'Client & finance':'Client & finance','Client name':'Nom du client','Client email':'E-mail client','Client phone':'Téléphone client','Company':'Société','Budget':'Budget','Currency':'Devise','Progress':'Progression','Preview URL':'URL d’aperçu','Start date':'Début','Deadline':'Échéance','Internal notes (admin only)':'Notes internes (admin)','Milestones':'Étapes','Add milestone':'Ajouter une étape','Done':'Terminé',
-      'Inquiry':'Demande','Quoted':'Devis envoyé','Deposit paid':'Acompte reçu','In progress':'En cours','Delivered':'Livré','Completed':'Terminé','On hold':'En pause','Cancelled':'Annulé',
-      'Search projects...':'Rechercher un projet...','Search designs...':'Rechercher...','Search services...':'Rechercher un service...','Search technologies...':'Rechercher...','Search experience...':'Rechercher...','Search messages...':'Rechercher un message...','Search number / client / project...':'Rechercher numéro / client / projet...','Search client / invoice / method...':'Rechercher client / facture / méthode...',
-      'No projects yet.':'Aucun projet pour le moment.','No invoices yet.':'Aucune facture pour le moment.','No payments yet.':'Aucun paiement pour le moment.',
-      'Subtotal':'Sous-total','Qty':'Qté','Price':'Prix','Description':'Désignation','Tax':'Taxe','Edit invoice':'Modifier la facture','New invoice':'Nouvelle facture','Edit payment':'Modifier le paiement','Record payment':'Enregistrer un paiement','Add item':'Ajouter une ligne','Items':'Lignes','Notes':'Notes',
-      'Generate client link':'Générer le lien client','Revoke link':'Révoquer le lien','Copy link':'Copier le lien','Open tracking page':'Ouvrir le suivi',
-      'Daily work':'Travail quotidien','Website':'Site web','System':'Système','Quick actions':'Actions rapides','Active projects':'Projets actifs','New messages':'Nouveaux messages','View all':'Tout voir','All work statuses':'Tous les statuts de travail','Open':'Ouvrir','Preview':'Aperçu','Preview only':'Aperçu uniquement','View':'Voir','+ New project':'+ Nouveau projet','WhatsApp number missing':'Numéro WhatsApp manquant','Open settings':'Ouvrir les paramètres','Site content is not in the database yet':'Le contenu du site n’est pas encore dans la base','Import current site content':'Importer le contenu actuel du site','No active projects. Create one with + New project.':'Aucun projet actif. Créez-en un avec + Nouveau projet.','No unread messages.':'Aucun nouveau message.','No unpaid invoices.':'Aucune facture impayée.','Progress saved.':'Progression enregistrée.','Status updated.':'Statut mis à jour.','Site content imported':'Contenu du site importé','Import partly failed.':'Import partiel échoué — vérifiez les permissions.','Preview only — import the current site content into the database first, then you can edit.':'Aperçu uniquement — importez d’abord le contenu actuel du site dans la base de données.','Saving...':'Enregistrement…','Saved':'Enregistré','Unsaved changes':'Modifications non enregistrées','Auto-saved':'Enregistré automatiquement','Save failed — retry':'Échec — réessayer','All changes are saved automatically.':'Toutes les modifications sont enregistrées automatiquement.','Reset':'Réinitialiser','All visibility':'Toutes les visibilités','All categories':'Toutes les catégories','Search title / slug / client...':'Rechercher titre / slug / client...','Select all visible':'Tout sélectionner (visibles)','More':'Plus','Order':'Ordre','Identity & branding':'Identité & marque','Contact & social':'Contact & réseaux','Finance defaults':'Paramètres financiers','About / bio':'À propos / bio','Save now':'Enregistrer','Close':'Fermer','Type':'Type','Required field missing.':'Champ obligatoire manquant.','Client name or project is required.':'Le nom du client ou le projet est requis.','Update progress':'Mettre à jour',
-      'Title is required (at least one language).':'Le titre est requis (au moins une langue).','Name is required.':'Le nom est requis.','Invoice number is required.':'Le numéro de facture est requis.','Select an invoice.':'Sélectionnez une facture.','Amount must be greater than zero.':'Le montant doit être supérieur à zéro.',
-      'Type a project title to create and save it automatically.':'Saisissez un titre de projet pour le créer et l’enregistrer automatiquement.','Type a service title to create and save it automatically.':'Saisissez un titre de service pour le créer et l’enregistrer automatiquement.','Type a technology name to create and save it automatically.':'Saisissez un nom de technologie pour le créer et l’enregistrer automatiquement.','Type an experience title to create and save it automatically.':'Saisissez un titre d’expérience pour le créer et l’enregistrer automatiquement.','Type a design title to create and save it automatically.':'Saisissez un titre de design pour le créer et l’enregistrer automatiquement.','Enter a client name or pick a project to create and save the invoice automatically.':'Saisissez un client ou choisissez un projet pour créer et enregistrer la facture automatiquement.','Select an invoice and enter an amount to record the payment automatically.':'Sélectionnez une facture et saisissez un montant pour enregistrer le paiement automatiquement.',
-      'Move up':'Monter','Move down':'Descendre','Order updated.':'Ordre mis à jour.','selected':'sélectionné(s)','Try clearing the search or filters.':'Essayez de vider la recherche ou les filtres.','Click "+ Add project" to create your first project.':'Cliquez sur « + Ajouter un projet » pour créer votre premier projet.','No projects match your search/filter.':'Aucun projet ne correspond à la recherche ou au filtre.',
-      'Ongoing':'En cours','Finished':'Terminés','Ongoing projects':'Projets en cours','Completed projects':'Projets terminés','Not shown on the site':'Non visible sur le site','Published on the site':'Publié sur le site','Unpublished':'Non publié','Finish project':'Terminer le projet','Finish selected':'Terminer la sélection','Publish selected':'Publier la sélection','Unpublish selected':'Dépublier la sélection','Publish to site':'Publier sur le site','Unpublish':'Dépublier','Return to in progress':'Remettre en cours',
-      'Finish the selected project(s)? They will move to Completed and stay hidden until you publish them.':'Terminer les projets sélectionnés ? Ils passeront dans « Terminés » et resteront masqués jusqu’à publication.','Publish this project to the public site?':'Publier ce projet sur le site public ?','Unpublish this project? Visitors will not see it anymore.':'Dépublier ce projet ? Les visiteurs ne le verront plus.','Return this project to in-progress? It will be hidden from the public site.':'Remettre ce projet en cours ? Il sera masqué du site public.','Finish this project? It moves to Completed with progress 100% and stays hidden until you publish it.':'Terminer ce projet ? Il passera dans « Terminés » à 100 % et restera masqué jusqu’à publication.',
-      'Project completed and moved to Completed.':'Projet terminé et déplacé dans « Terminés ».','Project returned to in-progress.':'Projet remis en cours.','Project published.':'Projet publié.','Project unpublished.':'Projet dépublié.','Selected projects updated.':'Projets sélectionnés mis à jour.','Only completed projects can be published.':'Seuls les projets terminés peuvent être publiés.',
-      'Database upgrade required':'Mise à jour de la base requise','Copy SQL':'Copier le SQL','SQL copied — paste it in Supabase SQL Editor and run it.':'SQL copié — collez-le dans Supabase SQL Editor et exécutez.','Run supabase/upgrade-projects.sql in the Supabase SQL Editor to enable the in-progress/completed separation and device uploads storage policies.':'Exécutez supabase/upgrade-projects.sql dans Supabase SQL Editor pour activer la séparation en cours/terminés et les règles de stockage.',
-      'Cover image':'Image de couverture','Gallery images':'Galerie d’images','Design image':'Image du design','Choose image':'Choisir une image','Choose images':'Choisir des images','Remove':'Retirer','Replace':'Remplacer','Uploading...':'Téléversement...','Image uploaded.':'Image téléversée.','Files must be images (JPG/PNG/WebP/GIF/SVG).':'Les fichiers doivent être des images (JPG/PNG/WebP/GIF/SVG).','Image is too large (max 8MB).':'Image trop volumineuse (max 8 Mo).','No image yet':'Aucune image',
-      'Title (Arabic)':'Titre (arabe)','Short description (Arabic)':'Description courte (arabe)','Full description (Arabic)':'Description complète (arabe)','Problem (Arabic)':'Problème (arabe)','Solution (Arabic)':'Solution (arabe)','My role (Arabic)':'Mon rôle (arabe)','Result / outcome (Arabic)':'Résultat (arabe)','Features — one per line (Arabic)':'Fonctionnalités — une par ligne (arabe)','Write once in Arabic — the site translates to EN/FR automatically.':'Écrivez une fois en arabe — le site traduit automatiquement en EN/FR.','Arabic title is required.':'Le titre arabe est requis.','Type an Arabic project title to create and save it automatically.':'Saisissez un titre arabe pour créer et enregistrer automatiquement.',
-      'Auto-translation (EN / FR)':'Traduction automatique (EN / FR)','Retranslate':'Retraduire','Translating...':'Traduction...','Translation done':'Traduction terminée ✓','Translation failed — Arabic will be shown to visitors.':'Échec de la traduction — l’arabe sera affiché aux visiteurs.','Nothing new to translate.':'Rien de nouveau à traduire.','English translation':'Traduction anglaise','French translation':'Traduction française','Manual edits here are kept — retranslating overwrites them.':'Vos modifications manuelles sont conservées — « Retraduire » les remplace.','In-progress project: hidden from the public site. The client follows it via the secret tracking link.':'Projet en cours : masqué du site public. Le client le suit via le lien secret.','Completed project':'Projet terminé','Upload images from your device — no URLs needed.':'Téléversez des images depuis votre appareil — sans URL.','No completed projects yet.':'Aucun projet terminé pour le moment.','Finish an in-progress project and it will appear here.':'Terminez un projet en cours et il apparaîtra ici.','No in-progress projects.':'Aucun projet en cours.',
-      'Write each project once in Arabic — EN/FR translations are added automatically. In-progress projects never appear on the public site.'
-        :'Écrivez chaque projet une fois en arabe — les traductions EN/FR sont ajoutées automatiquement. Les projets en cours n’apparaissent jamais sur le site public.',
+         :'اكتب كل مشروع مرة واحدة بالعربية — تُضاف الترجمات الإنجليزية والفرنسية تلقائيًا. المشاريع قيد الإنجاز لا تظهر أبدًا في الموقع العام.',
+      'Confirm':'تأكيد','Confirm delete':'تأكيد الحذف','Delete project':'حذف المشروع','Delete file':'حذف الملف','Delete invoice':'حذف الفاتورة','Delete payment':'حذف الدفعة','Import':'استيراد','Reset view':'إعادة تعيين العرض','Edit service':'تعديل خدمة','Add service':'إضافة خدمة','Edit technology':'تعديل تقنية','Add technology':'إضافة تقنية','Edit experience':'تعديل محطة خبرة','Add experience':'إضافة محطة خبرة','Edit design':'تعديل تصميم','Add design':'إضافة تصميم','Message':'رسالة','Client tracking link':'رابط متابعة العميل','Create invoice':'إنشاء فاتورة','Nothing urgent today.':'لا شيء عاجل اليوم.','Refreshed.':'تم التحديث.',
+      'Some fields were NOT saved because database columns are missing':'لم تُحفظ بعض الحقول لأن أعمدة قاعدة البيانات ناقصة','Run the latest Supabase migration, then save again.':'نفّذ أحدث تحديث لقاعدة البيانات ثم احفظ من جديد.','Supabase is not configured. Set js/config.js first.':'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.','Sign in required. Please sign in again to create or edit invoices.':'يلزم تسجيل الدخول. سجّل الدخول من جديد لإنشاء الفواتير أو تعديلها.',
+      'In-progress project':'مشروع قيد الإنجاز','Essential Info (Client Tracking)':'المعلومات الأساسية (متابعة العميل)','Showcase mockup style':'نمط نموذج العرض','Auto (from project type)':'تلقائي (حسب نوع المشروع)','3-phone coverflow (like reference)':'ثلاثة هواتف متدفقة','Single phone':'هاتف واحد','Laptop / browser frame':'إطار حاسوب محمول / متصفح','Dual laptop':'حاسوبان محمولان','Matches the reference showcase motion/layout while keeping Red1 identity.':'يطابق حركة العرض وتخطيطه مع الحفاظ على هوية Red1.','Client & Finance':'العميل والمالية','Publishing Details (shown on public site)':'تفاصيل النشر (تظهر في الموقع العام)','Select technologies used in this project':'اختر التقنيات المستخدمة في هذا المشروع','Project Builder — Mockup Settings, Case Study Sections, Gallery & Links':'منشئ المشروع — إعدادات النموذج وأقسام دراسة الحالة والمعرض والروابط','Published on site':'منشور في الموقع','Project type is required.':'نوع المشروع مطلوب.','Category is required.':'التصنيف مطلوب.',
+      'Bank transfer':'تحويل بنكي','Cash':'نقدًا','Card':'بطاقة','Other':'أخرى','All languages':'كل اللغات','English':'الإنجليزية','Français':'الفرنسية','Web':'موقع','Mobile':'تطبيق جوال','Software':'برمجيات','Automation':'أتمتة وبوتات','Desktop':'سطح المكتب','Live':'متاح الآن','In Development':'قيد التطوير','Prototype':'نموذج أولي','MVP':'منتج أولي قابل للاستخدام','Full Project':'مشروع كامل','Untitled':'بدون عنوان','Copy URL':'نسخ الرابط','Copied!':'تم النسخ!','Mark read':'تعليم كمقروءة','Mark unread':'تعليم كغير مقروءة','Mark as read':'تعليم كمقروءة','Copy reply template':'نسخ قالب الرد','Create project':'إنشاء مشروع',
     },
   };
   const VIEW_TITLES = {
-    en: { dashboard:['Dashboard','Manage your portfolio content.'], settings:['Settings','Profile, branding, contact links, and about content.'], projects:['Projects','Create and manage portfolio projects.'], designs:['UI Designs','Manage UI/UX design shots shown on the Designs page.'], services:['Services','Manage the services you offer.'], technologies:['Technologies','Manage your tools and tech stack.'], experience:['Experience','Manage your journey timeline.'], messages:['Messages','Messages sent from the contact form.'], content:['Site Content','Edit hero, studio and about blocks stored in site_content.'], media:['Media Library','Manage files in Supabase Storage (portfolio bucket).'], finance:['Finance','Income, invoices, payments and client tracking links.'] },
-    ar: { dashboard:['لوحة التحكم','أدر محتوى موقعك من مكان واحد.'], settings:['الإعدادات','الملف الشخصي والهوية وروابط التواصل ومحتوى «حول».'], projects:['المشاريع','أنشئ وأدر مشاريع معرض أعمالك والعملاء المرتبطين بها.'], designs:['التصاميم','أدر لقطات التصميم المعروضة في صفحة التصاميم.'], services:['الخدمات','أدر الخدمات التي تقدمها.'], technologies:['التقنيات','أدر أدواتك وتقنياتك.'], experience:['الخبرة','أدر خطك الزمني المهني.'], messages:['الرسائل','الرسائل المرسلة من نموذج التواصل.'], content:['محتوى الموقع','حرّر كتل hero و studio و about المخزنة في site_content.'], media:['مكتبة الوسائط','أدر الملفات في Supabase Storage (حزمة portfolio).'], finance:['المالية','المدخول والفواتير والمدفوعات وروابط متابعة العملاء.'] },
-    fr: { dashboard:['Tableau de bord','Gérez le contenu de votre portfolio.'], settings:['Paramètres','Profil, marque, liens et contenu « À propos ».'], projects:['Projets','Créez et gérez vos projets et clients.'], designs:['Designs UI','Gérez les designs affichés sur la page Designs.'], services:['Services','Gérez vos services.'], technologies:['Technologies','Gérez vos outils.'], experience:['Expérience','Gérez votre parcours.'], messages:['Messages','Messages du formulaire de contact.'], content:['Contenu du site','Modifiez hero, studio et about dans site_content.'], media:['Médiathèque','Gérez les fichiers Supabase Storage.'], finance:['Finance','Revenus, factures, paiements et liens de suivi client.'] },
+    ar: { dashboard:['الرئيسية','كل عملك اليومي في مكان واحد.'], settings:['الإعدادات','الملف الشخصي والهوية وروابط التواصل والنبذة التعريفية.'], projects:['المشاريع','أنشئ وأدر مشاريعك وعملاءك وروابط المتابعة.'], designs:['التصاميم','أدر لقطات التصميم المعروضة في صفحة التصاميم.'], services:['الخدمات','أدر الخدمات التي تقدمها.'], technologies:['التقنيات','أدر أدواتك وتقنياتك.'], experience:['الخبرة','أدر محطات مسيرتك المهنية.'], messages:['الرسائل','الرسائل المرسلة من نموذج التواصل.'], content:['محتوى الصفحات','حرّر نصوص الواجهة والاستوديو وصفحة «من أنا».'], media:['مكتبة الوسائط','أدر الصور والملفات المرفوعة.'], finance:['المالية','المدخول والفواتير والمدفوعات ورسائل العملاء والتسليم.'] },
   };
-  function tUI(en) { const d = UI_TEXT[state.adminLang] || {}; return d[en] !== undefined ? d[en] : en; }
+  const PROPER_NOUNS = new Set(['Red1 Studio','GitHub','LinkedIn','Facebook','Instagram','WhatsApp','Figma','Behance','YouTube','Vimeo','PayPal','Wise','Supabase','JSON','PDF','MVP','SaaS','DZD','USD','EUR','GBP']);
+  function tUI(text) {
+    const raw = String(text ?? '');
+    if (!raw) return raw;
+    if (/[\u0600-\u06FF]/.test(raw)) return raw;
+    const dict = UI_TEXT.ar || {};
+    if (dict[raw] !== undefined) return dict[raw];
+    if (PROPER_NOUNS.has(raw.trim())) return raw;
+    console.warn('نص واجهة غير مترجم:', raw);
+    return '—';
+  }
+  function localizeMessage(msg) {
+    let text = String(msg ?? '');
+    if (!text) return text;
+    const dict = UI_TEXT.ar || {};
+    if (dict[text] !== undefined) return dict[text];
+    const rules = [
+      [/^Failed:?\s*/i, 'فشل الإجراء. '],
+      [/^Save failed:?\s*/i, 'فشل الحفظ. '],
+      [/^Delete failed:?\s*/i, 'فشل الحذف. '],
+      [/^Upload failed:?\s*/i, 'فشل الرفع. '],
+      [/^Copy failed:?\s*/i, 'فشل النسخ. '],
+      [/^Refresh failed:?\s*/i, 'فشل التحديث. '],
+      [/^Reorder failed:?\s*/i, 'فشلت إعادة الترتيب. '],
+      [/^Bulk action failed:?\s*/i, 'فشل الإجراء الجماعي. '],
+      [/^Export failed:?\s*/i, 'فشل التصدير. '],
+      [/^Import failed:?\s*/i, 'فشل الاستيراد. '],
+      [/^Generation failed:?\s*/i, 'فشل توليد الرابط. '],
+      [/^Revoke failed:?\s*/i, 'فشل إلغاء الرابط. '],
+      [/^Failed to open invoice:?\s*/i, 'تعذّر فتح الفاتورة. '],
+    ];
+    let prefix = '';
+    for (const [re, ar] of rules) { if (re.test(text)) { prefix = ar; text = text.replace(re, ''); break; } }
+    if (dict[text] !== undefined) return prefix + dict[text];
+    if (/[\u0600-\u06FF]/.test(text) && !/[A-Za-z]{4,}/.test(text.replace(/Red1 Studio|GitHub|WhatsApp|Supabase|JSON|PDF/g, ''))) return prefix + text;
+    const lower = text.toLowerCase();
+    const known = [
+      [/invalid login credentials|invalid email or password/, 'بيانات الدخول غير صحيحة. تحقق من البريد الإلكتروني وكلمة المرور.'],
+      [/email not confirmed/, 'لم يتم تأكيد البريد الإلكتروني بعد.'],
+      [/user not found/, 'لم يتم العثور على هذا المستخدم.'],
+      [/jwt|session.*expired|refresh token/, 'انتهت جلسة الدخول. سجّل الدخول من جديد.'],
+      [/permission denied|row-level security|rls|not authorized|unauthorized|forbidden/, 'لا تملك صلاحية تنفيذ هذا الإجراء. تحقق من حساب الإدارة وسياسات الأمان.'],
+      [/duplicate key|already exists|unique constraint/, 'هذا العنصر موجود مسبقًا. غيّر القيمة المكررة ثم حاول من جديد.'],
+      [/foreign key|violates.*constraint/, 'تعذّر الحفظ لارتباط البيانات بعنصر آخر. راجع الحقول المرتبطة.'],
+      [/could not find.*column|column.*does not exist|schema cache/, 'ينقص عمود في قاعدة البيانات. نفّذ أحدث تحديث لقاعدة البيانات ثم حاول من جديد.'],
+      [/relation.*does not exist|table.*does not exist/, 'ينقص جدول في قاعدة البيانات. نفّذ ملفات التحديث بالترتيب ثم حاول من جديد.'],
+      [/network|fetch failed|failed to fetch|offline|timeout/, 'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول من جديد.'],
+      [/payload too large|file.*too large|exceeded.*size/, 'حجم الملف كبير جدًا. اختر ملفًا أصغر.'],
+      [/mime type|invalid file|unsupported.*type/, 'نوع الملف غير مدعوم. اختر ملفًا آخر.'],
+      [/storage.*not found|bucket not found/, 'مساحة التخزين غير موجودة. نفّذ تحديث قاعدة البيانات أولًا.'],
+      [/supabase is not configured/, 'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.'],
+      [/insert did not return/, 'لم يُرجع الخادم العنصر الجديد. حاول من جديد.'],
+      [/you must sign in/, 'يجب تسجيل الدخول كمدير قبل الإنشاء أو التعديل.'],
+    ];
+    for (const [re, ar] of known) if (re.test(lower)) return prefix + ar;
+    if (/[A-Za-z]{3,}/.test(text)) return prefix + 'حدث خطأ غير متوقع. حاول مرة أخرى، وإذا تكرر الخطأ راجع إعدادات قاعدة البيانات.';
+    return prefix + text;
+  }
   function translateStatic(root) {
     const scope = root || document.body; if (!scope || !scope.querySelectorAll) return;
-    const dict = UI_TEXT[state.adminLang] || {};
-    // If the element already holds text produced by tUI() in the current
-    // language, never capture it as the English source (that would make
-    // switching back to English restore the wrong language later).
-    const translated = state.adminLang === 'en' ? null : new Set(Object.values(dict));
+    const dict = UI_TEXT.ar || {};
     scope.querySelectorAll('*').forEach(el => {
-      if (el.children.length === 0) {
-        const raw = el.textContent;
-        if (raw && raw.trim()) {
-          if (el.dataset.enText === undefined) {
-            if (!translated || !translated.has(raw.trim())) el.dataset.enText = raw;
-          }
-          if (el.dataset.enText !== undefined) {
-            const en = el.dataset.enText.trim();
-            if (state.adminLang === 'en') el.textContent = el.dataset.enText;
-            else if (dict[en] !== undefined) el.textContent = dict[en];
-          }
-        }
+      if (el.children.length === 0 && el.textContent && dict[el.textContent.trim()] !== undefined) {
+        el.textContent = dict[el.textContent.trim()];
       }
-      if ('placeholder' in el && el.placeholder) {
-        if (el.dataset.enPh === undefined) el.dataset.enPh = el.placeholder;
-        const en = el.dataset.enPh.trim();
-        if (state.adminLang === 'en') el.placeholder = el.dataset.enPh;
-        else if (dict[en] !== undefined) el.placeholder = dict[en];
-      }
+      ['placeholder','aria-label','title','alt'].forEach(attr => {
+        const v = el.getAttribute && el.getAttribute(attr);
+        if (v && dict[v.trim()] !== undefined) el.setAttribute(attr, dict[v.trim()]);
+      });
     });
   }
   function refreshViewTitle() {
-    const pack = (VIEW_TITLES[state.adminLang] || VIEW_TITLES.en)[state.currentView] || (VIEW_TITLES[state.adminLang] || VIEW_TITLES.en).dashboard;
+    const pack = VIEW_TITLES.ar[state.currentView] || VIEW_TITLES.ar.dashboard;
     const vt = document.getElementById('viewTitle'), vs = document.getElementById('viewSubtitle');
     if (vt) vt.textContent = pack[0];
     if (vs) vs.textContent = pack[1];
     return pack;
   }
   function applyAdminLang(lang, rerender = true) {
-    if (!['ar','en','fr'].includes(lang)) lang = 'ar';
-    state.adminLang = lang;
-    try { localStorage.setItem('r1_admin_lang', lang); } catch {}
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    const sel = document.getElementById('adminLangSel'); if (sel) sel.value = lang;
+    state.adminLang = 'ar';
+    try { localStorage.setItem('r1_admin_lang', 'ar'); } catch {}
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
     refreshViewTitle();
     if (rerender && typeof renderProjects === 'function') {
       try { renderProjects(); } catch {}
@@ -242,15 +255,20 @@
       setSaveIndicator(saveInd.dataset.state, saveInd.dataset.state === 'error' ? lastFailedSave ? new Error(saveInd.title) : null : undefined);
     }
   }
+  function currencyLabel(code) {
+    return ({ DZD: 'دينار جزائري (DZD)', USD: 'دولار أمريكي (USD)', EUR: 'يورو (EUR)', GBP: 'جنيه إسترليني (GBP)' })[code] || code || '';
+  }
+  function currencyOptionsHtml(selected) {
+    return ['DZD','USD','EUR','GBP'].map(c => `<option value="${c}" ${selected === c ? 'selected' : ''}>${esc(currencyLabel(c))}</option>`).join('');
+  }
   function fmtMoney(amount, currency) {
     const cur = currency || (state.settings && state.settings.default_currency) || 'DZD';
-    const locale = state.adminLang === 'ar' ? 'ar-DZ' : state.adminLang === 'fr' ? 'fr-FR' : 'en-US';
-    try { return new Intl.NumberFormat(locale, { style:'currency', currency: cur, maximumFractionDigits: 2 }).format(Number(amount || 0)); }
-    catch { return `${Number(amount || 0).toFixed(2)} ${cur}`; }
+    try { return new Intl.NumberFormat('ar-DZ', { style:'currency', currency: cur, maximumFractionDigits: 2 }).format(Number(amount || 0)); }
+    catch { return `${Number(amount || 0).toLocaleString('ar-DZ')} ${currencyLabel(cur)}`; }
   }
   function fmtDateOnly(d) {
-    if (!d) return '-';
-    try { return new Date(d).toLocaleDateString(state.adminLang === 'ar' ? 'ar-DZ' : state.adminLang === 'fr' ? 'fr-FR' : 'en-US'); } catch { return String(d); }
+    if (!d) return '—';
+    try { return new Date(d).toLocaleDateString('ar-DZ', { year:'numeric', month:'long', day:'numeric' }); } catch { return '—'; }
   }
   function todayISO() { return new Date().toISOString().slice(0,10); }
 
@@ -269,14 +287,15 @@
   // ---------- UI helpers ----------
   function showGlobalStatus(type, msg) {
     globalStatus.className = 'form-status show ' + (type || '');
-    globalStatus.textContent = msg;
-    if (type === 'success') setTimeout(() => { if (globalStatus.textContent === msg) globalStatus.className = 'form-status'; }, 3500);
+    const localized = localizeMessage(msg);
+    globalStatus.textContent = localized;
+    if (type === 'success') setTimeout(() => { if (globalStatus.textContent === localized) globalStatus.className = 'form-status'; }, 3500);
   }
   function clearGlobalStatus() { globalStatus.className = 'form-status'; globalStatus.textContent = ''; }
 
   function showLoginStatus(type, msg) {
     loginStatus.className = 'form-status show ' + (type || '');
-    loginStatus.textContent = msg;
+    loginStatus.textContent = localizeMessage(msg);
   }
 
   // ---------- Auto-save engine (changes are saved without pressing Save) ----------
@@ -288,15 +307,13 @@
   const saveInd = document.getElementById('saveIndicator');
   const saveIndText = document.getElementById('saveIndicatorText');
   function saveTimeLabel(d) {
-    try { return d.toLocaleTimeString(state.adminLang === 'ar' ? 'ar-DZ' : state.adminLang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); }
+    try { return d.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' }); }
     catch { return ''; }
   }
   function setSaveIndicator(kind, detail) {
     if (!saveInd || !saveIndText) return;
     const labels = { pending: tUI('Unsaved changes'), saving: tUI('Saving...'), saved: tUI('Saved'), error: tUI('Save failed — retry') };
-    const enLabels = { pending: 'Unsaved changes', saving: 'Saving...', saved: 'Saved', error: 'Save failed — retry' };
-    saveInd.dataset.state = kind;
-    saveIndText.dataset.enText = enLabels[kind] || '';
+        saveInd.dataset.state = kind;
     saveIndText.textContent = labels[kind] || '';
     if (kind === 'saved') {
       const when = detail instanceof Date ? detail : new Date();
@@ -383,10 +400,10 @@
       const s = statusId ? document.getElementById(statusId) : null;
       if (!s) return;
       s.className = 'form-status show' + (kind ? ' ' + kind : '');
-      s.textContent = msg || '';
+      s.textContent = localizeMessage(msg || '');
     };
     const write = async (payload) => {
-      if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+      if (!canWrite()) throw new Error('لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.');
       if (isPreviewTable(table)) throw new Error(tUI('Preview only — import the current site content into the database first, then you can edit.'));
       if (recordId) {
         const res = await DB.update(table, recordId, payload);
@@ -395,10 +412,10 @@
         const res = await DB.insert(table, payload);
         const row = Array.isArray(res) ? res[0] : res;
         if (row && row.id) recordId = row.id;
-        else if (!row) throw new Error('Insert did not return the new row id.');
+        else if (!row) throw new Error('لم يُرجع الخادم العنصر الجديد. حاول من جديد.');
         if (onCreated) { try { onCreated(recordId); } catch (e) { console.warn(e); } }
         const footBtn = modalFoot ? modalFoot.querySelector('.btn-primary') : null;
-        if (footBtn) { footBtn.dataset.enText = 'Save now'; footBtn.textContent = tUI('Save now'); }
+        if (footBtn) { footBtn.textContent = tUI('Save now'); }
       }
       if (reload) { try { await reload(); } catch (e) { console.warn(e); } }
       if (afterSave) { try { await afterSave(payload, recordId); } catch (e) { console.warn(e); } }
@@ -415,8 +432,8 @@
       }
     };
     const onChange = () => {
-      if (!state.user) { setStatus('error', 'You must sign in as admin before creating or editing records.'); return; }
-      if (!canWrite()) { setStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
+      if (!state.user) { setStatus('error', 'يجب تسجيل الدخول كمدير قبل الإنشاء أو التعديل.'); return; }
+      if (!canWrite()) { setStatus('error', 'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.'); return; }
       if (isPreviewTable(table)) { setStatus('error', tUI('Preview only — import the current site content into the database first, then you can edit.')); return; }
       if (!recordId && minimum && !minimum()) {
         pending = null;
@@ -490,7 +507,7 @@
       const wrap = document.createElement('div');
       wrap.className = 'stacked-dialog show';
       wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
-      wrap.innerHTML = `<div class="stacked-dialog-backdrop"></div><div class="stacked-dialog-panel"><div class="modal-head"><h3>${esc(tUI(title))}</h3><button type="button" class="icon-btn" data-sd-cancel aria-label="Close">×</button></div><div class="modal-body">${bodyHTML}</div><div class="modal-foot"><button type="button" class="btn btn-outline" data-sd-cancel>${esc(tUI(cancelLabel || 'Cancel'))}</button><button type="button" class="btn btn-primary" data-sd-ok style="${danger ? 'background:#dc2626;border-color:#dc2626;' : ''}">${esc(tUI(okLabel || 'Confirm'))}</button></div></div>`;
+      wrap.innerHTML = `<div class="stacked-dialog-backdrop"></div><div class="stacked-dialog-panel"><div class="modal-head"><h3>${esc(tUI(title))}</h3><button type="button" class="icon-btn" data-sd-cancel aria-label="إغلاق">×</button></div><div class="modal-body">${bodyHTML}</div><div class="modal-foot"><button type="button" class="btn btn-outline" data-sd-cancel>${esc(tUI(cancelLabel || 'إلغاء'))}</button><button type="button" class="btn btn-primary" data-sd-ok style="${danger ? 'background:#dc2626;border-color:#dc2626;' : ''}">${esc(tUI(okLabel || 'Confirm'))}</button></div></div>`;
       document.body.appendChild(wrap);
       const prevFocus = document.activeElement;
       const done = (v) => { wrap.remove(); document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); resolve(v); };
@@ -505,7 +522,7 @@
     });
   }
   function confirmDialog(message, dangerLabel) {
-    return stackedDialog({ title: 'Confirm', bodyHTML: `<div class="confirm-body">${esc(message)}</div>`, okLabel: dangerLabel || 'Confirm', danger: !!dangerLabel });
+    return stackedDialog({ title: 'تأكيد', bodyHTML: `<div class="confirm-body">${esc(message)}</div>`, okLabel: dangerLabel || 'تأكيد', danger: !!dangerLabel });
   }
   function promptDialog(message, title) {
     return stackedDialog({ title: title || 'إدخال نص', bodyHTML: `<div class="field"><label>${esc(message)}</label><textarea class="textarea" id="promptInput" rows="4" dir="rtl"></textarea></div>`, okLabel: 'إرسال', cancelLabel: 'إلغاء', prompt: true });
@@ -536,7 +553,7 @@
     if (!body.querySelector('[data-lang-field]')) return;
     const tabs = document.createElement('div');
     tabs.className = 'lang-tabs';
-    tabs.innerHTML = `<button type="button" data-ltab="all" class="active">All languages</button><button type="button" data-ltab="en">English</button><button type="button" data-ltab="fr">Français</button><button type="button" data-ltab="ar">العربية</button>`;
+    tabs.innerHTML = `<button type="button" data-ltab="all" class="active">كل اللغات</button><button type="button" data-ltab="ar">العربية</button><button type="button" data-ltab="en">الإنجليزية</button><button type="button" data-ltab="fr">الفرنسية</button>`;
     body.prepend(tabs);
     tabs.querySelectorAll('[data-ltab]').forEach(btn => btn.addEventListener('click', () => {
       tabs.querySelectorAll('[data-ltab]').forEach(b=>b.classList.toggle('active', b===btn));
@@ -571,13 +588,13 @@
       }
       showGlobalStatus('success', tUI('Order updated.'));
       await reloadFn();
-    } catch(e){ console.error(e); showGlobalStatus('error','Reorder failed: '+(e.message||e)); }
+    } catch(e){ console.error(e); showGlobalStatus('error','فشلت إعادة الترتيب. '+(e.message||e)); }
   }
   function updateBulkBar(key, barId) {
     const bar = document.getElementById(barId); if(!bar) return;
     const n = state.selected[key].size;
     bar.classList.toggle('show', n>0);
-    const c = bar.querySelector('[data-bulk-count]'); if(c) { c.dataset.enText = n + ' selected'; c.textContent = n + ' ' + tUI('selected'); }
+    const c = bar.querySelector('[data-bulk-count]'); if(c) { c.textContent = n + ' ' + tUI('selected'); }
   }
   function bindBulk(key, table, reloadFn) {
     const map = { projects:'projectBulkBar', designs:'designBulkBar', services:'serviceBulkBar', technologies:'techBulkBar', experiences:'expBulkBar' };
@@ -587,20 +604,20 @@
       const ids = Array.from(state.selected[key].state ? [] : state.selected[key]);
       if (!ids.length) return;
       const action = btn.dataset.bulk;
-      if (action==='delete') { if (!(await confirmDialog(`Delete ${ids.length} selected item(s)? This cannot be undone.`, 'Delete'))) return; }
+      if (action==='delete') { if (!(await confirmDialog(`حذف ${ids.length} عنصر محدد؟ لا يمكن التراجع عن هذا الإجراء.`, 'حذف'))) return; }
       try {
         if (action==='delete') await DB.bulkDelete(table, ids);
         else await DB.bulkUpdate(table, ids, { published: action==='publish' });
         state.selected[key].clear();
-        showGlobalStatus('success', action==='delete' ? 'Deleted selected.' : 'Updated selected.');
+        showGlobalStatus('success', action==='delete' ? 'تم حذف العناصر المحددة.' : 'تم تحديث العناصر المحددة.');
         await reloadFn(); renderDashboard();
-      } catch(e){ console.error(e); showGlobalStatus('error','Bulk action failed: '+(e.message||e)); }
+      } catch(e){ console.error(e); showGlobalStatus('error','فشل الإجراء الجماعي. '+(e.message||e)); }
     }));
   }
 
   function fmtDate(iso) {
-    if (!iso) return '-';
-    try { return new Date(iso).toLocaleString(); } catch { return iso; }
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString('ar-DZ', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' }); } catch { return '—'; }
   }
 
   function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
@@ -811,12 +828,12 @@
 
     if (!DB.isConfigured()) {
       if (isDemoMode()) {
-        showLoginStatus('', `Local trial mode (Supabase not configured). Sign in with the temporary demo account — this login is disabled automatically once real Supabase keys are set.`);
+        showLoginStatus('', 'وضع تجريبي محلي (الاتصال بقاعدة البيانات غير مضبوط). سجّل الدخول بالحساب التجريبي المؤقت — سيُعطّل هذا الدخول تلقائيًا عند ضبط مفاتيح قاعدة البيانات الحقيقية.');
         const foot = document.getElementById('loginFoot');
-        if (foot) foot.innerHTML = `Temporary trial account:<br>Email: <code>${esc(demoCfg().DEMO_ADMIN_EMAIL)}</code><br>Password: <code>${esc(demoCfg().DEMO_ADMIN_PASSWORD)}</code><br><span style="color:#f59e0b;">Trial only: edits are saved in this browser (localStorage). Remove/change before production.</span>`;
+        if (foot) foot.innerHTML = `حساب تجريبي مؤقت:<br>البريد الإلكتروني: <code dir="ltr">${esc(demoCfg().DEMO_ADMIN_EMAIL)}</code><br>كلمة المرور: <code dir="ltr">${esc(demoCfg().DEMO_ADMIN_PASSWORD)}</code><br><span style="color:#f59e0b;">للتجربة فقط: تُحفظ التعديلات في هذا المتصفح. احذفه أو غيّره قبل الإطلاق.</span>`;
         document.getElementById('loginBtn').disabled = false;
       } else {
-        showLoginStatus('error', 'Supabase is not configured. Open js/config.js and set SUPABASE_URL and SUPABASE_ANON_KEY.');
+        showLoginStatus('error', 'لم يتم إعداد الاتصال بقاعدة البيانات. افتح ملف js/config.js واضبط رابط قاعدة البيانات والمفتاح العام.');
         document.getElementById('loginBtn').disabled = false;
       }
     }
@@ -860,7 +877,7 @@
     state.user = user;
     loginView.classList.add('hidden');
     appView.classList.remove('hidden');
-    userPill.textContent = (user.email || 'Admin') + (user.demo ? ' (trial)' : '');
+    userPill.textContent = (user.email || 'المدير') + (user.demo ? ' (تجريبي)' : '');
     await refreshAll();
   }
 
@@ -870,36 +887,36 @@
       clearGlobalStatus();
       const email = $('#loginEmail').value.trim();
       const password = $('#loginPassword').value;
-      if (!email || !password) { showLoginStatus('error', 'Enter email and password.'); return; }
+      if (!email || !password) { showLoginStatus('error', 'أدخل البريد الإلكتروني وكلمة المرور.'); return; }
       // Temporary local trial login (only when Supabase is not configured)
       if (!DB.isConfigured()) {
         if (isDemoMode() && email.toLowerCase() === String(demoCfg().DEMO_ADMIN_EMAIL).toLowerCase() && password === demoCfg().DEMO_ADMIN_PASSWORD) {
           localStorage.setItem(DEMO_KEY, demoCfg().DEMO_ADMIN_EMAIL);
-          showLoginStatus('success', 'Signed in (local trial).');
+          showLoginStatus('success', 'تم تسجيل الدخول (وضع تجريبي محلي).');
           await onAuthed({ email: demoCfg().DEMO_ADMIN_EMAIL, demo: true });
         } else {
-          showLoginStatus('error', isDemoMode() ? `Demo credentials do not match. Use ${demoCfg().DEMO_ADMIN_EMAIL} with the trial password shown below.` : 'Supabase is not configured. Set js/config.js first.');
+          showLoginStatus('error', isDemoMode() ? `بيانات الحساب التجريبي غير صحيحة. استخدم ${demoCfg().DEMO_ADMIN_EMAIL} مع كلمة المرور التجريبية الظاهرة أسفل النموذج.` : 'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.');
         }
         return;
       }
       const btn = $('#loginBtn');
-      btn.disabled = true; btn.textContent = 'Signing in...';
+      btn.disabled = true; btn.textContent = 'جارٍ تسجيل الدخول…';
       try {
         const { data, error } = await DB.signIn(email, password);
         if (error) throw error;
-        showLoginStatus('success', 'Signed in.');
+        showLoginStatus('success', 'تم تسجيل الدخول.');
         if (data && data.user) await onAuthed(data.user);
       } catch (err) {
         console.error(err);
-        showLoginStatus('error', err.message || 'Login failed. Make sure the user exists in Supabase Auth.');
+        showLoginStatus('error', err.message || 'فشل تسجيل الدخول. تأكد من وجود المستخدم في خدمة المصادقة.');
       } finally {
-        btn.disabled = false; btn.textContent = 'Sign in';
+        btn.disabled = false; btn.textContent = 'تسجيل الدخول';
       }
     });
 
     $('#logoutBtn').addEventListener('click', async () => {
       try { await flushAllPendingSaves(); } catch (e) { console.warn(e); }
-      if (lastFailedSave && !(await confirmDialog('Some changes failed to save. Sign out anyway?', 'Logout'))) return;
+      if (lastFailedSave && !(await confirmDialog('فشل حفظ بعض التغييرات. هل تريد تسجيل الخروج رغم ذلك؟', 'تسجيل الخروج'))) return;
       closeModal();
       state.lastGeneratedLink = null;
       try { localStorage.removeItem(DEMO_KEY); await DB.signOut(); } catch (e) { console.error(e); }
@@ -912,10 +929,14 @@
     $$('#sidebarNav .nav-item[data-view]').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
-    const refreshBtn = document.getElementById('refreshAdminBtn'); if (refreshBtn) refreshBtn.addEventListener('click', async () => { refreshBtn.disabled = true; try { await flushAllPendingSaves(); await refreshAll(); showGlobalStatus('success', tUI('Refreshed.')); } catch(e) { showGlobalStatus('error','Refresh failed: '+(e.message||e)); } finally { refreshBtn.disabled = false; } });
+    const refreshBtn = document.getElementById('refreshAdminBtn'); if (refreshBtn) refreshBtn.addEventListener('click', async () => { refreshBtn.disabled = true; try { await flushAllPendingSaves(); await refreshAll(); showGlobalStatus('success', tUI('Refreshed.')); } catch(e) { showGlobalStatus('error','فشل التحديث. '+(e.message||e)); } finally { refreshBtn.disabled = false; } });
     $('#mobileNavToggle').addEventListener('click', () => {
       $('.sidebar').classList.toggle('open');
     });
+    $$('[data-mobile-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.mobileView)));
+    const moreBtn = document.getElementById('mobileMoreBtn');
+    if (moreBtn) moreBtn.addEventListener('click', () => $('.sidebar').classList.add('open'));
+    bindGlobalSearch();
     // close sidebar on outside click (mobile)
     document.addEventListener('click', (e) => {
       const sb = $('.sidebar');
@@ -926,13 +947,51 @@
     });
   }
 
+  function bindGlobalSearch() {
+    const input = document.getElementById('globalSearch');
+    const box = document.getElementById('globalSearchResults');
+    if (!input || !box) return;
+    const hide = () => box.classList.add('hidden');
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2) { hide(); box.innerHTML = ''; return; }
+      const has = (...vals) => vals.some(v => String(v || '').toLowerCase().includes(q));
+      const results = [];
+      state.projects.filter(pr => has(projectTitle(pr), pr.client_name, pr.company, pr.slug)).slice(0, 5)
+        .forEach(pr => results.push({ kind: 'مشروع', label: projectTitle(pr), view: 'projects', id: pr.id, type: 'project' }));
+      state.messages.filter(m => has(m.name, m.email, m.subject, m.message)).slice(0, 4)
+        .forEach(m => results.push({ kind: 'رسالة', label: m.subject || m.name || 'رسالة', view: 'messages', id: m.id, type: 'message' }));
+      state.invoices.filter(inv => has(inv.number, inv.client_name)).slice(0, 4)
+        .forEach(inv => results.push({ kind: 'فاتورة', label: `${inv.number || ''} — ${inv.client_name || ''}`, view: 'finance', id: inv.id, type: 'invoice' }));
+      state.services.filter(sv => has(pick(sv.title, 'ar'), pick(sv.title, 'en'))).slice(0, 3)
+        .forEach(sv => results.push({ kind: 'خدمة', label: pick(sv.title, 'ar') || pick(sv.title, 'en'), view: 'services', id: sv.id, type: 'service' }));
+      box.innerHTML = results.length
+        ? results.map((r, i) => `<button type="button" role="option" data-gs="${i}"><span>${esc(r.label)}</span><span class="gs-kind">${esc(r.kind)}</span></button>`).join('')
+        : '<div class="global-search-empty">لا توجد نتائج مطابقة.</div>';
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-gs]').forEach(btn => btn.addEventListener('click', () => {
+        const r = results[Number(btn.dataset.gs)]; if (!r) return;
+        hide(); input.value = '';
+        switchView(r.view);
+        if (r.type === 'project') { const pr = projectById(r.id); if (pr) openProjectModal(pr); }
+        if (r.type === 'message') { const m = state.messages.find(x => String(x.id) === String(r.id)); const ms = document.getElementById('msgSearch'); if (m && ms) { ms.value = m.subject || m.name || m.email || ''; ms.dispatchEvent(new Event('input', { bubbles: true })); } }
+        if (r.type === 'invoice') switchFinTab('invoices');
+      }));
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { hide(); input.blur(); } });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target) && e.target !== input) hide(); });
+  }
+
   function switchView(name) {
     flushAllPendingSaves();
     state.currentView = name;
     $$('#sidebarNav .nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    $$('[data-mobile-view]').forEach(b => b.classList.toggle('active', b.dataset.mobileView === name));
     $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + name));
-    const titles = VIEW_TITLES[state.adminLang] || VIEW_TITLES.en;
-    const t = titles[name] || ['Admin', ''];
+    const titles = VIEW_TITLES.ar;
+    const t = titles[name] || ['لوحة التحكم', ''];
     $('#viewTitle').textContent = t[0];
     $('#viewSubtitle').textContent = t[1];
     $('.sidebar').classList.remove('open');
@@ -942,7 +1001,7 @@
     if (name === 'content') loadSiteContent(state.currentContentKey);
     if (name === 'media') loadMedia();
     if (name === 'finance') loadFinance();
-    document.title = `(${state.messages.filter(m=>!m.is_read).length}) ${t[0]} — Red1 Admin`;
+    document.title = `(${state.messages.filter(m=>!m.is_read).length}) ${t[0]} — لوحة تحكم Red1 Studio`;
   }
 
   // ---------- Data loading ----------
@@ -967,7 +1026,7 @@
     badge.style.display = unread > 0 ? 'inline-flex' : 'none';
     badge.textContent = String(unread);
     if (document.getElementById('appView') && !document.getElementById('appView').classList.contains('hidden')) {
-      document.title = unread ? `(${unread}) Red1 Studio — Admin` : 'Red1 Studio — Admin';
+      document.title = unread ? `(${unread}) لوحة تحكم Red1 Studio` : 'لوحة تحكم Red1 Studio';
     }
     const finBadge = document.getElementById('finBadge');
     if (finBadge) {
@@ -980,11 +1039,11 @@
   }
   function invRemainingSafe(inv) { try { return invRemaining(inv); } catch { return 0; } }
   function statusOptionsHtml(selected) {
-    const opts = [['inquiry','Inquiry'],['quoted','Quoted'],['deposit_paid','Deposit paid'],['in_progress','In progress'],['delivered','Delivered'],['completed','Completed'],['on_hold','On hold'],['cancelled','Cancelled']];
-    return opts.map(([v, l]) => `<option value="${v}" ${selected === v ? 'selected' : ''}>${esc(tUI(l))}</option>`).join('');
+    const opts = ['inquiry','quoted','deposit_paid','in_progress','delivered','completed','on_hold','cancelled'];
+    return opts.map(v => `<option value="${v}" ${selected === v ? 'selected' : ''}>${esc(projectStatusLabel(v))}</option>`).join('');
   }
   function projectStatusLabel(st) {
-    return tUI(({'inquiry':'Inquiry','quoted':'Quoted','deposit_paid':'Deposit paid','in_progress':'In progress','delivered':'Delivered','completed':'Completed','on_hold':'On hold','cancelled':'Cancelled'})[st] || st || 'Inquiry');
+    return ({ inquiry:'استفسار', quoted:'تم تقديم عرض', deposit_paid:'تم دفع العربون', in_progress:'قيد التنفيذ', delivered:'تم التسليم', completed:'مكتمل', on_hold:'متوقف مؤقتًا', cancelled:'ملغي' })[st] || 'استفسار';
   }
   function renderDaily() {
     const att = document.getElementById('dailyAttention');
@@ -998,13 +1057,13 @@
       const unpublished = state.projects.filter(p => p.is_completed && !p.published);
       const loadErrs = Object.keys(state.loadErrors || {}).filter(k => state.loadErrors[k]);
       const items = [];
-      if (loadErrs.length) items.push(['⚠', 'Data load warning: ' + loadErrs.join(', '), 'finance']);
-      if (overdueProjects.length) items.push(['⏰', overdueProjects.length + ' project deadline(s) overdue', 'projects']);
-      if (overdueInvoices.length) items.push(['💸', overdueInvoices.length + ' invoice(s) overdue', 'finance']);
-      if (dueSoon.length) items.push(['📅', dueSoon.length + ' invoice(s) due within 7 days', 'finance']);
-      if (needsReply.length) items.push(['💬', needsReply.length + ' client portal message(s) need a reply', 'finance']);
-      if (awaitingDelivery.length) items.push(['📦', awaitingDelivery.length + ' delivered project(s) awaiting client confirmation', 'finance']);
-      if (unpublished.length) items.push(['🌐', unpublished.length + ' completed project(s) not published', 'projects']);
+      if (loadErrs.length) items.push(['⚠', 'تنبيه: تعذّر تحميل بعض البيانات (' + loadErrs.length + ')', 'finance']);
+      if (overdueProjects.length) items.push(['⏰', overdueProjects.length + ' مشروع تجاوز موعده النهائي', 'projects']);
+      if (overdueInvoices.length) items.push(['💸', overdueInvoices.length + ' فاتورة متأخرة', 'finance']);
+      if (dueSoon.length) items.push(['📅', dueSoon.length + ' فاتورة تستحق خلال 7 أيام', 'finance']);
+      if (needsReply.length) items.push(['💬', needsReply.length + ' رسالة من عميل تحتاج ردًا', 'finance']);
+      if (awaitingDelivery.length) items.push(['📦', awaitingDelivery.length + ' مشروع مُسلّم بانتظار تأكيد العميل', 'finance']);
+      if (unpublished.length) items.push(['🌐', unpublished.length + ' مشروع مكتمل غير منشور', 'projects']);
       att.innerHTML = items.length ? items.map(([icon,label,view]) => `<div class="attention-item"><span>${icon} ${esc(label)}</span><button type="button" class="btn btn-outline btn-sm" data-attention-view="${view}">${esc(tUI('Open'))}</button></div>`).join('') : `<p class="muted">✅ ${esc(tUI('Nothing urgent today.'))}</p>`;
       att.querySelectorAll('[data-attention-view]').forEach(b => b.addEventListener('click', () => { switchView(b.dataset.attentionView); if (b.dataset.attentionView === 'finance') switchFinTab('tracking'); }));
     }
@@ -1040,7 +1099,7 @@
         const next = sel.value;
         saveInline(async () => {
           try { const patch = { status: next }; if (next === 'completed') { patch.is_completed = true; patch.progress_percent = 100; } if (next === 'in_progress') patch.is_completed = false; await enqueueAutoSave(() => DB.update('projects', p.id, patch)); Object.assign(p, patch); showGlobalStatus('success', tUI('Status updated.')); renderProjects(); renderDaily(); }
-          catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); sel.value = p.status; throw e; }
+          catch (e) { console.error(e); showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e)); sel.value = p.status; throw e; }
         });
       }));
       dp.querySelectorAll('[data-daily-progress]').forEach(rg => {
@@ -1051,7 +1110,7 @@
           const v = Math.max(0, Math.min(100, Number(rg.value || 0)));
           saveInline(async () => {
             try { await DB.update('projects', p.id, { progress_percent: v }); p.progress_percent = v; showGlobalStatus('success', tUI('Progress saved.')); renderProjects(); }
-            catch (e) { console.error(e); showGlobalStatus('error', 'Failed: ' + (e.message || e)); rg.value = p.progress_percent || 0; throw e; }
+            catch (e) { console.error(e); showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e)); rg.value = p.progress_percent || 0; throw e; }
           });
         });
       });
@@ -1104,7 +1163,7 @@
       state.settings = { ...window.DEFAULT_DATA.settings };
       state.about = window.DEFAULT_DATA.about;
       populateSettingsForm();
-      showGlobalStatus('error', 'Settings could not be loaded — editing is paused to avoid overwriting stored settings. ' + (e.message || e));
+      showGlobalStatus('error', 'تعذّر تحميل الإعدادات — التعديل متوقف مؤقتًا لتجنب الكتابة فوق الإعدادات المحفوظة. ' + (e.message || e));
     }
   }
 
@@ -1322,7 +1381,7 @@
       try { const res = await fetch('/supabase/upgrade-projects.sql'); if (res.ok) sql = await res.text(); } catch (e) { console.warn(e); }
       if (!sql) sql = `alter table public.projects add column if not exists is_completed boolean not null default false;\nupdate public.projects set is_completed = true where published = true;\ndrop policy if exists "Public read published projects" on public.projects;\ncreate policy "Public read published projects" on public.projects for select to anon, authenticated using (published = true and is_completed = true);`;
       try { await navigator.clipboard.writeText(sql); showGlobalStatus('success', tUI('SQL copied — paste it in Supabase SQL Editor and run it.')); }
-      catch (e) { showGlobalStatus('error', 'Copy failed: ' + (e.message || e)); }
+      catch (e) { showGlobalStatus('error', 'فشل النسخ. ' + (e.message || e)); }
     });
     bindSelectAll('designSelectAll','designs',renderDesigns);
     bindSelectAll('serviceSelectAll','services',renderServices);
@@ -1344,12 +1403,12 @@
     $$('.js-import-defaults').forEach(b => b.addEventListener('click', () => importDefaultsNow(b)));
     const expBtn=document.getElementById('exportBtn'); if(expBtn) expBtn.addEventListener('click', exportAll);
     const impFile=document.getElementById('importFile'); if(impFile) impFile.addEventListener('change', importAll);
-    const resetBtn=document.getElementById('resetDefaultsBtn'); if(resetBtn) resetBtn.addEventListener('click', async()=>{ if(await confirmDialog('Reset admin preview to local default data? This only refreshes the view; it does not delete Supabase data.','Reset view')){ await refreshAll(); showGlobalStatus('success','Refreshed from defaults/server.'); } });
+    const resetBtn=document.getElementById('resetDefaultsBtn'); if(resetBtn) resetBtn.addEventListener('click', async()=>{ if(await confirmDialog('إعادة تعيين معاينة لوحة التحكم إلى البيانات الافتراضية المحلية؟ هذا يحدّث العرض فقط ولا يحذف بيانات قاعدة البيانات.','إعادة تعيين العرض')){ await refreshAll(); showGlobalStatus('success','تم التحديث من البيانات الافتراضية أو الخادم.'); } });
 
     // ---- Messages mark all ----
     const markAll=document.getElementById('markAllReadBtn'); if(markAll) markAll.addEventListener('click', async()=>{
-      const unread=state.messages.filter(m=>!m.is_read); if(!unread.length){ showGlobalStatus('','No unread messages.'); return; }
-      try{ await DB.bulkUpdate('messages', unread.map(m=>m.id), {is_read:true}); showGlobalStatus('success','All messages marked as read.'); await loadMessages(); }catch(e){ showGlobalStatus('error','Failed: '+(e.message||e)); }
+      const unread=state.messages.filter(m=>!m.is_read); if(!unread.length){ showGlobalStatus('','لا توجد رسائل غير مقروءة.'); return; }
+      try{ await DB.bulkUpdate('messages', unread.map(m=>m.id), {is_read:true}); showGlobalStatus('success','تم تعليم كل الرسائل كمقروءة.'); await loadMessages(); }catch(e){ showGlobalStatus('error','فشل الإجراء. '+(e.message||e)); }
     });
 
     // ---- Site Content (button fallback + automatic save on every change) ----
@@ -1376,8 +1435,6 @@
     const ms=document.getElementById('mediaSearch'); if(ms) ms.addEventListener('input', debounce(()=>renderMedia(ms.value.trim()),180));
 
     // ---- Admin language ----
-    const langSel=document.getElementById('adminLangSel');
-    if(langSel){ langSel.value=state.adminLang; langSel.addEventListener('change',()=>{ applyAdminLang(langSel.value); showGlobalStatus('success', state.adminLang==='ar' ? 'تم التبديل إلى العربية' : state.adminLang==='fr' ? 'Langue changée en français' : 'Language switched to English'); }); }
 
     // ---- Finance ----
     $$('#financeTabs button').forEach(b=>b.addEventListener('click',()=>switchFinTab(b.dataset.finTab)));
@@ -1415,7 +1472,7 @@
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (!canWrite()) { showGlobalStatus('error', 'Configure Supabase first to upload images.'); return; }
+    if (!canWrite()) { showGlobalStatus('error', 'اضبط الاتصال بقاعدة البيانات أولًا لرفع الصور.'); return; }
     const input = document.querySelector(`[name="${fieldName}"]`);
     const previewId = fieldName === 'logo_url' ? 'logoPreview' : fieldName === 'profile_image_url' ? 'profilePreview' : '';
     const previewImg = previewId ? document.getElementById(previewId) : null;
@@ -1436,7 +1493,7 @@
       releaseBlobSoon(preview, previewImg);
       if (input) { input.value = previous; input.dispatchEvent(new Event('input',{bubbles:true})); }
       console.error(err);
-      showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
+      showGlobalStatus('error', 'فشل الرفع. ' + (err.message || err));
     }
   }
 
@@ -1477,8 +1534,8 @@
     return { payload, aboutPayload };
   }
   async function performSaveSettings({ silent = false } = {}) {
-    if (DB.enabled && !state.settingsLoaded) throw new Error('Settings were not loaded from the database; reload before editing.');
-    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    if (DB.enabled && !state.settingsLoaded) throw new Error('لم تُحمّل الإعدادات من قاعدة البيانات؛ أعد تحميل الصفحة قبل التعديل.');
+    if (!canWrite()) throw new Error('لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.');
     const { payload, aboutPayload } = collectSettingsPayload();
     await DB.upsertSettings(payload);
     await DB.upsertContent(aboutPayload);
@@ -1491,7 +1548,7 @@
   async function saveSettings(e) {
     if (e) e.preventDefault();
     cancelAutoSave('settings');
-    if (!canWrite()) { showGlobalStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
+    if (!canWrite()) { showGlobalStatus('error', 'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.'); return; }
     const btn = $('#saveSettingsBtn');
     if (btn) { btn.disabled = true; btn.textContent = tUI('Saving...'); }
     try {
@@ -1499,9 +1556,9 @@
       showGlobalStatus('success', tUI('Saved'));
     } catch (err) {
       console.error(err);
-      showGlobalStatus('error', 'Save failed: ' + (err.message || err));
+      showGlobalStatus('error', 'فشل الحفظ. ' + (err.message || err));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = state.adminLang === 'ar' ? 'حفظ الإعدادات' : state.adminLang === 'fr' ? 'Enregistrer les paramètres' : 'Save settings'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'حفظ الإعدادات'; }
     }
   }
 
@@ -1553,14 +1610,12 @@
       const isDone = b.dataset.ptab === 'done';
       const n = isDone ? doneCount : activeCount;
       b.classList.toggle('active', (state.projectsTab === 'done') === isDone);
-      b.dataset.enText = `${isDone ? 'Finished' : 'Ongoing'} (${n})`;
       b.textContent = `${tUI(isDone ? 'Finished' : 'Ongoing')} (${n})`;
     });
     const doneTab = state.projectsTab === 'done';
     const list = filteredProjects();
     const countEl = document.getElementById('projectsCount');
     if (countEl) {
-      countEl.dataset.enText = `Projects: ${list.length} / ${state.projects.length}`;
       countEl.textContent = `${tUI('Projects')}: ${list.length} / ${state.projects.length} · ${tUI(doneTab ? 'Finished' : 'Ongoing')}: ${doneTab ? doneCount : activeCount}`;
     }
     updateProjectBulkBar();
@@ -1591,14 +1646,13 @@
       const img = p.logo || p.image_url || p.image || '';
       const idx = state.projects.findIndex(x => String(x.id) === String(p.id));
       const pct = Math.max(0, Math.min(100, Number(p.progress_percent || 0)));
-      const title = pick(p.title, state.adminLang) || pick(p.title, 'ar') || pick(p.title, 'en') || p.slug || 'Untitled';
-      const altTitle = state.adminLang === 'en' ? pick(p.title, 'fr') : pick(p.title, 'en');
-      const sub = altTitle && altTitle !== title ? altTitle : (p.slug || '');
+      const title = pick(p.title, 'ar') || pick(p.title, 'en') || p.slug || 'بدون عنوان';
+      const sub = p.slug || '';
       const checked = state.selected.projects.has(String(p.id));
       const published = p.published !== false;
       const chips = `
-              <span class="pill cat-pill"><span class="cat-icon">${categoryIcon(p.category)}</span>${esc(p.category || 'web')}</span>
-              <span class="pill">${esc(p.cover_display_mode || (p.type === 'mobile' ? 'phone' : 'laptop'))}</span>
+              <span class="pill cat-pill"><span class="cat-icon">${categoryIcon(p.category)}</span>${esc((CATEGORY_OPTIONS.find(c => c.id === p.category) || CATEGORY_OPTIONS[0]).label)}</span>
+              <span class="pill">${esc(({ phone:'هاتف', laptop:'حاسوب محمول', both:'هاتف + حاسوب', auto:'تلقائي' })[p.cover_display_mode || (p.type === 'mobile' ? 'phone' : 'laptop')] || 'تلقائي')}</span>
               ${doneTab
                 ? (published ? `<span class="pill ok">${esc(tUI('Published on the site'))}</span>` : `<span class="pill warn">${esc(tUI('Unpublished'))}</span>`)
                 : `<span class="pill warn">${esc(tUI('Not shown on the site'))}</span>`}
@@ -1641,8 +1695,8 @@
           </details>`;
       return `<article class="project-card${p.published === false ? ' is-hidden' : ''}${doneTab ? ' is-done' : ''}" data-project-card="${esc(p.id)}">
         <div class="pc-top">
-          <input type="checkbox" class="row-check" data-sel-project="${esc(p.id)}" aria-label="${esc(title)}" ${checked ? 'checked' : ''}>
-          <div class="pc-thumb">${img ? `<img src="${esc(img)}" alt="">` : esc((title[0] || 'P').toUpperCase())}</div>
+          <input type="checkbox" class="row-check" data-sel-project="${esc(p.id)}" aria-label="تحديد المشروع: ${esc(title)}" ${checked ? 'checked' : ''}>
+          <div class="pc-thumb">${img ? `<img src="${esc(img)}" alt="">` : esc(title[0] || 'م')}</div>
           <div class="pc-heading">
             <strong dir="auto">${p.logo ? `<img class="pc-title-logo" src="${esc(p.logo)}" alt="">` : ''}${esc(title)}</strong>
             <small dir="auto">${esc(sub)}</small>
@@ -1650,8 +1704,8 @@
             </div>
           </div>
           <div class="pc-order">
-            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="-1" ${idx <= 0 ? 'disabled' : ''} title="${esc(tUI('Move up'))}">↑</button>
-            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="1" ${idx >= state.projects.length - 1 ? 'disabled' : ''} title="${esc(tUI('Move down'))}">↓</button>
+            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="-1" ${idx <= 0 ? 'disabled' : ''} title="${esc(tUI('Move up'))}" aria-label="${esc(tUI('Move up'))}">↑</button>
+            <button type="button" class="btn-icon move" data-move-project="${esc(p.id)}" data-dir="1" ${idx >= state.projects.length - 1 ? 'disabled' : ''} title="${esc(tUI('Move down'))}" aria-label="${esc(tUI('Move down'))}">↓</button>
           </div>
         </div>
         <div class="pc-client muted">
@@ -1685,7 +1739,7 @@
         openInvoiceModal(null, b.dataset.invoiceProject);
       } catch (e) {
         console.error('[Invoice button error]', e);
-        showGlobalStatus('error', 'Failed to open invoice: ' + (e.message || e));
+        showGlobalStatus('error', 'تعذّر فتح الفاتورة. ' + (e.message || e));
       }
     }));
     grid.querySelectorAll('[data-proj-finish]').forEach(b => b.addEventListener('click', () => setProjectCompleted(b.dataset.projFinish, true)));
@@ -1714,7 +1768,7 @@
           renderProjects();
         } catch (e) {
           sel.value = p.status;
-          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e));
           throw e;
         }
       });
@@ -1742,7 +1796,7 @@
           renderDaily();
         } catch (e) {
           renderProjects();
-          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e));
           throw e;
         }
       });
@@ -1757,7 +1811,7 @@
           renderDaily();
         } catch (e) {
           renderProjects();
-          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e));
           throw e;
         }
       });
@@ -1805,7 +1859,7 @@
           renderDashboard();
         } catch (e) {
           c.checked = !!p.featured;
-          showGlobalStatus('error', 'Failed: ' + (e.message || e));
+          showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e));
           throw e;
         }
       });
@@ -1817,7 +1871,7 @@
     const isEdit = !!project;
     const portalActive = isEdit ? state.portalTokens.find(tk => String(tk.project_id)===String(project.id) && !tk.revoked_at && (!tk.expires_at || new Date(tk.expires_at) > new Date())) : null;
     const myPortalLink = (isEdit && state.lastGeneratedLink && String(state.lastGeneratedLink.projectId)===String(project.id)) ? state.lastGeneratedLink.url : '';
-    const statusOpts = [['inquiry','Inquiry'],['quoted','Quoted'],['deposit_paid','Deposit paid'],['in_progress','In progress'],['delivered','Delivered'],['completed','Completed'],['on_hold','On hold'],['cancelled','Cancelled']];
+    const statusOpts = ['inquiry','quoted','deposit_paid','in_progress','delivered','completed','on_hold','cancelled'];
     const currOpts = ['DZD','USD','EUR','GBP'];
     const featObj = (p.features && typeof p.features === 'object' && !Array.isArray(p.features)) ? p.features : { ar: Array.isArray(p.features) ? p.features : [], en: [], fr: [] };
     const featArText = (featObj.ar || []).join('\n');
@@ -1857,8 +1911,8 @@
       <div class="form-section" id="essentialSection">
         <h4 style="margin:0 0 12px; color:var(--accent);">${esc(tUI('Essential Info (Client Tracking)'))}</h4>
         <div class="form-grid">
-          <div class="field"><label>Slug (URL id)</label><input class="input" id="p_slug" value="${esc(p.slug)}" placeholder="my-project"></div>
-          <div class="field"><label>Category <span class="cat-icon-inline" id="p_category_icon">${categoryIcon(p.category)}</span></label>
+          <div class="field"><label>الرابط المختصر (معرّف الرابط)</label><input class="input" id="p_slug" value="${esc(p.slug)}" placeholder="مثال: my-project" dir="ltr"></div>
+          <div class="field"><label>التصنيف <span class="cat-icon-inline" id="p_category_icon">${categoryIcon(p.category)}</span></label>
             <select class="input" id="p_category">
               ${CATEGORY_OPTIONS.map(c => `<option value="${c.id}" ${p.category===c.id?'selected':''}>${esc(c.label)}</option>`).join('')}
             </select>
@@ -1882,32 +1936,32 @@
             </select>
             <div class="muted" style="font-size:12px;margin-top:6px">${esc(tUI('Matches the reference showcase motion/layout while keeping Red1 identity.'))}</div>
           </div>
-<div class="field"><label>Project Type</label>
+<div class="field"><label>نوع المشروع</label>
             <select class="input" id="p_project_type">
-              ${['prototype','mvp','full'].map(t => `<option value="${t}" ${(p.project_type || 'full')===t?'selected':''}>${t === 'prototype' ? 'Prototype' : t === 'mvp' ? 'MVP' : 'Full Project'}</option>`).join('')}
+              ${['prototype','mvp','full'].map(t => `<option value="${t}" ${(p.project_type || 'full')===t?'selected':''}>${t === 'prototype' ? 'نموذج أولي' : t === 'mvp' ? 'منتج أولي قابل للاستخدام' : 'مشروع كامل'}</option>`).join('')}
             </select>
           </div>
           <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}" required></div>
           
           <div class="field full"><label>شعار المشروع (يظهر للعميل من البداية)</label><div id="p_logo_mount"></div></div>
           ${portalBox}
-          <div class="field full"><label>Cover Images (multiple, will rotate)</label>
+          <div class="field full"><label>صور الغلاف (متعددة، تتبدل بالتناوب)</label>
             ${isCompleted ? '<div id="p_covers_mount"></div>' : mediaLockNote}
           </div>
           
           <div class="field full"><h3 style="margin:6px 0 0;">${esc(tUI('Client & Finance'))}</h3></div>
-          <div class="field"><label>Client name</label><input class="input" id="p_client_name" value="${esc(p.client_name||'')}" placeholder="Client / person name"></div>
-          <div class="field"><label>Company</label><input class="input" id="p_company" value="${esc(p.company||'')}" placeholder="Company (optional)"></div>
-          <div class="field"><label>Client email</label><input class="input" id="p_client_email" type="email" value="${esc(p.client_email||'')}" placeholder="client@email.com"></div>
-          <div class="field"><label>Client phone</label><input class="input" id="p_client_phone" value="${esc(p.client_phone||'')}" placeholder="+213 ... (WhatsApp)"></div>
-          <div class="field"><label>Currency</label><select class="input" id="p_currency">${currOpts.map(c=>`<option value="${c}" ${(p.currency||'DZD')===c?'selected':''}>${c}</option>`).join('')}</select></div>
-          <div class="field"><label>Status</label><select class="input" id="p_status_sel">${statusOpts.map(([v,l])=>`<option value="${v}" ${(p.status||'inquiry')===v?'selected':''}>${l}</option>`).join('')}</select></div>
-          <div class="field full"><label>Progress — <span id="p_progress_val">${esc(p.progress_percent||0)}%</span></label><div class="range-row"><input type="range" id="p_progress_range" min="0" max="100" step="5" value="${esc(p.progress_percent||0)}"><input class="input" id="p_progress" type="number" min="0" max="100" value="${esc(p.progress_percent||0)}" style="width:90px;"></div></div>
-          <div class="field"><label>Start date</label><input class="input" id="p_start_date" type="date" value="${esc((p.start_date||'').slice(0,10))}"></div>
-          <div class="field"><label>Deadline (التسليم المتوقع)</label><input class="input" id="p_deadline" type="date" value="${esc((p.deadline||'').slice(0,10))}"></div>
-          <div class="field"><label>Order</label><input class="input" id="p_sort" type="number" value="${esc(p.sort_order||0)}"></div>
+          <div class="field"><label>اسم العميل</label><input class="input" id="p_client_name" value="${esc(p.client_name||'')}" placeholder="اسم العميل أو الشخص"></div>
+          <div class="field"><label>الشركة</label><input class="input" id="p_company" value="${esc(p.company||'')}" placeholder="الشركة (اختياري)"></div>
+          <div class="field"><label>بريد العميل</label><input class="input" id="p_client_email" type="email" value="${esc(p.client_email||'')}" placeholder="client@email.com"></div>
+          <div class="field"><label>هاتف العميل</label><input class="input" id="p_client_phone" value="${esc(p.client_phone||'')}" placeholder="+213… (واتساب)" dir="ltr"></div>
+          <div class="field"><label>العملة</label><select class="input" id="p_currency">${currencyOptionsHtml(p.currency || 'DZD')}</select></div>
+          <div class="field"><label>حالة العمل</label><select class="input" id="p_status_sel">${statusOpts.map(v=>`<option value="${v}" ${(p.status||'inquiry')===v?'selected':''}>${esc(projectStatusLabel(v))}</option>`).join('')}</select></div>
+          <div class="field full"><label>التقدم — <span id="p_progress_val">${esc(p.progress_percent||0)}%</span></label><div class="range-row"><input type="range" id="p_progress_range" aria-label="التقدم" min="0" max="100" step="5" value="${esc(p.progress_percent||0)}"><input class="input" id="p_progress" type="number" aria-label="نسبة التقدم" min="0" max="100" value="${esc(p.progress_percent||0)}" style="width:90px;"></div></div>
+          <div class="field"><label>تاريخ البداية</label><input class="input" id="p_start_date" type="date" value="${esc((p.start_date||'').slice(0,10))}"></div>
+          <div class="field"><label>الموعد النهائي (التسليم المتوقع)</label><input class="input" id="p_deadline" type="date" value="${esc((p.deadline||'').slice(0,10))}"></div>
+          <div class="field"><label>الترتيب</label><input class="input" id="p_sort" type="number" value="${esc(p.sort_order||0)}"></div>
           <div class="field" style="display:flex;align-items:flex-end;"><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;"><input type="checkbox" id="p_featured" ${p.featured?'checked':''}> ${esc(tUI('Featured'))}</label></div>
-          <div class="field full"><label>Internal notes (admin only)</label><textarea class="textarea" id="p_internal_notes" rows="2" placeholder="Private notes — never shown to the client">${esc(p.internal_notes||'')}</textarea></div>
+          <div class="field full"><label>ملاحظات داخلية (للإدارة فقط)</label><textarea class="textarea" id="p_internal_notes" rows="2" placeholder="ملاحظات خاصة — لا تظهر للعميل أبدًا">${esc(p.internal_notes||'')}</textarea></div>
         </div>
       </div>
     `;
@@ -1928,34 +1982,34 @@
           <div class="field full"><label>${esc(tUI('Features — one per line (Arabic)'))}</label><textarea class="textarea" id="p_features" rows="4" dir="rtl">${esc(featArText)}</textarea><p class="muted" style="font-size:12px;margin:4px 0 0;">اكتب <code>## اسم المجموعة</code> للتجميع، و<code>الاسم: وصف مختصر</code> لإظهار وصف الميزة.</p></div>
           
           <div class="field full">
-            <label>Technologies</label>
+            <label>التقنيات</label>
             <div id="p_tech_stack_container" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;"></div>
             <input type="hidden" id="p_stack" value="${esc((p.tech_stack||[]).join(','))}">
             <p class="muted" style="font-size:12px; margin-top:4px;">${esc(tUI('Select technologies used in this project'))}</p>
           </div>
           
-          <div class="field"><label>Preview URL (client sees this)</label><input class="input" id="p_preview_url" value="${esc(p.preview_url||'')}" placeholder="https://preview..."></div>
-          <div class="field"><label>Live URL</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
-          <div class="field"><label>GitHub URL</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
-          <div class="field"><label>Download URL</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://... (app/file download)"></div>
-          <div class="field"><label>Video URL</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="YouTube / Vimeo / .mp4 URL"></div>
-          <div class="field"><label>Figma URL</label><input class="input" id="p_figma" value="${esc(p.figma_url)}" placeholder="https://figma.com/..."></div>
-          <div class="field"><label>Behance URL</label><input class="input" id="p_behance" value="${esc(p.behance_url)}" placeholder="https://behance.net/..."></div>
+          <div class="field"><label>رابط المعاينة (يراه العميل)</label><input class="input" id="p_preview_url" value="${esc(p.preview_url||'')}" placeholder="https://preview..."></div>
+          <div class="field"><label>رابط الموقع المباشر</label><input class="input" id="p_live" value="${esc(p.live_url)}" placeholder="https://..."></div>
+          <div class="field"><label>رابط GitHub</label><input class="input" id="p_github" value="${esc(p.github_url)}" placeholder="https://github.com/..."></div>
+          <div class="field"><label>رابط التحميل</label><input class="input" id="p_download" value="${esc(p.download_url)}" placeholder="https://… (تحميل التطبيق أو الملف)" dir="ltr"></div>
+          <div class="field"><label>رابط الفيديو</label><input class="input" id="p_video" value="${esc(p.video_url)}" placeholder="رابط YouTube أو Vimeo أو ملف mp4" dir="ltr"></div>
+          <div class="field"><label>رابط Figma</label><input class="input" id="p_figma" value="${esc(p.figma_url)}" placeholder="https://figma.com/..."></div>
+          <div class="field"><label>رابط Behance</label><input class="input" id="p_behance" value="${esc(p.behance_url)}" placeholder="https://behance.net/..."></div>
 
-          <div class="field full"><h3 style="margin:8px 0 0;">تفاصيل Case Study (اختياري)</h3><p class="muted" style="font-size:12px;margin:4px 0 0;">تظهر فقط عند تعبئتها في صفحة المشروع، ولا يُخترع أي محتوى.</p></div>
+          <div class="field full"><h3 style="margin:8px 0 0;">تفاصيل دراسة الحالة (اختياري)</h3><p class="muted" style="font-size:12px;margin:4px 0 0;">تظهر فقط عند تعبئتها في صفحة المشروع، ولا يُخترع أي محتوى.</p></div>
           <div class="field"><label>السنة</label><input class="input" id="p_case_year" type="number" min="2000" max="2100" value="${esc(p.case_year || '')}" placeholder="مثال: 2026"></div>
           <div class="field"><label>المنصة (اختياري)</label><select class="input" id="p_case_platform">
             <option value="">— غير محدد —</option>
-            <option value="web" ${p.case_platform==='web'?'selected':''}>Web</option>
-            <option value="mobile" ${p.case_platform==='mobile'?'selected':''}>Mobile</option>
-            <option value="desktop" ${p.case_platform==='desktop'?'selected':''}>Desktop</option>
-            <option value="saas" ${p.case_platform==='saas'?'selected':''}>SaaS</option>
+            <option value="web" ${p.case_platform==='web'?'selected':''}>موقع</option>
+            <option value="mobile" ${p.case_platform==='mobile'?'selected':''}>تطبيق جوال</option>
+            <option value="desktop" ${p.case_platform==='desktop'?'selected':''}>سطح المكتب</option>
+            <option value="saas" ${p.case_platform==='saas'?'selected':''}>برمجيات كخدمة</option>
           </select></div>
           <div class="field"><label>الحالة الظاهرة للزائر (اختياري)</label><select class="input" id="p_case_status">
             <option value="">— غير محدد —</option>
-            <option value="live" ${p.case_status==='live'?'selected':''}>Live</option>
-            <option value="in_development" ${p.case_status==='in_development'?'selected':''}>In Development</option>
-            <option value="prototype" ${p.case_status==='prototype'?'selected':''}>Prototype</option>
+            <option value="live" ${p.case_status==='live'?'selected':''}>متاح الآن</option>
+            <option value="in_development" ${p.case_status==='in_development'?'selected':''}>قيد التطوير</option>
+            <option value="prototype" ${p.case_status==='prototype'?'selected':''}>نموذج أولي</option>
           </select></div>
           <div class="field full"><label>المشاكل الفرعية في التحدي (سطر لكل مشكلة، اختياري)</label><textarea class="textarea" id="p_challenge_points_ar" rows="3" dir="rtl">${esc(cpArText)}</textarea></div>
           <div class="field full"><label>التطورات المستقبلية (اختياري)</label><textarea class="textarea" id="p_future_plans_ar" rows="2" dir="rtl">${esc(pick(p.future_plans,'ar'))}</textarea></div>
@@ -1963,7 +2017,7 @@
             ${isCompleted ? '<div id="p_solution_images_mount"></div>' : mediaLockNote}
           </div>
 
-          <div class="field full"><label>Gallery images (device upload)</label>
+          <div class="field full"><label>صور المعرض (رفع من الجهاز)</label>
             ${isCompleted ? '<div id="p_gallery_mount"></div>' : mediaLockNote}
           </div>
           
@@ -1992,26 +2046,26 @@
           </div>
           <p class="muted tr-note">${esc(tUI('Manual edits here are kept — retranslating overwrites them.'))}</p>
           <div class="form-grid">
-            <div class="field"><label>${esc(tUI('English translation'))} — Title</label><input class="input" id="p_tr_title_en" dir="ltr"></div>
-            <div class="field"><label>${esc(tUI('French translation'))} — Title</label><input class="input" id="p_tr_title_fr" dir="ltr"></div>
-            <div class="field full"><label>EN — Short description</label><textarea class="textarea" id="p_tr_short_en" rows="2" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Short description</label><textarea class="textarea" id="p_tr_short_fr" rows="2" dir="ltr"></textarea></div>
-            <div class="field full"><label>EN — Full description</label><textarea class="textarea" id="p_tr_full_en" rows="3" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Full description</label><textarea class="textarea" id="p_tr_full_fr" rows="3" dir="ltr"></textarea></div>
-            <div class="field full"><label>EN — Problem</label><textarea class="textarea" id="p_tr_problem_en" rows="2" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Problem</label><textarea class="textarea" id="p_tr_problem_fr" rows="2" dir="ltr"></textarea></div>
-            <div class="field full"><label>EN — Solution</label><textarea class="textarea" id="p_tr_solution_en" rows="2" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Solution</label><textarea class="textarea" id="p_tr_solution_fr" rows="2" dir="ltr"></textarea></div>
-            <div class="field"><label>EN — Role</label><input class="input" id="p_tr_role_en" dir="ltr"></div>
-            <div class="field"><label>FR — Role</label><input class="input" id="p_tr_role_fr" dir="ltr"></div>
-            <div class="field"><label>EN — Result</label><input class="input" id="p_tr_result_en" dir="ltr"></div>
-            <div class="field"><label>FR — Result</label><input class="input" id="p_tr_result_fr" dir="ltr"></div>
-            <div class="field full"><label>EN — Features (one per line)</label><textarea class="textarea" id="p_tr_features_en" rows="3" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Features (one per line)</label><textarea class="textarea" id="p_tr_features_fr" rows="3" dir="ltr"></textarea></div>
-            <div class="field full"><label>EN — Challenge points (one per line)</label><textarea class="textarea" id="p_tr_challenge_points_en" rows="3" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Challenge points (one per line)</label><textarea class="textarea" id="p_tr_challenge_points_fr" rows="3" dir="ltr"></textarea></div>
-            <div class="field full"><label>EN — Future developments</label><textarea class="textarea" id="p_tr_future_plans_en" rows="2" dir="ltr"></textarea></div>
-            <div class="field full"><label>FR — Future developments</label><textarea class="textarea" id="p_tr_future_plans_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field"><label>العنوان بالإنجليزية</label><input class="input" id="p_tr_title_en" dir="ltr"></div>
+            <div class="field"><label>العنوان بالفرنسية</label><input class="input" id="p_tr_title_fr" dir="ltr"></div>
+            <div class="field full"><label>وصف مختصر بالإنجليزية</label><textarea class="textarea" id="p_tr_short_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>وصف مختصر بالفرنسية</label><textarea class="textarea" id="p_tr_short_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>الوصف الكامل بالإنجليزية</label><textarea class="textarea" id="p_tr_full_en" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>الوصف الكامل بالفرنسية</label><textarea class="textarea" id="p_tr_full_fr" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>المشكلة بالإنجليزية</label><textarea class="textarea" id="p_tr_problem_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>المشكلة بالفرنسية</label><textarea class="textarea" id="p_tr_problem_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>الحل بالإنجليزية</label><textarea class="textarea" id="p_tr_solution_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>الحل بالفرنسية</label><textarea class="textarea" id="p_tr_solution_fr" rows="2" dir="ltr"></textarea></div>
+            <div class="field"><label>دوري بالإنجليزية</label><input class="input" id="p_tr_role_en" dir="ltr"></div>
+            <div class="field"><label>دوري بالفرنسية</label><input class="input" id="p_tr_role_fr" dir="ltr"></div>
+            <div class="field"><label>النتيجة بالإنجليزية</label><input class="input" id="p_tr_result_en" dir="ltr"></div>
+            <div class="field"><label>النتيجة بالفرنسية</label><input class="input" id="p_tr_result_fr" dir="ltr"></div>
+            <div class="field full"><label>المميزات بالإنجليزية (سطر لكل ميزة)</label><textarea class="textarea" id="p_tr_features_en" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>المميزات بالفرنسية (سطر لكل ميزة)</label><textarea class="textarea" id="p_tr_features_fr" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>المشاكل الفرعية في التحدي بالإنجليزية (سطر لكل مشكلة)</label><textarea class="textarea" id="p_tr_challenge_points_en" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>المشاكل الفرعية في التحدي بالفرنسية (سطر لكل مشكلة)</label><textarea class="textarea" id="p_tr_challenge_points_fr" rows="3" dir="ltr"></textarea></div>
+            <div class="field full"><label>التطورات المستقبلية بالإنجليزية</label><textarea class="textarea" id="p_tr_future_plans_en" rows="2" dir="ltr"></textarea></div>
+            <div class="field full"><label>التطورات المستقبلية بالفرنسية</label><textarea class="textarea" id="p_tr_future_plans_fr" rows="2" dir="ltr"></textarea></div>
           </div>
         </div>
       </details>
@@ -2073,8 +2127,8 @@
         <div id="p_status" class="form-status"></div>
       </form>
     `, `
-      <button class="btn btn-outline" id="p_cancel">Cancel</button>
-      <button class="btn btn-primary" id="p_save">${isEdit ? 'Save changes' : 'Create project'}</button>
+      <button class="btn btn-outline" id="p_cancel">إلغاء</button>
+      <button class="btn btn-primary" id="p_save">${isEdit ? 'حفظ التغييرات' : 'إنشاء المشروع'}</button>
     `);
 
     setupLangTabs(modalBody);
@@ -2104,9 +2158,9 @@
       mount: 'p_builder_mount',
       project: p,
       uploadImage: (file, folder) => uploadDeviceImage(file, folder || 'projects'),
-      confirmDelete: (msg) => confirmDialog(msg, 'Confirm delete'),
+      confirmDelete: (msg) => confirmDialog(msg, 'تأكيد الحذف'),
       onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); },
-      onError: (err) => showGlobalStatus('error', 'Upload failed: ' + (err.message || err))
+      onError: (err) => showGlobalStatus('error', 'فشل الرفع. ' + (err.message || err))
     }) : null;
 
     // progress sync
@@ -2131,7 +2185,7 @@
       { id: 'gcp', label: 'Google Cloud' }, { id: 'azure', label: 'Azure' }, { id: 'git', label: 'Git' },
       { id: 'figma', label: 'Figma' }, { id: 'tailwind', label: 'Tailwind CSS' }, { id: 'nextjs', label: 'Next.js' },
       { id: 'nuxt', label: 'Nuxt.js' }, { id: 'vite', label: 'Vite' }, { id: 'graphql', label: 'GraphQL' },
-      { id: 'rest', label: 'REST API' }, { id: 'websocket', label: 'WebSockets' }, { id: 'custom', label: 'Other (custom)' },
+      { id: 'rest', label: 'REST API' }, { id: 'websocket', label: 'WebSockets' }, { id: 'custom', label: 'أخرى (مخصصة)' },
     ];
     
     // Render tech stack checkboxes
@@ -2158,7 +2212,7 @@
     // Predefined milestone templates
     const msWrap = $('#p_milestones_rows');
     const normMs = (m) => typeof m === 'string' ? { title: { ar: m, en: '', fr: '' }, done: false, due: '' } : { title: (m.title && typeof m.title === 'object' ? m.title : { ar: m.title || '', en: '', fr: '' }), done: !!m.done, due: (m.due || m.date || '').slice(0,10) };
-    const msRowHTML = (m) => `<div class="milestone-row" data-en="${esc(m.title.en||'')}" data-fr="${esc(m.title.fr||'')}"><input class="input ms-title" dir="rtl" value="${esc(m.title.ar||'')}" placeholder="مثال: اعتماد التصميم"><input class="input ms-due" type="date" value="${esc(m.due||'')}"><label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="ms-done" ${m.done?'checked':''}> ${esc(tUI('Done'))}</label><button type="button" class="btn-icon danger ms-remove">×</button></div>`;
+    const msRowHTML = (m) => `<div class="milestone-row" data-en="${esc(m.title.en||'')}" data-fr="${esc(m.title.fr||'')}"><input class="input ms-title" dir="rtl" value="${esc(m.title.ar||'')}" placeholder="مثال: اعتماد التصميم"><input class="input ms-due" type="date" value="${esc(m.due||'')}"><label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="ms-done" ${m.done?'checked':''}> ${esc(tUI('Done'))}</label><button type="button" class="btn-icon danger ms-remove" aria-label="حذف المهمة" title="حذف المهمة">×</button></div>`;
     
     // Auto-calculate progress from milestones
     const updateProgressFromMilestones = () => {
@@ -2214,7 +2268,7 @@
       if (cur) openPortalModal(cur);
     });
     const portalCopy = $('#p_portal_copy');
-    if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'Copied!'; setTimeout(()=>portalCopy.textContent='Copy link',1400); } catch(e){ showGlobalStatus('error','Copy failed'); } });
+    if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'تم النسخ!'; setTimeout(()=>portalCopy.textContent='نسخ الرابط',1400); } catch(e){ showGlobalStatus('error','فشل النسخ.'); } });
     $('#p_cancel').addEventListener('click', closeModal);
     const collectProjectPayload = () => {
       const slug = val('p_slug').trim() || p.slug || p._stableSlug || (p._stableSlug = slugify(val('p_title_ar') || 'project'));
@@ -2424,9 +2478,9 @@
   async function deleteProject(id) {
     if (blockIfPreview('projects')) return;
     const p = state.projects.find(x => String(x.id) === String(id));
-    if (!(await confirmDialog(`Delete project "${pick(p?.title,'en') || p?.slug || id}"? This cannot be undone.`, 'Delete project'))) return;
-    try { await DB.remove('projects', id); showGlobalStatus('success','Project deleted.'); await loadProjects(); renderDashboard(); }
-    catch (err) { console.error(err); showGlobalStatus('error','Delete failed: ' + (err.message||err)); }
+    if (!(await confirmDialog(`حذف المشروع «${pick(p?.title,'ar') || pick(p?.title,'en') || p?.slug || id}»؟ لا يمكن التراجع عن هذا الإجراء.`, 'حذف المشروع'))) return;
+    try { await DB.remove('projects', id); showGlobalStatus('success','تم حذف المشروع.'); await loadProjects(); renderDashboard(); }
+    catch (err) { console.error(err); showGlobalStatus('error','فشل الحذف. ' + (err.message||err)); }
   }
   function slugify(s) {
     return String(s || '').toLowerCase().trim()
@@ -2440,17 +2494,17 @@
   async function uploadDeviceImage(file, folder) {
     if (!IMG_TYPES.test(file.type || '')) throw new Error(tUI('Files must be images (JPG/PNG/WebP/GIF/SVG).'));
     if (file.size > 8 * 1024 * 1024) throw new Error(tUI('Image is too large (max 8MB).'));
-    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    if (!canWrite()) throw new Error('لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.');
     const prepared = (DB.compressImage && !/^(image\/gif|image\/svg\+xml)$/.test(file.type)) ? await DB.compressImage(file) : file;
     return await DB.uploadImage(prepared, folder || 'uploads');
   }
   const DOC_TYPES = /^image\/|^application\/(pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document|zip|octet-stream)$|^text\/plain$/i;
   async function uploadDeviceFile(file, folder) {
     if (!DOC_TYPES.test(file.type || '') && !/\.(pdf|doc|docx|txt|zip|png|jpe?g|webp|gif)$/i.test(file.name || '')) {
-      throw new Error('الملفات المسموحة: صور أو PDF أو مستندات Word/Text/ZIP فقط.');
+      throw new Error('الملفات المسموحة: صور أو مستندات أو ملفات مضغوطة فقط.');
     }
-    if (file.size > 12 * 1024 * 1024) throw new Error('حجم الملف كبير جداً (الحد الأقصى 12MB).');
-    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    if (file.size > 12 * 1024 * 1024) throw new Error('حجم الملف كبير جدًا (الحد الأقصى 12 ميغابايت).');
+    if (!canWrite()) throw new Error('لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.');
     const prepared = (IMG_TYPES.test(file.type || '') && DB.compressImage && !/^(image\/gif|image\/svg\+xml)$/.test(file.type))
       ? await DB.compressImage(file) : file;
     return await DB.uploadImage(prepared, folder || 'projects');
@@ -2478,15 +2532,15 @@
       filesRoot.innerHTML = `
         <div class="track-manager-list">${list.length ? list.map(f => `
           <div class="track-manager-item">
-            <span class="track-item-main"><strong>${esc(f.label || 'ملف')}</strong> · ${esc(FILE_CATEGORIES[f.category] || f.category)} · فتح عند ${esc(f.unlock_at_progress || 0)}%${f.delivery_only ? ' · عند التسليم فقط' : ''}</span>
-            <span class="track-item-actions">${f.file_url ? `<a class="btn btn-outline btn-sm" href="${esc(f.file_url)}" target="_blank" rel="noopener">فتح</a>` : ''}<button type="button" class="btn-icon danger" data-del-file="${esc(f.id)}" aria-label="حذف">×</button></span>
+            <span class="track-item-main"><strong>${esc(f.label || 'ملف')}</strong> · ${esc(FILE_CATEGORIES[f.category] || 'ملف')} · فتح عند ${esc(f.unlock_at_progress || 0)}%${f.delivery_only ? ' · عند التسليم فقط' : ''}</span>
+            <span class="track-item-actions">${f.file_url ? `<a class="btn btn-outline btn-sm" href="${esc(f.file_url)}" target="_blank" rel="noopener">فتح</a>` : ''}<button type="button" class="btn-icon danger" data-del-file="${esc(f.id)}" aria-label="حذف الملف" title="حذف الملف">×</button></span>
           </div>`).join('') : '<p class="muted">لا توجد ملفات بعد.</p>'}</div>
         <div class="track-manager-form form-grid">
           <div class="field"><label>اسم الملف</label><input class="input" id="tf_label" placeholder="وثيقة المتطلبات"></div>
           <div class="field"><label>التصنيف</label><select class="input" id="tf_cat">${Object.entries(FILE_CATEGORIES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
           <div class="field"><label>يُفتح عند نسبة</label><input class="input" id="tf_unlock" type="number" min="0" max="100" value="0"></div>
           <div class="field" style="display:flex;align-items:flex-end;"><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px;"><input type="checkbox" id="tf_delivery"> عند التسليم فقط</label></div>
-          <div class="field full"><label>اختر ملفاً من جهازك (صور / PDF / مستندات)</label><input class="input" type="file" id="tf_file"></div>
+          <div class="field full"><label>اختر ملفًا من جهازك (صور أو مستندات)</label><label class="btn btn-outline btn-sm" for="tf_file">اختيار ملف من الجهاز</label><input class="file-input" type="file" id="tf_file"></div>
           <div class="field full"><button type="button" class="btn btn-primary btn-sm" id="tf_add">إضافة الملف</button></div>
         </div>`;
       filesRoot.querySelectorAll('[data-del-file]').forEach(b => b.addEventListener('click', async () => {
@@ -2525,14 +2579,14 @@
         <div class="track-manager-list">${list.length ? list.map(u => `
           <div class="track-manager-item">
             <span class="track-item-main"><strong>${esc(u.title || 'تحديث')}</strong> · ${esc((u.update_date || '').slice(0,10))} · فتح عند ${esc(u.unlock_at_progress || 0)}%${u.body ? ` — ${esc(String(u.body).slice(0,120))}` : ''}${u.image_url ? ` <img class="track-thumb" src="${esc(u.image_url)}" alt="">` : ''}</span>
-            <span class="track-item-actions"><button type="button" class="btn-icon danger" data-del-upd="${esc(u.id)}" aria-label="حذف">×</button></span>
+            <span class="track-item-actions"><button type="button" class="btn-icon danger" data-del-upd="${esc(u.id)}" aria-label="حذف التحديث" title="حذف التحديث">×</button></span>
           </div>`).join('') : '<p class="muted">لا توجد تحديثات بعد.</p>'}</div>
         <div class="track-manager-form form-grid">
           <div class="field"><label>عنوان التحديث</label><input class="input" id="tu_title" placeholder="مثال: إنجاز تصميم الواجهات"></div>
           <div class="field"><label>التاريخ</label><input class="input" id="tu_date" type="date" value="${esc(new Date().toISOString().slice(0,10))}"></div>
           <div class="field"><label>يُفتح عند نسبة</label><input class="input" id="tu_unlock" type="number" min="0" max="100" value="0"></div>
           <div class="field full"><label>الملاحظات</label><textarea class="textarea" id="tu_body" rows="2"></textarea></div>
-          <div class="field full"><label>صورة اختيارية من الجهاز</label><input class="input" type="file" id="tu_image" accept="image/*"></div>
+          <div class="field full"><label>صورة اختيارية من الجهاز</label><label class="btn btn-outline btn-sm" for="tu_image">اختيار صورة من الجهاز</label><input class="file-input" type="file" id="tu_image" accept="image/*"></div>
           <div class="field full"><button type="button" class="btn btn-primary btn-sm" id="tu_add">نشر التحديث</button></div>
         </div>`;
       updRoot.querySelectorAll('[data-del-upd]').forEach(b => b.addEventListener('click', async () => {
@@ -2603,7 +2657,7 @@
           render();
           releaseBlobSoon(preview, root.querySelector('.img-up-frame img'));
           console.error(err);
-          showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
+          showGlobalStatus('error', 'فشل الرفع. ' + (err.message || err));
         }
       });
       const rm = root.querySelector('[data-up-remove]');
@@ -2638,7 +2692,7 @@
         const room = Math.max(0, limit - urls.length);
         const picked = files.slice(0, room);
         if (!picked.length) {
-          showGlobalStatus('error', `Maximum ${limit} images.`);
+          showGlobalStatus('error', `الحد الأقصى ${limit} صورة.`);
           return;
         }
         // Instant local previews: no old image flashes while uploading.
@@ -2661,7 +2715,7 @@
           for (let i = 0; i < picked.length; i++) {
             if (urls[start + i] && urls[start + i].startsWith('blob:')) urls.splice(start + i, 1);
           }
-          showGlobalStatus('error', 'Upload failed: ' + (err.message || err));
+          showGlobalStatus('error', 'فشل الرفع. ' + (err.message || err));
         } finally {
           previews.forEach(p => releaseBlobSoon(p, null));
           render();
@@ -2700,7 +2754,7 @@
       renderDashboard();
     } catch (e) {
       console.error(e);
-      showGlobalStatus('error', 'Failed: ' + (e.message || e));
+      showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e));
     }
   }
   async function setProjectPublished(id, value) {
@@ -2720,7 +2774,7 @@
       renderDashboard();
     } catch (e) {
       console.error(e);
-      showGlobalStatus('error', 'Failed: ' + (e.message || e));
+      showGlobalStatus('error', 'فشل الإجراء. ' + (e.message || e));
     }
   }
   async function projectBulkAction(action) {
@@ -2729,7 +2783,7 @@
     if (!ids.length) return;
     try {
       if (action === 'delete') {
-        if (!(await confirmDialog(`Delete ${ids.length} selected item(s)? This cannot be undone.`, 'Delete'))) return;
+        if (!(await confirmDialog(`حذف ${ids.length} عنصر محدد؟ لا يمكن التراجع عن هذا الإجراء.`, 'حذف'))) return;
         await DB.bulkDelete('projects', ids);
       } else if (action === 'finish') {
         if (!(await confirmDialog(tUI('Finish the selected project(s)? They will move to Completed and stay hidden until you publish them.'), tUI('Finish selected')))) return;
@@ -2742,12 +2796,12 @@
         await DB.bulkUpdate('projects', ids, { published: false });
       }
       state.selected.projects.clear();
-      showGlobalStatus('success', action === 'delete' ? 'Deleted selected.' : tUI('Selected projects updated.'));
+      showGlobalStatus('success', action === 'delete' ? 'تم حذف المشاريع المحددة.' : tUI('Selected projects updated.'));
       await loadProjects();
       renderDashboard();
     } catch (e) {
       console.error(e);
-      showGlobalStatus('error', 'Bulk action failed: ' + (e.message || e));
+      showGlobalStatus('error', 'فشل الإجراء الجماعي. ' + (e.message || e));
     }
   }
 
@@ -2776,7 +2830,7 @@
     const el = document.getElementById('tr_status');
     if (!el) return;
     el.className = 'form-status show' + (kind ? ' ' + kind : '');
-    el.textContent = msg || '';
+    el.textContent = localizeMessage(msg || '');
   }
   async function runProjectTranslation(force) {
     const T = window.R1Translate;
@@ -2885,18 +2939,18 @@
     const tb = $('#servicesTbody'); if(!tb) return;
     const f=state.filters.services;
     const list=state.services.filter(s=> (f.pub==='published'? s.published!==false : f.pub==='hidden'? s.published===false : true) && matchesQuery(s,f.q,[x=>x.title,x=>x.description]));
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${state.services.length?'No services match your search/filter.':'No services yet.'}</td></tr>`; updateBulkBar('services','serviceBulkBar'); return; }
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${state.services.length?'لا توجد خدمات تطابق البحث أو الفلتر.':'لا توجد خدمات بعد.'}</td></tr>`; updateBulkBar('services','serviceBulkBar'); return; }
     tb.innerHTML = list.map(s => { const idx=state.services.findIndex(x=>String(x.id)===String(s.id)); return `
       <tr>
         <td><input type="checkbox" class="row-check" data-sel-service="${esc(s.id)}" ${state.selected.services.has(String(s.id))?'checked':''}></td>
-        <td class="title-cell"><strong>${esc(pick(s.title,'en')||'Untitled')}</strong><small>${esc(pick(s.title,'fr'))}</small><small dir="rtl">${esc(pick(s.title,'ar'))}</small><div class="muted" style="font-size:12px;">${esc(pick(s.description,'en').slice(0,70))}${pick(s.description,'en').length>70?'…':''}</div></td>
-        <td><span class="pill">${esc(s.icon||'code')}</span></td>
-        <td>${s.published!==false?'<span class="pill ok">Published</span>':'<span class="pill warn">Hidden</span>'}</td>
+        <td class="title-cell"><strong>${esc(pick(s.title,'ar')||pick(s.title,'en')||'بدون عنوان')}</strong><small dir="ltr">${esc(pick(s.title,'en'))}</small><div class="muted" style="font-size:12px;">${esc((pick(s.description,'ar')||pick(s.description,'en')).slice(0,70))}${(pick(s.description,'ar')||pick(s.description,'en')).length>70?'…':''}</div></td>
+        <td><span class="pill">${esc(({code:'برمجة',smartphone:'هاتف ذكي',layers:'طبقات',bot:'بوت',palette:'تصميم'})[s.icon] || 'برمجة')}</span></td>
+        <td>${s.published!==false?'<span class="pill ok">منشور</span>':'<span class="pill warn">مخفي</span>'}</td>
         <td>${esc(s.sort_order??0)}</td>
-        <td class="actions"><button class="btn-icon move" data-move-service="${esc(s.id)}" data-dir="-1" ${idx<=0?'disabled':''}>↑</button><button class="btn-icon move" data-move-service="${esc(s.id)}" data-dir="1" ${idx>=state.services.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-service="${esc(s.id)}">Edit</button><button class="btn-icon danger" data-del-service="${esc(s.id)}">Delete</button></td>
+        <td class="actions"><button class="btn-icon move" data-move-service="${esc(s.id)}" data-dir="-1" ${idx<=0?'disabled':''} aria-label="تحريك لأعلى" title="تحريك لأعلى">↑</button><button class="btn-icon move" data-move-service="${esc(s.id)}" data-dir="1" ${idx>=state.services.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-service="${esc(s.id)}">تعديل</button><button class="btn-icon danger" data-del-service="${esc(s.id)}">حذف</button></td>
       </tr>`; }).join('');
     tb.querySelectorAll('[data-edit-service]').forEach(b=>b.addEventListener('click',()=>{ const s=state.services.find(x=>String(x.id)===String(b.dataset.editService)); if(s) openServiceModal(s); }));
-    tb.querySelectorAll('[data-del-service]').forEach(b=>b.addEventListener('click',()=>deleteRow('services',b.dataset.delService,'service',loadServices)));
+    tb.querySelectorAll('[data-del-service]').forEach(b=>b.addEventListener('click',()=>deleteRow('services',b.dataset.delService,'هذه الخدمة',loadServices)));
     tb.querySelectorAll('[data-move-service]').forEach(b=>b.addEventListener('click',()=>moveItem('services',state.services,b.dataset.moveService,Number(b.dataset.dir),loadServices)));
     tb.querySelectorAll('[data-sel-service]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked)state.selected.services.add(String(c.dataset.selService)); else state.selected.services.delete(String(c.dataset.selService)); updateBulkBar('services','serviceBulkBar'); }));
     updateBulkBar('services','serviceBulkBar');
@@ -2907,20 +2961,20 @@
     const isEdit = !!item;
     openModal(isEdit ? 'Edit service' : 'Add service', `
       <div class="form-grid">
-        <div class="field"><label>Icon</label>
-          <select class="input" id="s_icon">${['code','smartphone','layers','bot','palette'].map(i=>`<option value="${i}" ${s.icon===i?'selected':''}>${i}</option>`).join('')}</select>
+        <div class="field"><label>الأيقونة</label>
+          <select class="input" id="s_icon">${[['code','برمجة'],['smartphone','هاتف ذكي'],['layers','طبقات'],['bot','بوت'],['palette','تصميم']].map(([i,l])=>`<option value="${i}" ${s.icon===i?'selected':''}>${l}</option>`).join('')}</select>
         </div>
-        <div class="field"><label>Sort order</label><input class="input" id="s_sort" type="number" value="${esc(s.sort_order ?? 0)}"></div>
-        <div class="field"><label>Title (EN)</label><input class="input" id="s_title_en" value="${esc(pick(s.title,'en'))}"></div>
-        <div class="field"><label>Title (FR)</label><input class="input" id="s_title_fr" value="${esc(pick(s.title,'fr'))}"></div>
-        <div class="field full"><label>Title (AR)</label><input class="input" id="s_title_ar" dir="rtl" value="${esc(pick(s.title,'ar'))}"></div>
-        <div class="field full"><label>Description (EN)</label><textarea class="textarea" id="s_desc_en" rows="3">${esc(pick(s.description,'en'))}</textarea></div>
-        <div class="field full"><label>Description (FR)</label><textarea class="textarea" id="s_desc_fr" rows="3">${esc(pick(s.description,'fr'))}</textarea></div>
-        <div class="field full"><label>Description (AR)</label><textarea class="textarea" id="s_desc_ar" rows="3" dir="rtl">${esc(pick(s.description,'ar'))}</textarea></div>
-        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="s_published" ${s.published!==false?'checked':''}> Published</label></div>
+        <div class="field"><label>ترتيب العرض</label><input class="input" id="s_sort" type="number" value="${esc(s.sort_order ?? 0)}"></div>
+        <div class="field"><label>العنوان بالإنجليزية</label><input class="input" id="s_title_en" value="${esc(pick(s.title,'en'))}"></div>
+        <div class="field"><label>العنوان بالفرنسية</label><input class="input" id="s_title_fr" value="${esc(pick(s.title,'fr'))}"></div>
+        <div class="field full"><label>العنوان بالعربية</label><input class="input" id="s_title_ar" dir="rtl" value="${esc(pick(s.title,'ar'))}"></div>
+        <div class="field full"><label>الوصف بالإنجليزية</label><textarea class="textarea" id="s_desc_en" rows="3">${esc(pick(s.description,'en'))}</textarea></div>
+        <div class="field full"><label>الوصف بالفرنسية</label><textarea class="textarea" id="s_desc_fr" rows="3">${esc(pick(s.description,'fr'))}</textarea></div>
+        <div class="field full"><label>الوصف بالعربية</label><textarea class="textarea" id="s_desc_ar" rows="3" dir="rtl">${esc(pick(s.description,'ar'))}</textarea></div>
+        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="s_published" ${s.published!==false?'checked':''}> منشور في الموقع</label></div>
       </div>
       <div id="s_status" class="form-status"></div>
-    `, `<button class="btn btn-outline" id="s_cancel">Cancel</button><button class="btn btn-primary" id="s_save">Save</button>`);
+    `, `<button class="btn btn-outline" id="s_cancel">إلغاء</button><button class="btn btn-primary" id="s_save">حفظ</button>`);
     setupLangTabs(modalBody);
     $('#s_cancel').addEventListener('click', closeModal);
     modalAutoSaver = createModalAutoSave({
@@ -2951,21 +3005,21 @@
     const tb = $('#techTbody'); if(!tb) return;
     // populate category filter
     const catSel=document.getElementById('techCatFilter');
-    if(catSel){ const cats=[...new Set(state.technologies.map(t=>t.category).filter(Boolean))]; const cur=catSel.value; catSel.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join(''); }
+    if(catSel){ const cats=[...new Set(state.technologies.map(t=>t.category).filter(Boolean))]; const cur=catSel.value; catSel.innerHTML='<option value="">كل التصنيفات</option>'+cats.map(c=>`<option value="${esc(c)}" ${c===cur?'selected':''}>${esc(({Frontend:'واجهات أمامية',Backend:'خادم خلفي',Mobile:'جوال',Tools:'أدوات',Database:'قواعد بيانات',Design:'تصميم'})[c] || c)}</option>`).join(''); }
     const f=state.filters.technologies;
     const list=state.technologies.filter(t=> (f.pub==='published'? t.published!==false : f.pub==='hidden'? t.published===false : true) && (!f.cat||t.category===f.cat) && matchesQuery(t,f.q,['name','category']));
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${state.technologies.length?'No technologies match your search/filter.':'No technologies yet.'}</td></tr>`; updateBulkBar('technologies','techBulkBar'); return; }
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${state.technologies.length?'لا توجد تقنيات تطابق البحث أو الفلتر.':'لا توجد تقنيات بعد.'}</td></tr>`; updateBulkBar('technologies','techBulkBar'); return; }
     tb.innerHTML = list.map(t => { const idx=state.technologies.findIndex(x=>String(x.id)===String(t.id)); return `
       <tr>
         <td><input type="checkbox" class="row-check" data-sel-tech="${esc(t.id)}" ${state.selected.technologies.has(String(t.id))?'checked':''}></td>
         <td><strong>${esc(t.name||'')}</strong></td>
-        <td><span class="pill">${esc(t.category||'-')}</span></td>
-        <td>${t.published!==false?'<span class="pill ok">Published</span>':'<span class="pill warn">Hidden</span>'}</td>
+        <td><span class="pill">${esc(({Frontend:'واجهات أمامية',Backend:'خادم خلفي',Mobile:'جوال',Tools:'أدوات',Database:'قواعد بيانات',Design:'تصميم'})[t.category] || t.category || '—')}</span></td>
+        <td>${t.published!==false?'<span class="pill ok">منشور</span>':'<span class="pill warn">مخفي</span>'}</td>
         <td>${esc(t.sort_order??0)}</td>
-        <td class="actions"><button class="btn-icon move" data-move-tech="${esc(t.id)}" data-dir="-1" ${idx<=0?'disabled':''}>↑</button><button class="btn-icon move" data-move-tech="${esc(t.id)}" data-dir="1" ${idx>=state.technologies.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-tech="${esc(t.id)}">Edit</button><button class="btn-icon danger" data-del-tech="${esc(t.id)}">Delete</button></td>
+        <td class="actions"><button class="btn-icon move" data-move-tech="${esc(t.id)}" data-dir="-1" ${idx<=0?'disabled':''} aria-label="تحريك لأعلى" title="تحريك لأعلى">↑</button><button class="btn-icon move" data-move-tech="${esc(t.id)}" data-dir="1" ${idx>=state.technologies.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-tech="${esc(t.id)}">تعديل</button><button class="btn-icon danger" data-del-tech="${esc(t.id)}">حذف</button></td>
       </tr>`; }).join('');
     tb.querySelectorAll('[data-edit-tech]').forEach(b=>b.addEventListener('click',()=>{ const t=state.technologies.find(x=>String(x.id)===String(b.dataset.editTech)); if(t) openTechModal(t); }));
-    tb.querySelectorAll('[data-del-tech]').forEach(b=>b.addEventListener('click',()=>deleteRow('technologies',b.dataset.delTech,'technology',loadTech)));
+    tb.querySelectorAll('[data-del-tech]').forEach(b=>b.addEventListener('click',()=>deleteRow('technologies',b.dataset.delTech,'هذه التقنية',loadTech)));
     tb.querySelectorAll('[data-move-tech]').forEach(b=>b.addEventListener('click',()=>moveItem('technologies',state.technologies,b.dataset.moveTech,Number(b.dataset.dir),loadTech)));
     tb.querySelectorAll('[data-sel-tech]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked)state.selected.technologies.add(String(c.dataset.selTech)); else state.selected.technologies.delete(String(c.dataset.selTech)); updateBulkBar('technologies','techBulkBar'); }));
     updateBulkBar('technologies','techBulkBar');
@@ -2976,13 +3030,13 @@
     const isEdit = !!item;
     openModal(isEdit ? 'Edit technology' : 'Add technology', `
       <div class="form-grid">
-        <div class="field"><label>Name</label><input class="input" id="t_name" value="${esc(t.name||'')}" placeholder="React"></div>
-        <div class="field"><label>Category</label><input class="input" id="t_category" value="${esc(t.category||'')}" placeholder="Frontend / Backend / Mobile / Tools"></div>
-        <div class="field"><label>Sort order</label><input class="input" id="t_sort" type="number" value="${esc(t.sort_order ?? 0)}"></div>
-        <div class="field" style="display:flex; align-items:flex-end;"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t_published" ${t.published!==false?'checked':''}> Published</label></div>
+        <div class="field"><label>الاسم</label><input class="input" id="t_name" value="${esc(t.name||'')}" placeholder="React"></div>
+        <div class="field"><label>التصنيف</label><input class="input" id="t_category" value="${esc(t.category||'')}" placeholder="مثال: واجهات أمامية / خادم خلفي / جوال / أدوات"></div>
+        <div class="field"><label>ترتيب العرض</label><input class="input" id="t_sort" type="number" value="${esc(t.sort_order ?? 0)}"></div>
+        <div class="field" style="display:flex; align-items:flex-end;"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t_published" ${t.published!==false?'checked':''}> منشور في الموقع</label></div>
       </div>
       <div id="t_status" class="form-status"></div>
-    `, `<button class="btn btn-outline" id="t_cancel">Cancel</button><button class="btn btn-primary" id="t_save">Save</button>`);
+    `, `<button class="btn btn-outline" id="t_cancel">إلغاء</button><button class="btn btn-primary" id="t_save">حفظ</button>`);
     $('#t_cancel').addEventListener('click', closeModal);
     modalAutoSaver = createModalAutoSave({
       table: 'technologies',
@@ -3008,18 +3062,18 @@
     const tb = $('#expTbody'); if(!tb) return;
     const f=state.filters.experiences;
     const list=state.experiences.filter(x=> (f.pub==='published'? x.published!==false : f.pub==='hidden'? x.published===false : true) && matchesQuery(x,f.q,[i=>i.title,i=>i.place,'year']));
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${state.experiences.length?'No experience matches your search/filter.':'No experience entries yet.'}</td></tr>`; updateBulkBar('experiences','expBulkBar'); return; }
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${state.experiences.length?'لا توجد محطات خبرة تطابق البحث أو الفلتر.':'لا توجد محطات خبرة بعد.'}</td></tr>`; updateBulkBar('experiences','expBulkBar'); return; }
     tb.innerHTML = list.map(x => { const idx=state.experiences.findIndex(i=>String(i.id)===String(x.id)); return `
       <tr>
         <td><input type="checkbox" class="row-check" data-sel-exp="${esc(x.id)}" ${state.selected.experiences.has(String(x.id))?'checked':''}></td>
         <td><span class="pill">${esc(x.year||'-')}</span></td>
-        <td class="title-cell"><strong>${esc(pick(x.title,'en')||'Untitled')}</strong><small>${esc(pick(x.title,'fr'))}</small><small dir="rtl">${esc(pick(x.title,'ar'))}</small><div class="muted" style="font-size:12px;">${esc(pick(x.place,'en'))}</div></td>
-        <td>${x.published!==false?'<span class="pill ok">Published</span>':'<span class="pill warn">Hidden</span>'}</td>
+        <td class="title-cell"><strong>${esc(pick(x.title,'ar')||pick(x.title,'en')||'بدون عنوان')}</strong><small dir="ltr">${esc(pick(x.title,'en'))}</small><div class="muted" style="font-size:12px;">${esc(pick(x.place,'ar')||pick(x.place,'en'))}</div></td>
+        <td>${x.published!==false?'<span class="pill ok">منشور</span>':'<span class="pill warn">مخفي</span>'}</td>
         <td>${esc(x.sort_order??0)}</td>
-        <td class="actions"><button class="btn-icon move" data-move-exp="${esc(x.id)}" data-dir="-1" ${idx<=0?'disabled':''}>↑</button><button class="btn-icon move" data-move-exp="${esc(x.id)}" data-dir="1" ${idx>=state.experiences.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-exp="${esc(x.id)}">Edit</button><button class="btn-icon danger" data-del-exp="${esc(x.id)}">Delete</button></td>
+        <td class="actions"><button class="btn-icon move" data-move-exp="${esc(x.id)}" data-dir="-1" ${idx<=0?'disabled':''} aria-label="تحريك لأعلى" title="تحريك لأعلى">↑</button><button class="btn-icon move" data-move-exp="${esc(x.id)}" data-dir="1" ${idx>=state.experiences.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-exp="${esc(x.id)}">تعديل</button><button class="btn-icon danger" data-del-exp="${esc(x.id)}">حذف</button></td>
       </tr>`; }).join('');
     tb.querySelectorAll('[data-edit-exp]').forEach(b=>b.addEventListener('click',()=>{ const x=state.experiences.find(i=>String(i.id)===String(b.dataset.editExp)); if(x) openExpModal(x); }));
-    tb.querySelectorAll('[data-del-exp]').forEach(b=>b.addEventListener('click',()=>deleteRow('experiences',b.dataset.delExp,'experience entry',loadExperience)));
+    tb.querySelectorAll('[data-del-exp]').forEach(b=>b.addEventListener('click',()=>deleteRow('experiences',b.dataset.delExp,'محطة الخبرة هذه',loadExperience)));
     tb.querySelectorAll('[data-move-exp]').forEach(b=>b.addEventListener('click',()=>moveItem('experiences',state.experiences,b.dataset.moveExp,Number(b.dataset.dir),loadExperience)));
     tb.querySelectorAll('[data-sel-exp]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked)state.selected.experiences.add(String(c.dataset.selExp)); else state.selected.experiences.delete(String(c.dataset.selExp)); updateBulkBar('experiences','expBulkBar'); }));
     updateBulkBar('experiences','expBulkBar');
@@ -3030,21 +3084,21 @@
     const isEdit = !!item;
     openModal(isEdit ? 'Edit experience' : 'Add experience', `
       <div class="form-grid">
-        <div class="field"><label>Year / period</label><input class="input" id="e_year" value="${esc(x.year||'')}" placeholder="2024 - Present"></div>
-        <div class="field"><label>Sort order</label><input class="input" id="e_sort" type="number" value="${esc(x.sort_order ?? 0)}"></div>
-        <div class="field"><label>Title (EN)</label><input class="input" id="e_title_en" value="${esc(pick(x.title,'en'))}"></div>
-        <div class="field"><label>Title (FR)</label><input class="input" id="e_title_fr" value="${esc(pick(x.title,'fr'))}"></div>
-        <div class="field full"><label>Title (AR)</label><input class="input" id="e_title_ar" dir="rtl" value="${esc(pick(x.title,'ar'))}"></div>
-        <div class="field"><label>Place (EN)</label><input class="input" id="e_place_en" value="${esc(pick(x.place,'en'))}"></div>
-        <div class="field"><label>Place (FR)</label><input class="input" id="e_place_fr" value="${esc(pick(x.place,'fr'))}"></div>
-        <div class="field full"><label>Place (AR)</label><input class="input" id="e_place_ar" dir="rtl" value="${esc(pick(x.place,'ar'))}"></div>
-        <div class="field full"><label>Description (EN)</label><textarea class="textarea" id="e_desc_en" rows="3">${esc(pick(x.description,'en'))}</textarea></div>
-        <div class="field full"><label>Description (FR)</label><textarea class="textarea" id="e_desc_fr" rows="3">${esc(pick(x.description,'fr'))}</textarea></div>
-        <div class="field full"><label>Description (AR)</label><textarea class="textarea" id="e_desc_ar" rows="3" dir="rtl">${esc(pick(x.description,'ar'))}</textarea></div>
-        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="e_published" ${x.published!==false?'checked':''}> Published</label></div>
+        <div class="field"><label>السنة / الفترة</label><input class="input" id="e_year" value="${esc(x.year||'')}" placeholder="2024 - حتى الآن"></div>
+        <div class="field"><label>ترتيب العرض</label><input class="input" id="e_sort" type="number" value="${esc(x.sort_order ?? 0)}"></div>
+        <div class="field"><label>العنوان بالإنجليزية</label><input class="input" id="e_title_en" value="${esc(pick(x.title,'en'))}"></div>
+        <div class="field"><label>العنوان بالفرنسية</label><input class="input" id="e_title_fr" value="${esc(pick(x.title,'fr'))}"></div>
+        <div class="field full"><label>العنوان بالعربية</label><input class="input" id="e_title_ar" dir="rtl" value="${esc(pick(x.title,'ar'))}"></div>
+        <div class="field"><label>المكان بالإنجليزية</label><input class="input" id="e_place_en" value="${esc(pick(x.place,'en'))}"></div>
+        <div class="field"><label>المكان بالفرنسية</label><input class="input" id="e_place_fr" value="${esc(pick(x.place,'fr'))}"></div>
+        <div class="field full"><label>المكان بالعربية</label><input class="input" id="e_place_ar" dir="rtl" value="${esc(pick(x.place,'ar'))}"></div>
+        <div class="field full"><label>الوصف بالإنجليزية</label><textarea class="textarea" id="e_desc_en" rows="3">${esc(pick(x.description,'en'))}</textarea></div>
+        <div class="field full"><label>الوصف بالفرنسية</label><textarea class="textarea" id="e_desc_fr" rows="3">${esc(pick(x.description,'fr'))}</textarea></div>
+        <div class="field full"><label>الوصف بالعربية</label><textarea class="textarea" id="e_desc_ar" rows="3" dir="rtl">${esc(pick(x.description,'ar'))}</textarea></div>
+        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="e_published" ${x.published!==false?'checked':''}> منشور في الموقع</label></div>
       </div>
       <div id="e_status" class="form-status"></div>
-    `, `<button class="btn btn-outline" id="e_cancel">Cancel</button><button class="btn btn-primary" id="e_save">Save</button>`);
+    `, `<button class="btn btn-outline" id="e_cancel">إلغاء</button><button class="btn btn-primary" id="e_save">حفظ</button>`);
     setupLangTabs(modalBody);
     $('#e_cancel').addEventListener('click', closeModal);
     modalAutoSaver = createModalAutoSave({
@@ -3073,26 +3127,26 @@
 
   // ---------- Generic save/delete ----------
   async function saveSimple(table, item, payload, statusId, btnId, reloadFn) {
-    if (!canWrite()) { const s=$('#'+statusId); s.className='form-status show error'; s.textContent='Supabase is not configured.'; return; }
+    if (!canWrite()) { const s=$('#'+statusId); s.className='form-status show error'; s.textContent='لم يتم إعداد الاتصال بقاعدة البيانات.'; return; }
     if (isPreviewTable(table)) { const s=$('#'+statusId); s.className='form-status show error'; s.textContent=tUI('Preview only — import the current site content into the database first, then you can edit.'); return; }
     const btn = $('#'+btnId); btn.disabled = true;
     try {
       if (item && item.id) await DB.update(table, item.id, payload);
       else await DB.insert(table, payload);
       closeModal();
-      showGlobalStatus('success', 'Saved.');
+      showGlobalStatus('success', 'تم الحفظ.');
       await reloadFn(); renderDashboard();
     } catch (err) {
       console.error(err);
-      const s=$('#'+statusId); s.className='form-status show error'; s.textContent = 'Save failed: ' + (err.message || err);
+      const s=$('#'+statusId); s.className='form-status show error'; s.textContent = localizeMessage('فشل الحفظ. ' + (err.message || err));
     } finally { btn.disabled = false; }
   }
 
   async function deleteRow(table, id, label, reloadFn) {
     if (blockIfPreview(table)) return;
-    if (!(await confirmDialog(`Delete this ${label}? This cannot be undone.`, 'Delete'))) return;
-    try { await DB.remove(table, id); showGlobalStatus('success', 'Deleted.'); await reloadFn(); renderDashboard(); }
-    catch (err) { console.error(err); showGlobalStatus('error', 'Delete failed: ' + (err.message||err)); }
+    if (!(await confirmDialog(`حذف ${label}؟ لا يمكن التراجع عن هذا الإجراء.`, 'حذف'))) return;
+    try { await DB.remove(table, id); showGlobalStatus('success', 'تم الحذف.'); await reloadFn(); renderDashboard(); }
+    catch (err) { console.error(err); showGlobalStatus('error', 'فشل الحذف. ' + (err.message||err)); }
   }
   // ---------- Designs ----------
   async function loadDesigns() {
@@ -3110,19 +3164,19 @@
     const f=state.filters.designs;
     const norm = d => ({...d, image_url: d.image_url||d.image||''});
     const list=state.designs.map(norm).filter(d=> (f.pub==='published'? d.published!==false : f.pub==='hidden'? d.published===false : true) && matchesQuery(d,f.q,[x=>x.title,'category']));
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" class="muted">${state.designs.length?'No designs match your search/filter.':'No designs yet.'}</td></tr>`; updateBulkBar('designs','designBulkBar'); return; }
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" class="muted">${state.designs.length?'لا توجد تصاميم تطابق البحث أو الفلتر.':'لا توجد تصاميم بعد.'}</td></tr>`; updateBulkBar('designs','designBulkBar'); return; }
     tb.innerHTML = list.map(d => { const idx=state.designs.findIndex(x=>String(x.id)===String(d.id)); return `
       <tr>
         <td><input type="checkbox" class="row-check" data-sel-design="${esc(d.id)}" ${state.selected.designs.has(String(d.id))?'checked':''}></td>
         <td>${d.image_url?`<img class="thumb" src="${esc(d.image_url)}" alt="">`:'<span class="muted">—</span>'}</td>
-        <td class="title-cell"><strong>${esc(pick(d.title,'en')||'Untitled')}</strong><small>${esc(pick(d.title,'fr'))}</small><small dir="rtl">${esc(pick(d.title,'ar'))}</small></td>
-        <td><span class="pill">${esc(d.category||'-')}</span></td>
-        <td>${d.published!==false?'<span class="pill ok">Published</span>':'<span class="pill warn">Hidden</span>'}</td>
+        <td class="title-cell"><strong>${esc(pick(d.title,'ar')||pick(d.title,'en')||'بدون عنوان')}</strong><small dir="ltr">${esc(pick(d.title,'en'))}</small></td>
+        <td><span class="pill">${esc(({web:'موقع',mobile:'تطبيق جوال',ui:'واجهة مستخدم'})[d.category] || d.category || '—')}</span></td>
+        <td>${d.published!==false?'<span class="pill ok">منشور</span>':'<span class="pill warn">مخفي</span>'}</td>
         <td>${esc(d.sort_order??0)}</td>
-        <td class="actions"><button class="btn-icon move" data-move-design="${esc(d.id)}" data-dir="-1" ${idx<=0?'disabled':''}>↑</button><button class="btn-icon move" data-move-design="${esc(d.id)}" data-dir="1" ${idx>=state.designs.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-design="${esc(d.id)}">Edit</button><button class="btn-icon danger" data-del-design="${esc(d.id)}">Delete</button></td>
+        <td class="actions"><button class="btn-icon move" data-move-design="${esc(d.id)}" data-dir="-1" ${idx<=0?'disabled':''} aria-label="تحريك لأعلى" title="تحريك لأعلى">↑</button><button class="btn-icon move" data-move-design="${esc(d.id)}" data-dir="1" ${idx>=state.designs.length-1?'disabled':''}>↓</button><button class="btn-icon" data-edit-design="${esc(d.id)}">تعديل</button><button class="btn-icon danger" data-del-design="${esc(d.id)}">حذف</button></td>
       </tr>`; }).join('');
     tb.querySelectorAll('[data-edit-design]').forEach(b=>b.addEventListener('click',()=>{ const d=state.designs.find(x=>String(x.id)===String(b.dataset.editDesign)); if(d) openDesignModal(d); }));
-    tb.querySelectorAll('[data-del-design]').forEach(b=>b.addEventListener('click',()=>deleteRow('designs',b.dataset.delDesign,'design',loadDesigns)));
+    tb.querySelectorAll('[data-del-design]').forEach(b=>b.addEventListener('click',()=>deleteRow('designs',b.dataset.delDesign,'هذا التصميم',loadDesigns)));
     tb.querySelectorAll('[data-move-design]').forEach(b=>b.addEventListener('click',()=>moveItem('designs',state.designs,b.dataset.moveDesign,Number(b.dataset.dir),loadDesigns)));
     tb.querySelectorAll('[data-sel-design]').forEach(c=>c.addEventListener('change',()=>{ if(c.checked)state.selected.designs.add(String(c.dataset.selDesign)); else state.selected.designs.delete(String(c.dataset.selDesign)); updateBulkBar('designs','designBulkBar'); }));
     updateBulkBar('designs','designBulkBar');
@@ -3132,19 +3186,19 @@
     const isEdit = !!item;
     openModal(isEdit ? 'Edit design' : 'Add design', `
       <div class="form-grid">
-        <div class="field"><label>Category</label><input class="input" id="d_category" value="${esc(d.category||'ui')}" placeholder="web / mobile / ui"></div>
-        <div class="field"><label>Sort order</label><input class="input" id="d_sort" type="number" value="${esc(d.sort_order ?? 0)}"></div>
-        <div class="field"><label>Title (EN)</label><input class="input" id="d_title_en" value="${esc(pick(d.title,'en'))}"></div>
-        <div class="field"><label>Title (FR)</label><input class="input" id="d_title_fr" value="${esc(pick(d.title,'fr'))}"></div>
-        <div class="field full"><label>Title (AR)</label><input class="input" id="d_title_ar" dir="rtl" value="${esc(pick(d.title,'ar'))}"></div>
-        <div class="field full"><label>Description (EN)</label><textarea class="textarea" id="d_desc_en" rows="2">${esc(pick(d.description,'en'))}</textarea></div>
-        <div class="field full"><label>Description (FR)</label><textarea class="textarea" id="d_desc_fr" rows="2">${esc(pick(d.description,'fr'))}</textarea></div>
-        <div class="field full"><label>Description (AR)</label><textarea class="textarea" id="d_desc_ar" rows="2" dir="rtl">${esc(pick(d.description,'ar'))}</textarea></div>
+        <div class="field"><label>التصنيف</label><input class="input" id="d_category" value="${esc(d.category||'ui')}" placeholder="مثال: موقع / جوال / واجهة"></div>
+        <div class="field"><label>ترتيب العرض</label><input class="input" id="d_sort" type="number" value="${esc(d.sort_order ?? 0)}"></div>
+        <div class="field"><label>العنوان بالإنجليزية</label><input class="input" id="d_title_en" value="${esc(pick(d.title,'en'))}"></div>
+        <div class="field"><label>العنوان بالفرنسية</label><input class="input" id="d_title_fr" value="${esc(pick(d.title,'fr'))}"></div>
+        <div class="field full"><label>العنوان بالعربية</label><input class="input" id="d_title_ar" dir="rtl" value="${esc(pick(d.title,'ar'))}"></div>
+        <div class="field full"><label>الوصف بالإنجليزية</label><textarea class="textarea" id="d_desc_en" rows="2">${esc(pick(d.description,'en'))}</textarea></div>
+        <div class="field full"><label>الوصف بالفرنسية</label><textarea class="textarea" id="d_desc_fr" rows="2">${esc(pick(d.description,'fr'))}</textarea></div>
+        <div class="field full"><label>الوصف بالعربية</label><textarea class="textarea" id="d_desc_ar" rows="2" dir="rtl">${esc(pick(d.description,'ar'))}</textarea></div>
         <div class="field full"><label>${esc(tUI('Design image'))}</label><div id="d_image_mount"></div></div>
-        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="d_published" ${d.published!==false?'checked':''}> Published</label></div>
+        <div class="field"><label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="d_published" ${d.published!==false?'checked':''}> منشور في الموقع</label></div>
       </div>
       <div id="d_status" class="form-status"></div>
-    `, `<button class="btn btn-outline" id="d_cancel">Cancel</button><button class="btn btn-primary" id="d_save">Save</button>`);
+    `, `<button class="btn btn-outline" id="d_cancel">إلغاء</button><button class="btn btn-primary" id="d_save">حفظ</button>`);
     setupLangTabs(modalBody);
     const dImg = mountImageUploader({ mount: 'd_image_mount', inputId: 'd_image_file', initial: d.image_url || d.image || '', folder: 'designs', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
     $('#d_cancel').addEventListener('click', closeModal);
@@ -3184,62 +3238,62 @@
       if(f.status==='read' && !m.is_read) return false;
       return matchesQuery(m,f.q,['name','email','subject','message','phone']);
     });
-    if (!filtered.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${all.length?'No messages match your search/filter.':'No messages yet. Messages from the contact form will appear here.'}</td></tr>`; renderDashboard(); return; }
+    if (!filtered.length) { tb.innerHTML = `<tr><td colspan="6" class="muted">${all.length?'لا توجد رسائل تطابق البحث أو الفلتر.':'لا توجد رسائل بعد. ستظهر هنا رسائل نموذج التواصل.'}</td></tr>`; renderDashboard(); return; }
     tb.innerHTML = filtered.map(m => {
-      const subj = (m.subject || '(no subject)');
+      const subj = (m.subject || '(بدون موضوع)');
       return `<tr>
         <td style="white-space:nowrap;">${esc(fmtDate(m.created_at))}</td>
         <td><strong>${esc(m.name || '-')}</strong></td>
         <td><a href="mailto:${esc(m.email||'')}" style="color:var(--accent);">${esc(m.email || '-')}</a></td>
         <td>${esc(subj.length > 40 ? subj.slice(0,40)+'…' : subj)}</td>
-        <td>${m.is_read ? '<span class="pill">Read</span>' : '<span class="pill warn">New</span>'}</td>
+        <td>${m.is_read ? '<span class="pill">مقروءة</span>' : '<span class="pill warn">جديدة</span>'}</td>
         <td class="actions">
-          <button class="btn-icon" data-view-msg="${esc(m.id)}">View</button>
+          <button class="btn-icon" data-view-msg="${esc(m.id)}">عرض</button>
           ${m.phone ? `<a class="btn-icon" target="_blank" rel="noopener" href="https://wa.me/${esc(String(m.phone).replace(/[^0-9]/g,''))}">WhatsApp</a>` : ''}
-          <button class="btn-icon" data-toggle-read-msg="${esc(m.id)}">${m.is_read ? 'Mark unread' : 'Mark read'}</button>
-          <button class="btn-icon danger" data-del-msg="${esc(m.id)}">Delete</button>
+          <button class="btn-icon" data-toggle-read-msg="${esc(m.id)}">${m.is_read ? 'تعليم كغير مقروءة' : 'تعليم كمقروءة'}</button>
+          <button class="btn-icon danger" data-del-msg="${esc(m.id)}">حذف</button>
         </td>
       </tr>`;
     }).join('');
     tb.querySelectorAll('[data-view-msg]').forEach(b => b.addEventListener('click', () => {
       const m = state.messages.find(x => String(x.id) === String(b.dataset.viewMsg)); if (m) openMessage(m);
     }));
-    tb.querySelectorAll('[data-toggle-read-msg]').forEach(b => b.addEventListener('click', async () => { const m = state.messages.find(x => String(x.id) === String(b.dataset.toggleReadMsg)); if (!m) return; try { await DB.markMessageRead(m.id, !m.is_read); m.is_read = !m.is_read; renderMessages(); renderDashboard(); } catch(e) { showGlobalStatus('error','Failed: '+(e.message||e)); } }));
+    tb.querySelectorAll('[data-toggle-read-msg]').forEach(b => b.addEventListener('click', async () => { const m = state.messages.find(x => String(x.id) === String(b.dataset.toggleReadMsg)); if (!m) return; try { await DB.markMessageRead(m.id, !m.is_read); m.is_read = !m.is_read; renderMessages(); renderDashboard(); } catch(e) { showGlobalStatus('error','فشل الإجراء. '+(e.message||e)); } }));
     tb.querySelectorAll('[data-del-msg]').forEach(b => b.addEventListener('click', () => deleteMessage(b.dataset.delMsg)));
   }
 
   async function openMessage(m) {
-    openModal('Message', `
+    openModal('رسالة', `
       <div class="msg-detail">
         <div class="msg-meta">
-          <div class="k">From</div><div><strong>${esc(m.name || '-')}</strong></div>
-          <div class="k">Email</div><div><a href="mailto:${esc(m.email||'')}" style="color:var(--accent);">${esc(m.email||'-')}</a></div>
-          <div class="k">Phone</div><div>${m.phone ? esc(m.phone) : '<span class="muted">-</span>'}</div>
-          <div class="k">Subject</div><div>${esc(m.subject || '(no subject)')}</div>
-          <div class="k">Date</div><div>${esc(fmtDate(m.created_at))}</div>
+          <div class="k">من</div><div><strong>${esc(m.name || '-')}</strong></div>
+          <div class="k">البريد الإلكتروني</div><div><a href="mailto:${esc(m.email||'')}" style="color:var(--accent);">${esc(m.email||'-')}</a></div>
+          <div class="k">الهاتف</div><div>${m.phone ? esc(m.phone) : '<span class="muted">-</span>'}</div>
+          <div class="k">الموضوع</div><div>${esc(m.subject || '(بدون موضوع)')}</div>
+          <div class="k">التاريخ</div><div>${esc(fmtDate(m.created_at))}</div>
         </div>
         <div>
-          <div class="k muted" style="font-size:13px; margin-bottom:8px;">Message</div>
+          <div class="k muted" style="font-size:13px; margin-bottom:8px;">نص الرسالة</div>
           <div class="msg-body">${esc(m.message || '')}</div>
         </div>
       </div>
     `, `
-      <a class="btn btn-outline" href="mailto:${esc(m.email||'')}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Your message'))}">Reply by email</a>
-      <button class="btn btn-outline" id="copyTplBtn">Copy reply template</button>
-      ${m.is_read ? '' : '<button class="btn btn-primary" id="markReadBtn">Mark as read</button>'}
-      <button class="btn btn-outline" id="closeMsgBtn">Close</button>
+      <a class="btn btn-outline" href="mailto:${esc(m.email||'')}?subject=${encodeURIComponent('رد: ' + (m.subject || 'رسالتك'))}">الرد بالبريد الإلكتروني</a>
+      <button class="btn btn-outline" id="copyTplBtn">نسخ قالب الرد</button>
+      ${m.is_read ? '' : '<button class="btn btn-primary" id="markReadBtn">تعليم كمقروءة</button>'}
+      <button class="btn btn-outline" id="closeMsgBtn">إغلاق</button>
     `);
     $('#closeMsgBtn').addEventListener('click', closeModal);
     const copyBtn = $('#copyTplBtn');
     if (copyBtn) copyBtn.addEventListener('click', async()=>{
-      const tpl = `Hello ${m.name||''},\n\nThank you for contacting Red1 Studio regarding "${m.subject||'your project'}".\n\n[Write your reply here]\n\nBest regards,\nRedouane Benichou — Red1 Studio\n${state.settings?.email||''}`;
-      try{ await navigator.clipboard.writeText(tpl); copyBtn.textContent='Copied!'; setTimeout(()=>copyBtn.textContent='Copy reply template',1600); }catch(e){ showGlobalStatus('error','Copy failed: '+(e.message||e)); }
+      const tpl = `مرحبًا ${m.name||''}،\n\nشكرًا لتواصلك مع Red1 Studio بخصوص «${m.subject||'مشروعك'}».\n\n[اكتب ردك هنا]\n\nمع أطيب التحيات،\nرضوان بن يشو — Red1 Studio\n${state.settings?.email||''}`;
+      try{ await navigator.clipboard.writeText(tpl); copyBtn.textContent='تم النسخ!'; setTimeout(()=>copyBtn.textContent='نسخ قالب الرد',1600); }catch(e){ showGlobalStatus('error','فشل النسخ. '+(e.message||e)); }
     });
     const mark = $('#markReadBtn');
     if (mark) mark.addEventListener('click', async () => {
       mark.disabled = true;
-      try { await DB.markMessageRead(m.id, true); closeModal(); await loadMessages(); showGlobalStatus('success','Marked as read.'); }
-      catch (err) { console.error(err); showGlobalStatus('error','Failed: '+(err.message||err)); }
+      try { await DB.markMessageRead(m.id, true); closeModal(); await loadMessages(); showGlobalStatus('success','تم تعليم الرسالة كمقروءة.'); }
+      catch (err) { console.error(err); showGlobalStatus('error','فشل الإجراء. '+(err.message||err)); }
     });
     if (!m.is_read) {
       try { await DB.markMessageRead(m.id, true); m.is_read = true; renderMessages(); renderDashboard(); } catch(e) { /* ignore */ }
@@ -3247,19 +3301,19 @@
   }
 
   async function deleteMessage(id) {
-    if (!(await confirmDialog('Delete this message?', 'Delete'))) return;
-    try { await DB.remove('messages', id); showGlobalStatus('success','Message deleted.'); await loadMessages(); }
-    catch (err) { console.error(err); showGlobalStatus('error','Delete failed: '+(err.message||err)); }
+    if (!(await confirmDialog('حذف هذه الرسالة؟', 'حذف'))) return;
+    try { await DB.remove('messages', id); showGlobalStatus('success','تم حذف الرسالة.'); await loadMessages(); }
+    catch (err) { console.error(err); showGlobalStatus('error','فشل الحذف. '+(err.message||err)); }
   }
 
   // ---------- Site Content ----------
   async function loadSiteContent(key) {
     state.currentContentKey = key;
     const titleEl = document.getElementById('contentFormTitle');
-    if (titleEl) titleEl.textContent = key.charAt(0).toUpperCase()+key.slice(1)+' content';
+    if (titleEl) titleEl.textContent = ({ hero:'محتوى واجهة الصفحة الرئيسية', studio:'محتوى صفحة الاستوديو', about:'محتوى صفحة «من أنا»' })[key] || 'محتوى الصفحة';
     let row = null;
     try { row = await DB.getContent(key); state.contentLoaded[key] = true; delete state.loadErrors['content:'+key]; }
-    catch(e) { console.warn(e); state.contentLoaded[key] = false; state.loadErrors['content:'+key] = e.message || String(e); showGlobalStatus('error', 'Content could not be loaded — editing is paused to avoid overwriting stored content.'); }
+    catch(e) { console.warn(e); state.contentLoaded[key] = false; state.loadErrors['content:'+key] = e.message || String(e); showGlobalStatus('error', 'تعذّر تحميل المحتوى — التعديل متوقف مؤقتًا لتجنب الكتابة فوق المحتوى المحفوظ.'); }
     if (!row && window.DEFAULT_DATA && window.DEFAULT_DATA[key]) row = window.DEFAULT_DATA[key];
     state.contentCache[key] = row || {};
     const f = document.getElementById('contentForm'); if(!f) return;
@@ -3273,13 +3327,13 @@
   }
   function collectSiteContentPayload(key) {
     const f = document.getElementById('contentForm');
-    if (!f) throw new Error('Content form not found.');
+    if (!f) throw new Error('لم يتم العثور على نموذج المحتوى.');
     const g = n => (f.elements[n] ? f.elements[n].value.trim() : '');
     let data = {};
     const raw = g('c_data');
     if (raw) {
       try { data = JSON.parse(raw); }
-      catch (err) { throw new Error('Extra data is not valid JSON: ' + err.message); }
+      catch (err) { throw new Error('البيانات الإضافية ليست بصيغة JSON صحيحة. راجع الأقواس والفواصل.'); }
     }
     return { key,
       title: { en: g('c_title_en'), fr: g('c_title_fr'), ar: g('c_title_ar') },
@@ -3288,67 +3342,67 @@
       data };
   }
   async function performSaveSiteContent(key, { silent = false } = {}) {
-    if (DB.enabled && state.contentLoaded[key] === false) throw new Error('Content was not loaded from the database; reload before editing.');
-    if (!canWrite()) throw new Error('Supabase is not configured. Set js/config.js first.');
+    if (DB.enabled && state.contentLoaded[key] === false) throw new Error('لم يُحمّل المحتوى من قاعدة البيانات؛ أعد تحميل الصفحة قبل التعديل.');
+    if (!canWrite()) throw new Error('لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.');
     const payload = collectSiteContentPayload(key);
     await DB.upsertContent(payload);
     state.contentCache = state.contentCache || {};
     state.contentCache[key] = payload;
-    if (!silent) showGlobalStatus('success', `Saved "${payload.key}" content.`);
+    if (!silent) showGlobalStatus('success', 'تم حفظ محتوى الصفحة.');
     return payload;
   }
   async function saveSiteContent(e) {
     if (e) e.preventDefault();
     cancelAutoSave('content');
-    if (!canWrite()) { showGlobalStatus('error', 'Supabase is not configured. Set js/config.js first.'); return; }
+    if (!canWrite()) { showGlobalStatus('error', 'لم يتم إعداد الاتصال بقاعدة البيانات. اضبط ملف js/config.js أولًا.'); return; }
     const key = state.currentContentKey;
     const btn = document.getElementById('saveContentBtn');
     if (btn) { btn.disabled = true; btn.textContent = tUI('Saving...'); }
     try {
       await enqueueAutoSave(() => performSaveSiteContent(key, { silent: true }));
-      showGlobalStatus('success', `Saved "${key}" content.`);
+      showGlobalStatus('success', 'تم حفظ محتوى الصفحة.');
     } catch (err) {
       console.error(err);
-      showGlobalStatus('error', 'Save failed: ' + (err.message || err));
+      showGlobalStatus('error', 'فشل الحفظ. ' + (err.message || err));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = state.adminLang === 'ar' ? 'حفظ المحتوى' : state.adminLang === 'fr' ? 'Enregistrer le contenu' : 'Save content'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'حفظ المحتوى'; }
     }
   }
 
   // ---------- Media Library ----------
   async function loadMedia() {
     const grid=document.getElementById('mediaGrid'); if(!grid) return;
-    grid.innerHTML='<p class="muted">Loading files...</p>';
+    grid.innerHTML='<p class="muted">جارٍ تحميل الملفات…</p>';
     try{
       state.mediaFiles = DB.isConfigured() ? await DB.listAllStorageFiles() : [];
       renderMedia((document.getElementById('mediaSearch')?.value||'').trim());
-    }catch(e){ console.error(e); grid.innerHTML=`<p class="muted">Failed to load media: ${esc(e.message||e)}</p>`; }
+    }catch(e){ console.error(e); grid.innerHTML='<p class="muted">تعذّر تحميل مكتبة الوسائط. تحقق من الاتصال ثم حدّث الصفحة.</p>'; }
   }
   function renderMedia(q='') {
     const grid=document.getElementById('mediaGrid'); if(!grid) return;
     const files=state.mediaFiles.filter(f=>!q||f.path.toLowerCase().includes(q.toLowerCase()));
-    if(!DB.isConfigured()){ grid.innerHTML='<p class="muted">Supabase is not configured, so Storage cannot be listed. Configure js/config.js first.</p>'; return; }
-    if(!files.length){ grid.innerHTML='<p class="muted">No files found. Upload an image from Projects/Designs/Settings first.</p>'; return; }
+    if(!DB.isConfigured()){ grid.innerHTML='<p class="muted">لم يتم إعداد الاتصال بقاعدة البيانات، لذلك لا يمكن عرض ملفات التخزين. اضبط ملف js/config.js أولًا.</p>'; return; }
+    if(!files.length){ grid.innerHTML='<p class="muted">لا توجد ملفات. ارفع صورة أولًا من المشاريع أو التصاميم أو الإعدادات.</p>'; return; }
     grid.innerHTML=files.map(f=>{
       const url=DB.storagePublicUrl(f.path);
       const isImg=/\.(png|jpe?g|webp|gif|svg|avif)$/i.test(f.name);
       return `<div class="media-card">${isImg?`<img src="${esc(url)}" alt="">`:'<div style="height:140px;display:grid;place-items:center;background:var(--surface-2);">File</div>'}
         <div class="media-meta"><strong>${esc(f.name)}</strong><div class="muted">${esc(f.path)}</div></div>
-        <div class="media-actions"><button class="btn-icon" data-media-copy="${esc(url)}">Copy URL</button><a class="btn-icon" href="${esc(url)}" target="_blank" rel="noopener">Open</a><button class="btn-icon danger" data-media-del="${esc(f.path)}">Delete</button></div>
+        <div class="media-actions"><button class="btn-icon" data-media-copy="${esc(url)}">نسخ الرابط</button><a class="btn-icon" href="${esc(url)}" target="_blank" rel="noopener">فتح</a><button class="btn-icon danger" data-media-del="${esc(f.path)}">حذف</button></div>
       </div>`;
     }).join('');
-    grid.querySelectorAll('[data-media-copy]').forEach(b=>b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(b.dataset.mediaCopy); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy URL',1400);}catch(e){ showGlobalStatus('error','Copy failed'); } }));
+    grid.querySelectorAll('[data-media-copy]').forEach(b=>b.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(b.dataset.mediaCopy); b.textContent='تم النسخ!'; setTimeout(()=>b.textContent='نسخ الرابط',1400);}catch(e){ showGlobalStatus('error','فشل النسخ.'); } }));
     grid.querySelectorAll('[data-media-del]').forEach(b=>b.addEventListener('click',async()=>{
-      if(!(await confirmDialog(`Delete file "${b.dataset.mediaDel}" from Storage?`,'Delete file'))) return;
-      try{ await DB.deleteStorageFile(b.dataset.mediaDel); showGlobalStatus('success','File deleted.'); await loadMedia(); }catch(e){ showGlobalStatus('error','Delete failed: '+(e.message||e)); }
+      if(!(await confirmDialog(`حذف الملف «${b.dataset.mediaDel}» من مساحة التخزين؟`,'حذف الملف'))) return;
+      try{ await DB.deleteStorageFile(b.dataset.mediaDel); showGlobalStatus('success','تم حذف الملف.'); await loadMedia(); }catch(e){ showGlobalStatus('error','فشل الحذف. '+(e.message||e)); }
     }));
   }
 
   // ---------- Export / Import ----------
   async function exportAll() {
-    if(!canWrite()){ showGlobalStatus('error','Supabase is not configured. Cannot export server data (local preview only).'); return; }
+    if(!canWrite()){ showGlobalStatus('error','لم يتم إعداد الاتصال بقاعدة البيانات. لا يمكن تصدير بيانات الخادم في وضع المعاينة المحلية.'); return; }
     try{
-      showGlobalStatus('','Exporting...');
+      showGlobalStatus('','جارٍ التصدير…');
       const [settings, projects, services, technologies, experiences, designs, messages, contents, invoices, payments] = await Promise.all([
         DB.getSettings().catch(()=>null),
         DB.getAll('projects',{publishedOnly:false}).catch(()=>[]),
@@ -3364,13 +3418,13 @@
       const payload={ exported_at:new Date().toISOString(), version:3, settings, projects, services, technologies, experiences, designs, messages, site_content:contents, invoices, payments };
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`red1-portfolio-backup-${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-      showGlobalStatus('success','Export downloaded.');
-    }catch(e){ console.error(e); showGlobalStatus('error','Export failed: '+(e.message||e)); }
+      showGlobalStatus('success','تم تنزيل ملف التصدير.');
+    }catch(e){ console.error(e); showGlobalStatus('error','فشل التصدير. '+(e.message||e)); }
   }
   async function importAll(e) {
     const file=e.target.files && e.target.files[0]; e.target.value=''; if(!file) return;
-    if(!canWrite()){ showGlobalStatus('error','Supabase is not configured.'); return; }
-    if(!(await confirmDialog('Import this backup? Existing rows with matching ids will be updated, others inserted. Keep an export backup first.','Import'))) return;
+    if(!canWrite()){ showGlobalStatus('error','لم يتم إعداد الاتصال بقاعدة البيانات.'); return; }
+    if(!(await confirmDialog('استيراد هذه النسخة الاحتياطية؟ ستُحدّث العناصر ذات المعرّفات المطابقة وتُدخل العناصر الأخرى. احتفظ بنسخة مصدّرة أولًا.','استيراد'))) return;
     try{
       const text=await file.text(); const data=JSON.parse(text);
       if(data.settings) await DB.upsertSettings(data.settings);
@@ -3378,9 +3432,9 @@
       for(const t of tables){ const rows=data[t]||[]; for(const row of rows){ const {created_at, updated_at, ...rest}=row; try{ await DB.upsert(t, rest); }catch(err){ console.warn('import skip',t,err.message); } } }
       const contents=data.site_content||data.contents||[];
       for(const c of contents){ try{ await DB.upsertContent(c); }catch(err){ console.warn(err); } }
-      showGlobalStatus('success','Import complete. Refreshing...');
+      showGlobalStatus('success','اكتمل الاستيراد. جارٍ التحديث…');
       await refreshAll();
-    }catch(err){ console.error(err); showGlobalStatus('error','Import failed: '+(err.message||err)); }
+    }catch(err){ console.error(err); showGlobalStatus('error','فشل الاستيراد. '+(err.message||err)); }
   }
 
   // ---------- Finance ----------
@@ -3405,9 +3459,9 @@
     if (paid > 0) return 'partially_paid';
     return inv.status || 'draft';
   }
-  const INV_STATUS_EN = { draft: 'Draft', sent: 'Sent', partially_paid: 'Partially paid', paid: 'Paid', overdue: 'Overdue', cancelled: 'Cancelled' };
-  function invStatusLabel(st) { return tUI(INV_STATUS_EN[st] || st || 'Draft'); }
-  function projectTitle(p) { return p ? (pick(p.title, state.adminLang) || pick(p.title, 'en') || p.slug || '—') : '—'; }
+  const INV_STATUS_AR = { draft: 'مسودة', sent: 'مُرسلة', partially_paid: 'مدفوعة جزئيًا', paid: 'مدفوعة', overdue: 'متأخرة', cancelled: 'ملغاة' };
+  function invStatusLabel(st) { return INV_STATUS_AR[st] || 'مسودة'; }
+  function projectTitle(p) { return p ? (pick(p.title, 'ar') || pick(p.title, 'en') || p.slug || '—') : '—'; }
   function projectById(id) { return state.projects.find(p => String(p.id) === String(id)); }
   function nextInvoiceNumber() {
     const prefix = (state.settings && state.settings.invoice_prefix) || 'INV';
@@ -3419,7 +3473,7 @@
     while (state.invoices.some(i => i.number === candidate)) { n++; candidate = `${prefix}-${year}-${String(n).padStart(3, '0')}`; }
     return candidate;
   }
-  function methodLabel(m) { return tUI({ bank: 'Bank transfer', cash: 'Cash', card: 'Card', paypal: 'PayPal', wise: 'Wise', other: 'Other' }[m] || m || 'Other'); }
+  function methodLabel(m) { return ({ bank: 'تحويل بنكي', cash: 'نقدًا', card: 'بطاقة', paypal: 'PayPal', wise: 'Wise', other: 'أخرى' })[m] || 'أخرى'; }
 
   async function loadFinance() {
     try {
@@ -3439,7 +3493,7 @@
       state.trackingMessages = Array.isArray(msgs) ? msgs : [];
     } catch (e) { console.warn('Finance load:', e); state.invoices = []; state.payments = []; state.portalTokens = []; state.trackingUpdates = []; state.trackingFiles = []; state.trackingMessages = []; }
     const loadErrs = Object.entries(state.loadErrors || {}).filter(([,v]) => v);
-    if (loadErrs.length) showGlobalStatus('error', '⚠ Some admin data could not be loaded (' + loadErrs.map(([k]) => k).join(', ') + '). Empty lists may be incomplete — check Supabase migration/RLS.');
+    if (loadErrs.length) showGlobalStatus('error', '⚠ تعذّر تحميل بعض بيانات لوحة التحكم. قد تكون القوائم الفارغة غير مكتملة — تحقق من تحديثات قاعدة البيانات وسياسات الأمان.');
     renderFinanceOverview();
     renderInvoicesTable();
     renderPaymentsTable();
@@ -3456,7 +3510,7 @@
       msgBox.innerHTML = msgs.length ? msgs.map(m => {
         const proj = state.projects.find(p => String(p.id) === String(m.project_id));
         return `<div class="track-manager-item" style="margin-bottom:8px;flex-direction:column;align-items:flex-start;">
-          <span class="track-item-main"><span class="pill ${m.author_role === 'client' ? 'warn' : 'ok'}">${esc(TRACKING_KINDS[m.kind] || m.kind)}</span><strong>${esc(proj ? projectTitle(proj) : 'مشروع')}</strong><span class="muted">${esc(m.author_role === 'client' ? 'العميل' : 'المطور')} · ${esc((m.created_at || '').slice(0,16).replace('T',' '))}</span></span>
+          <span class="track-item-main"><span class="pill ${m.author_role === 'client' ? 'warn' : 'ok'}">${esc(TRACKING_KINDS[m.kind] || 'رسالة')}</span><strong>${esc(proj ? projectTitle(proj) : 'مشروع')}</strong><span class="muted">${esc(m.author_role === 'client' ? 'العميل' : 'المطور')} · ${esc(fmtDate(m.created_at))}</span></span>
           <div style="margin:6px 0;white-space:pre-wrap;">${esc(m.body || '')}</div>
           ${m.author_role === 'client' ? `<button type="button" class="btn btn-primary btn-sm" data-reply-msg="${esc(m.id)}">رد المطور</button>` : ''}
         </div>`;
@@ -3478,7 +3532,7 @@
     if (delBox) {
       const list = state.projects.filter(p => p.delivery_confirmed_at);
       delBox.innerHTML = list.length ? list.map(p => `<div class="track-manager-item" style="margin-bottom:6px;">
-        <span class="track-item-main"><span class="pill ok">✓ أكّد العميل الاستلام</span><strong>${esc(projectTitle(p))}</strong><span class="muted">${esc(String(p.delivery_confirmed_at).slice(0,16).replace('T',' '))}</span></span>
+        <span class="track-item-main"><span class="pill ok">✓ أكّد العميل الاستلام</span><strong>${esc(projectTitle(p))}</strong><span class="muted">${esc(fmtDate(p.delivery_confirmed_at))}</span></span>
       </div>`).join('') : '<p class="muted">لم يؤكّد أي عميل الاستلام بعد.</p>';
     }
   }
@@ -3510,7 +3564,7 @@
         const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         const sum = state.payments.filter(p => { const pd = new Date(p.paid_at || p.created_at); return `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}` === key; }).reduce((s, p) => s + Number(p.amount || 0), 0);
-        buckets.push({ key, sum, label: d.toLocaleDateString(state.adminLang === 'ar' ? 'ar-DZ' : state.adminLang === 'fr' ? 'fr-FR' : 'en-US', { month: 'short' }) });
+        buckets.push({ key, sum, label: d.toLocaleDateString('ar-DZ', { month: 'short' }) });
       }
       const max = Math.max(...buckets.map(b => b.sum), 1);
       chart.innerHTML = buckets.map(b => `<div class="fin-bar-wrap"><div class="fin-bar-val">${b.sum ? fmtMoney(b.sum, cur) : ''}</div><div class="fin-bar" style="height:${Math.max((b.sum / max) * 100, b.sum ? 4 : 1.5)}%"></div><div class="fin-bar-label">${esc(b.label)}</div></div>`).join('');
@@ -3518,14 +3572,14 @@
     const unpaidEl = document.getElementById('finUnpaid');
     if (unpaidEl) {
       const list = state.invoices.filter(i => invRemaining(i) > 0 && invDerivedStatus(i) !== 'cancelled').sort((a, b) => new Date(a.due_at || 8640000000000000) - new Date(b.due_at || 8640000000000000)).slice(0, 8);
-      unpaidEl.innerHTML = list.length ? list.map(inv => `<div class="row-check-line" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><strong>${esc(inv.number || '')}</strong><span>${esc(inv.client_name || '')}</span><span class="muted">${esc(projectTitle(projectById(inv.project_id)))}</span><span style="margin-inline-start:auto;">Remaining: <strong>${esc(fmtMoney(invRemaining(inv), inv.currency || cur))}</strong></span><span class="muted">Due: ${esc(fmtDateOnly(inv.due_at))}</span><button class="btn-icon" data-fin-pay="${esc(inv.id)}">Record payment</button><button class="btn-icon" data-fin-print="${esc(inv.id)}">Print</button></div>`).join('') : `<p class="muted">${state.adminLang === 'ar' ? 'لا توجد فواتير مستحقة غير مدفوعة.' : 'No unpaid invoices.'}</p>`;
+      unpaidEl.innerHTML = list.length ? list.map(inv => `<div class="row-check-line" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><strong>${esc(inv.number || '')}</strong><span>${esc(inv.client_name || '')}</span><span class="muted">${esc(projectTitle(projectById(inv.project_id)))}</span><span style="margin-inline-start:auto;">المتبقي: <strong>${esc(fmtMoney(invRemaining(inv), inv.currency || cur))}</strong></span><span class="muted">الاستحقاق: ${esc(fmtDateOnly(inv.due_at))}</span><button class="btn-icon" data-fin-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-fin-print="${esc(inv.id)}">طباعة</button></div>`).join('') : `<p class="muted">لا توجد فواتير مستحقة غير مدفوعة.</p>`;
       unpaidEl.querySelectorAll('[data-fin-pay]').forEach(b => b.addEventListener('click', () => openPaymentModal(null, b.dataset.finPay)));
       unpaidEl.querySelectorAll('[data-fin-print]').forEach(b => b.addEventListener('click', () => { const inv = state.invoices.find(x => String(x.id) === String(b.dataset.finPrint)); if (inv) printInvoice(inv); }));
     }
     const recentEl = document.getElementById('finRecent');
     if (recentEl) {
       const list = [...state.payments].sort((a, b) => new Date(b.paid_at || b.created_at) - new Date(a.paid_at || a.created_at)).slice(0, 6);
-      recentEl.innerHTML = list.length ? list.map(p => { const inv = state.invoices.find(x => String(x.id) === String(p.invoice_id)); return `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><strong>${esc(fmtMoney(p.amount, p.currency || cur))}</strong><span>${esc(methodLabel(p.method))}</span><span class="muted">${esc(inv ? inv.number : '')} · ${esc(inv ? (inv.client_name || '') : '')}</span><span class="muted" style="margin-inline-start:auto;">${esc(fmtDateOnly(p.paid_at || p.created_at))}</span></div>`; }).join('') : `<p class="muted">${state.adminLang === 'ar' ? 'لا توجد مدفوعات مسجلة بعد.' : 'No payments recorded yet.'}</p>`;
+      recentEl.innerHTML = list.length ? list.map(p => { const inv = state.invoices.find(x => String(x.id) === String(p.invoice_id)); return `<div style="display:flex;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><strong>${esc(fmtMoney(p.amount, p.currency || cur))}</strong><span>${esc(methodLabel(p.method))}</span><span class="muted">${esc(inv ? inv.number : '')} · ${esc(inv ? (inv.client_name || '') : '')}</span><span class="muted" style="margin-inline-start:auto;">${esc(fmtDateOnly(p.paid_at || p.created_at))}</span></div>`; }).join('') : `<p class="muted">لا توجد مدفوعات مسجلة بعد.</p>`;
     }
     translateStatic(document.body);
   }
@@ -3538,7 +3592,7 @@
       const proj = projectById(inv.project_id);
       return matchesQuery(inv, f.q, ['number', 'client_name', 'client_email', x => projectTitle(proj)]);
     });
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="9" class="muted">${state.invoices.length ? 'No invoices match your search/filter.' : 'No invoices yet. Create your first invoice.'}</td></tr>`; return; }
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="9" class="muted">${state.invoices.length ? 'لا توجد فواتير تطابق البحث أو الفلتر.' : 'لا توجد فواتير بعد. أنشئ أول فاتورة.'}</td></tr>`; return; }
     tb.innerHTML = list.map(inv => {
       const st = invDerivedStatus(inv);
       const pillCls = st === 'paid' ? 'ok' : (st === 'overdue' || st === 'partially_paid') ? 'warn' : st === 'cancelled' ? 'no' : '';
@@ -3549,9 +3603,9 @@
         <td>${esc(fmtMoney(invTotal(inv), inv.currency))}</td>
         <td>${esc(fmtMoney(invPaid(inv), inv.currency))}</td>
         <td><strong>${esc(fmtMoney(invRemaining(inv), inv.currency))}</strong></td>
-        <td><span class="pill ${pillCls}">${esc(INV_STATUS_EN[st] || st)}</span></td>
+        <td><span class="pill ${pillCls}">${esc(invStatusLabel(st))}</span></td>
         <td>${esc(fmtDateOnly(inv.due_at))}</td>
-        <td class="actions"><button class="btn-icon" data-inv-pay="${esc(inv.id)}">Record payment</button><button class="btn-icon" data-inv-print="${esc(inv.id)}">Print</button><button class="btn-icon" data-inv-edit="${esc(inv.id)}">Edit</button><button class="btn-icon danger" data-inv-del="${esc(inv.id)}">Delete</button></td>
+        <td class="actions"><button class="btn-icon" data-inv-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-inv-print="${esc(inv.id)}">طباعة</button><button class="btn-icon" data-inv-edit="${esc(inv.id)}">تعديل</button><button class="btn-icon danger" data-inv-del="${esc(inv.id)}">حذف</button></td>
       </tr>`;
     }).join('');
     tb.querySelectorAll('[data-inv-pay]').forEach(b => b.addEventListener('click', () => openPaymentModal(null, b.dataset.invPay)));
@@ -3567,7 +3621,7 @@
       const inv = state.invoices.find(x => String(x.id) === String(p.invoice_id));
       return matchesQuery(p, f.q, ['reference', 'method', 'note', x => inv ? inv.number : '', x => inv ? inv.client_name : '', x => projectTitle(projectById(p.project_id || (inv && inv.project_id)))]);
     }).sort((a, b) => new Date(b.paid_at || b.created_at) - new Date(a.paid_at || a.created_at));
-    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" class="muted">${state.payments.length ? 'No payments match your search.' : 'No payments yet.'}</td></tr>`; return; }
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" class="muted">${state.payments.length ? 'لا توجد مدفوعات تطابق البحث.' : 'لا توجد مدفوعات بعد.'}</td></tr>`; return; }
     tb.innerHTML = list.map(p => {
       const inv = state.invoices.find(x => String(x.id) === String(p.invoice_id));
       return `<tr>
@@ -3577,7 +3631,7 @@
         <td><span class="pill">${esc(p.method || 'bank')}</span></td>
         <td><strong>${esc(fmtMoney(p.amount, p.currency))}</strong></td>
         <td>${esc(p.reference || '')}</td>
-        <td class="actions"><button class="btn-icon" data-pay-edit="${esc(p.id)}">Edit</button><button class="btn-icon danger" data-pay-del="${esc(p.id)}">Delete</button></td>
+        <td class="actions"><button class="btn-icon" data-pay-edit="${esc(p.id)}">تعديل</button><button class="btn-icon danger" data-pay-del="${esc(p.id)}">حذف</button></td>
       </tr>`;
     }).join('');
     tb.querySelectorAll('[data-pay-edit]').forEach(b => b.addEventListener('click', () => { const p = state.payments.find(x => String(x.id) === String(b.dataset.payEdit)); if (p) openPaymentModal(p); }));
@@ -3597,30 +3651,30 @@
   }
   async function deleteInvoice(id) {
     const inv = state.invoices.find(x => String(x.id) === String(id));
-    if (!(await confirmDialog(`Delete invoice "${inv ? inv.number : id}"? Its payments will also be removed. This cannot be undone.`, 'Delete invoice'))) return;
-    try { await DB.remove('invoices', id); showGlobalStatus('success', 'Invoice deleted.'); await loadFinance(); }
-    catch (e) { showGlobalStatus('error', 'Delete failed: ' + (e.message || e)); }
+    if (!(await confirmDialog(`حذف الفاتورة «${inv ? inv.number : id}»؟ ستُحذف مدفوعاتها أيضًا. لا يمكن التراجع عن هذا الإجراء.`, 'حذف الفاتورة'))) return;
+    try { await DB.remove('invoices', id); showGlobalStatus('success', 'تم حذف الفاتورة.'); await loadFinance(); }
+    catch (e) { showGlobalStatus('error', 'فشل الحذف. ' + (e.message || e)); }
   }
   async function deletePayment(id) {
     const p = state.payments.find(x => String(x.id) === String(id));
-    if (!(await confirmDialog('Delete this payment record? Income totals will be updated.', 'Delete payment'))) return;
-    try { await DB.remove('payments', id); if (p) await recalcInvoiceStatus(p.invoice_id); showGlobalStatus('success', 'Payment deleted.'); await loadFinance(); }
-    catch (e) { showGlobalStatus('error', 'Delete failed: ' + (e.message || e)); }
+    if (!(await confirmDialog('حذف سجل الدفعة هذا؟ ستُحدّث إجماليات المدخول.', 'حذف الدفعة'))) return;
+    try { await DB.remove('payments', id); if (p) await recalcInvoiceStatus(p.invoice_id); showGlobalStatus('success', 'تم حذف الدفعة.'); await loadFinance(); }
+    catch (e) { showGlobalStatus('error', 'فشل الحذف. ' + (e.message || e)); }
   }
   // 12 fixed service rows — no preset prices (price is set per project), qty = 1, no tax.
   const INVOICE_SERVICES = [
     { id: 'requirements', label: { ar: 'تحليل المتطلبات', en: 'Requirements Analysis', fr: 'Analyse des besoins' }, desc: { ar: 'دراسة احتياجات العميل وتحديد متطلبات المشروع', en: 'Study client needs and define project requirements', fr: 'Étudier les besoins du client et définir les exigences du projet' } },
-    { id: 'ui_ux', label: { ar: 'UI/UX Design', en: 'UI/UX Design', fr: 'Design UI/UX' }, desc: { ar: 'تصميم واجهات وتجربة المستخدم', en: 'Designing user interfaces and user experience', fr: 'Conception des interfaces et de l’expérience utilisateur' } },
-    { id: 'frontend', label: { ar: 'Frontend Development', en: 'Frontend Development', fr: 'Développement Frontend' }, desc: { ar: 'برمجة وتطوير الواجهات الأمامية', en: 'Programming and developing front-end interfaces', fr: 'Programmation et développement des interfaces front-end' } },
-    { id: 'backend', label: { ar: 'Backend Development', en: 'Backend Development', fr: 'Développement Backend' }, desc: { ar: 'برمجة الخادم والمنطق البرمجي', en: 'Server-side programming and business logic', fr: 'Programmation serveur et logique métier' } },
-    { id: 'database', label: { ar: 'Database Development', en: 'Database Development', fr: 'Développement Base de Données' }, desc: { ar: 'تصميم وإنشاء قاعدة البيانات', en: 'Designing and creating the database', fr: 'Conception et création de la base de données' } },
-    { id: 'auth', label: { ar: 'Authentication System', en: 'Authentication System', fr: 'Système d’authentification' }, desc: { ar: 'تطوير نظام تسجيل الدخول وإدارة المستخدمين', en: 'Developing login and user management', fr: 'Développement de la connexion et de la gestion des utilisateurs' } },
-    { id: 'api', label: { ar: 'API Integration', en: 'API Integration', fr: 'Intégration API' }, desc: { ar: 'ربط الخدمات وواجهات API', en: 'Integrating services and APIs', fr: 'Connexion des services et interfaces API' } },
-    { id: 'admin_dashboard', label: { ar: 'Admin Dashboard', en: 'Admin Dashboard', fr: 'Tableau de bord Admin' }, desc: { ar: 'تطوير لوحة تحكم الإدارة', en: 'Developing the administration dashboard', fr: 'Développement du tableau de bord d’administration' } },
-    { id: 'testing', label: { ar: 'Testing & Debugging', en: 'Testing & Debugging', fr: 'Tests & Débogage' }, desc: { ar: 'اختبار المشروع وإصلاح الأخطاء', en: 'Testing the project and fixing bugs', fr: 'Test du projet et correction des bugs' } },
-    { id: 'deployment', label: { ar: 'Deployment', en: 'Deployment', fr: 'Déploiement' }, desc: { ar: 'رفع المشروع ونشره على الخادم', en: 'Uploading and deploying the project to the server', fr: 'Mise en ligne et déploiement du projet sur le serveur' } },
-    { id: 'responsive', label: { ar: 'Responsive Design', en: 'Responsive Design', fr: 'Design Responsive' }, desc: { ar: 'تكييف التصميم مع الهواتف والأجهزة المختلفة', en: 'Adapting the design to phones and other devices', fr: 'Adaptation du design aux téléphones et autres appareils' } },
-    { id: 'maintenance', label: { ar: 'Maintenance', en: 'Maintenance', fr: 'Maintenance' }, desc: { ar: 'صيانة المشروع', en: 'Project maintenance', fr: 'Maintenance du projet' } },
+    { id: 'ui_ux', label: { ar: 'تصميم واجهة وتجربة المستخدم', en: 'UI/UX Design', fr: 'Design UI/UX' }, desc: { ar: 'تصميم واجهات وتجربة المستخدم', en: 'Designing user interfaces and user experience', fr: 'Conception des interfaces et de l’expérience utilisateur' } },
+    { id: 'frontend', label: { ar: 'تطوير الواجهات الأمامية', en: 'Frontend Development', fr: 'Développement Frontend' }, desc: { ar: 'برمجة وتطوير الواجهات الأمامية', en: 'Programming and developing front-end interfaces', fr: 'Programmation et développement des interfaces front-end' } },
+    { id: 'backend', label: { ar: 'تطوير الخادم الخلفي', en: 'Backend Development', fr: 'Développement Backend' }, desc: { ar: 'برمجة الخادم والمنطق البرمجي', en: 'Server-side programming and business logic', fr: 'Programmation serveur et logique métier' } },
+    { id: 'database', label: { ar: 'تطوير قاعدة البيانات', en: 'Database Development', fr: 'Développement Base de Données' }, desc: { ar: 'تصميم وإنشاء قاعدة البيانات', en: 'Designing and creating the database', fr: 'Conception et création de la base de données' } },
+    { id: 'auth', label: { ar: 'نظام المصادقة', en: 'Authentication System', fr: 'Système d’authentification' }, desc: { ar: 'تطوير نظام تسجيل الدخول وإدارة المستخدمين', en: 'Developing login and user management', fr: 'Développement de la connexion et de la gestion des utilisateurs' } },
+    { id: 'api', label: { ar: 'ربط واجهات البرمجة', en: 'API Integration', fr: 'Intégration API' }, desc: { ar: 'ربط الخدمات وواجهات البرمجة', en: 'Integrating services and APIs', fr: 'Connexion des services et interfaces API' } },
+    { id: 'admin_dashboard', label: { ar: 'لوحة تحكم الإدارة', en: 'Admin Dashboard', fr: 'Tableau de bord Admin' }, desc: { ar: 'تطوير لوحة تحكم الإدارة', en: 'Developing the administration dashboard', fr: 'Développement du tableau de bord d’administration' } },
+    { id: 'testing', label: { ar: 'الاختبار وإصلاح الأخطاء', en: 'Testing & Debugging', fr: 'Tests & Débogage' }, desc: { ar: 'اختبار المشروع وإصلاح الأخطاء', en: 'Testing the project and fixing bugs', fr: 'Test du projet et correction des bugs' } },
+    { id: 'deployment', label: { ar: 'النشر على الخادم', en: 'Deployment', fr: 'Déploiement' }, desc: { ar: 'رفع المشروع ونشره على الخادم', en: 'Uploading and deploying the project to the server', fr: 'Mise en ligne et déploiement du projet sur le serveur' } },
+    { id: 'responsive', label: { ar: 'تصميم متجاوب', en: 'Responsive Design', fr: 'Design Responsive' }, desc: { ar: 'تكييف التصميم مع الهواتف والأجهزة المختلفة', en: 'Adapting the design to phones and other devices', fr: 'Adaptation du design aux téléphones et autres appareils' } },
+    { id: 'maintenance', label: { ar: 'الصيانة', en: 'Maintenance', fr: 'Maintenance' }, desc: { ar: 'صيانة المشروع', en: 'Project maintenance', fr: 'Maintenance du projet' } },
   ];
   const defaultInvoiceItems = () => INVOICE_SERVICES.map(s => ({
     service_id: s.id,
@@ -3659,15 +3713,15 @@
 
     openModal(isEdit ? 'Edit invoice' : 'New invoice', `
       <div class="form-grid">
-        <div class="field"><label>Project</label><select class="input" id="inv_project"><option value="">— No project (manual client) —</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${String(initInv.project_id || presetProjectId || '') === String(p.id) ? 'selected' : ''}>${esc(projectTitle(p))}${p.client_name ? ' — ' + esc(p.client_name) : ''}</option>`).join('')}</select></div>
-        <div class="field"><label>Invoice number</label><input class="input" id="inv_number" value="${esc(initInv.number || nextInvoiceNumber())}"></div>
-        <div class="field"><label>Client name</label><input class="input" id="inv_client_name" value="${esc(initInv.client_name || (presetProj ? presetProj.client_name : ''))}"></div>
-        <div class="field"><label>Client email</label><input class="input" id="inv_client_email" type="email" value="${esc(initInv.client_email || (presetProj ? presetProj.client_email : ''))}"></div>
-        <div class="field"><label>Currency</label><select class="input" id="inv_currency">${['DZD','USD','EUR','GBP'].map(c => `<option value="${c}" ${((initInv.currency || (presetProj && presetProj.currency) || curDef)) === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label>Status</label><select class="input" id="inv_status">${Object.entries(INV_STATUS_EN).map(([v, l]) => `<option value="${v}" ${(initInv.status || 'draft') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <div class="field"><label>Issued at</label><input class="input" id="inv_issued" type="date" value="${esc((initInv.issued_at || todayISO()).slice(0, 10))}"></div>
-        <div class="field"><label>Due at</label><input class="input" id="inv_due" type="date" value="${esc((initInv.due_at || '').slice(0, 10))}"></div>
-        <div class="field full"><label>Notes</label><textarea class="textarea" id="inv_notes" rows="2">${esc(initInv.notes || '')}</textarea></div>
+        <div class="field"><label>المشروع</label><select class="input" id="inv_project"><option value="">— بدون مشروع (عميل يدوي) —</option>${state.projects.map(p => `<option value="${esc(p.id)}" ${String(initInv.project_id || presetProjectId || '') === String(p.id) ? 'selected' : ''}>${esc(projectTitle(p))}${p.client_name ? ' — ' + esc(p.client_name) : ''}</option>`).join('')}</select></div>
+        <div class="field"><label>رقم الفاتورة</label><input class="input" id="inv_number" value="${esc(initInv.number || nextInvoiceNumber())}"></div>
+        <div class="field"><label>اسم العميل</label><input class="input" id="inv_client_name" value="${esc(initInv.client_name || (presetProj ? presetProj.client_name : ''))}"></div>
+        <div class="field"><label>بريد العميل</label><input class="input" id="inv_client_email" type="email" value="${esc(initInv.client_email || (presetProj ? presetProj.client_email : ''))}"></div>
+        <div class="field"><label>العملة</label><select class="input" id="inv_currency">${currencyOptionsHtml(initInv.currency || (presetProj && presetProj.currency) || curDef)}</select></div>
+        <div class="field"><label>حالة الفاتورة</label><select class="input" id="inv_status">${Object.entries(INV_STATUS_AR).map(([v, l]) => `<option value="${v}" ${(initInv.status || 'draft') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>تاريخ الإصدار</label><input class="input" id="inv_issued" type="date" value="${esc((initInv.issued_at || todayISO()).slice(0, 10))}"></div>
+        <div class="field"><label>تاريخ الاستحقاق</label><input class="input" id="inv_due" type="date" value="${esc((initInv.due_at || '').slice(0, 10))}"></div>
+        <div class="field full"><label>ملاحظات</label><textarea class="textarea" id="inv_notes" rows="2">${esc(initInv.notes || '')}</textarea></div>
       </div>
       <div style="margin-top:14px;">
         <strong>الخدمات (12 صفاً — الكمية 1، يُحدّد السعر لكل مشروع، دون ضريبة)</strong>
@@ -3675,7 +3729,7 @@
         <div id="inv_totals_preview" class="muted" style="margin-top:10px; font-size:14px;"></div>
       </div>
       <div id="inv_status_box" class="form-status"></div>
-    `, `<button class="btn btn-outline" id="inv_cancel">Cancel</button><button class="btn btn-primary" id="inv_save">${isEdit ? 'Save changes' : 'Create invoice'}</button>`);
+    `, `<button class="btn btn-outline" id="inv_cancel">إلغاء</button><button class="btn btn-primary" id="inv_save">${isEdit ? 'حفظ التغييرات' : 'إنشاء الفاتورة'}</button>`);
     if (!state.user) {
       const box = document.getElementById('inv_status_box');
       if (box) { box.className = 'form-status show error'; box.textContent = tUI('Sign in required. Please sign in again to create or edit invoices.'); }
@@ -3732,12 +3786,12 @@
       item: inv || null,
       collect: collectInvoicePayload,
       validate: (payload) => {
-        if (!payload.number) return 'Invoice number is required.';
+        if (!payload.number) return 'رقم الفاتورة مطلوب.';
         if (!payload.client_name && !payload.project_id) return tUI('Client name or project is required.');
-        if (state.invoices.some(i => i.number === payload.number && String(i.id) !== String((inv && inv.id) || (modalAutoSaver && modalAutoSaver.id) || ''))) return 'Invoice number already exists.';
-        if (payload.client_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.client_email)) return 'Client email is not valid.';
-        if (payload.items.some(it => !Number.isFinite(it.price) || it.price < 0)) return 'Item prices cannot be negative.';
-        if (payload.due_at && payload.issued_at && payload.due_at < payload.issued_at) return 'Due date cannot be before issue date.';
+        if (state.invoices.some(i => i.number === payload.number && String(i.id) !== String((inv && inv.id) || (modalAutoSaver && modalAutoSaver.id) || ''))) return 'رقم الفاتورة موجود مسبقًا.';
+        if (payload.client_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.client_email)) return 'بريد العميل غير صحيح.';
+        if (payload.items.some(it => !Number.isFinite(it.price) || it.price < 0)) return 'لا يمكن أن تكون أسعار البنود سالبة.';
+        if (payload.due_at && payload.issued_at && payload.due_at < payload.issued_at) return 'لا يمكن أن يكون تاريخ الاستحقاق قبل تاريخ الإصدار.';
         return null;
       },
       minimum: () => !!(val('inv_number').trim() && (val('inv_client_name').trim() || val('inv_project'))),
@@ -3757,19 +3811,19 @@
     const curDef = (state.settings && state.settings.default_currency) || 'DZD';
     const presetInv = presetInvoiceId ? state.invoices.find(x => String(x.id) === String(presetInvoiceId)) : null;
     const initPay = payment || {};
-    const methods = [['bank', 'Bank transfer'], ['cash', 'Cash'], ['card', 'Card'], ['paypal', 'PayPal'], ['wise', 'Wise'], ['other', 'Other']];
+    const methods = [['bank', 'تحويل بنكي'], ['cash', 'نقدًا'], ['card', 'بطاقة'], ['paypal', 'PayPal'], ['wise', 'Wise'], ['other', 'أخرى']];
     openModal(isEdit ? 'Edit payment' : 'Record payment', `
       <div class="form-grid">
-        <div class="field full"><label>Invoice</label><select class="input" id="pay_invoice"><option value="">— Select invoice —</option>${state.invoices.map(inv => `<option value="${esc(inv.id)}" ${String(initPay.invoice_id || presetInvoiceId || '') === String(inv.id) ? 'selected' : ''}>${esc(inv.number || '')} — ${esc(inv.client_name || '')} — ${esc(projectTitle(projectById(inv.project_id)))} (remaining ${esc(fmtMoney(invRemaining(inv), inv.currency))})</option>`).join('')}</select></div>
-        <div class="field"><label>Amount</label><input class="input" id="pay_amount" type="number" step="0.01" min="0" value="${esc(initPay.amount ?? (presetInv ? invRemaining(presetInv) : ''))}"></div>
-        <div class="field"><label>Currency</label><select class="input" id="pay_currency">${['DZD','USD','EUR','GBP'].map(c => `<option value="${c}" ${((initPay.currency || (presetInv && presetInv.currency) || curDef)) === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label>Paid at</label><input class="input" id="pay_paid_at" type="date" value="${esc((initPay.paid_at || todayISO()).slice(0, 10))}"></div>
-        <div class="field"><label>Method</label><select class="input" id="pay_method">${methods.map(([v, l]) => `<option value="${v}" ${(initPay.method || 'bank') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <div class="field"><label>Reference</label><input class="input" id="pay_reference" value="${esc(initPay.reference || '')}" placeholder="Transaction / receipt ref"></div>
-        <div class="field full"><label>Note</label><input class="input" id="pay_note" value="${esc(initPay.note || '')}"></div>
+        <div class="field full"><label>الفاتورة</label><select class="input" id="pay_invoice"><option value="">— اختر فاتورة —</option>${state.invoices.map(inv => `<option value="${esc(inv.id)}" ${String(initPay.invoice_id || presetInvoiceId || '') === String(inv.id) ? 'selected' : ''}>${esc(inv.number || '')} — ${esc(inv.client_name || '')} — ${esc(projectTitle(projectById(inv.project_id)))} (المتبقي ${esc(fmtMoney(invRemaining(inv), inv.currency))})</option>`).join('')}</select></div>
+        <div class="field"><label>المبلغ</label><input class="input" id="pay_amount" type="number" step="0.01" min="0" value="${esc(initPay.amount ?? (presetInv ? invRemaining(presetInv) : ''))}"></div>
+        <div class="field"><label>العملة</label><select class="input" id="pay_currency">${currencyOptionsHtml(initPay.currency || (presetInv && presetInv.currency) || curDef)}</select></div>
+        <div class="field"><label>تاريخ الدفع</label><input class="input" id="pay_paid_at" type="date" value="${esc((initPay.paid_at || todayISO()).slice(0, 10))}"></div>
+        <div class="field"><label>طريقة الدفع</label><select class="input" id="pay_method">${methods.map(([v, l]) => `<option value="${v}" ${(initPay.method || 'bank') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>المرجع</label><input class="input" id="pay_reference" value="${esc(initPay.reference || '')}" placeholder="مرجع العملية أو الإيصال"></div>
+        <div class="field full"><label>ملاحظة</label><input class="input" id="pay_note" value="${esc(initPay.note || '')}"></div>
       </div>
       <div id="pay_status_box" class="form-status"></div>
-    `, `<button class="btn btn-outline" id="pay_cancel">Cancel</button><button class="btn btn-primary" id="pay_save">${isEdit ? 'Save changes' : 'Record payment'}</button>`);
+    `, `<button class="btn btn-outline" id="pay_cancel">إلغاء</button><button class="btn btn-primary" id="pay_save">${isEdit ? 'حفظ التغييرات' : 'تسجيل الدفعة'}</button>`);
     const invSel = document.getElementById('pay_invoice');
     if (invSel) invSel.addEventListener('change', (e) => {
       const inv = state.invoices.find(x => String(x.id) === String(invSel.value)); if (!inv) return;
@@ -3794,14 +3848,14 @@
         note: val('pay_note').trim(),
       }),
       validate: (payload) => {
-        if (!payload.invoice_id) return 'Select an invoice.';
-        if (!(payload.amount > 0) || !Number.isFinite(payload.amount)) return 'Amount must be greater than zero.';
+        if (!payload.invoice_id) return 'اختر فاتورة.';
+        if (!(payload.amount > 0) || !Number.isFinite(payload.amount)) return 'يجب أن يكون المبلغ أكبر من صفر.';
         const inv = state.invoices.find(x => String(x.id) === String(payload.invoice_id));
-        if (!inv) return 'Select an invoice.';
-        if (invDerivedStatus(inv) === 'cancelled') return 'Cannot record a payment on a cancelled invoice.';
-        if (payload.currency !== (inv.currency || payload.currency)) return 'Payment currency must match the invoice currency (' + (inv.currency || '') + ').';
+        if (!inv) return 'اختر فاتورة.';
+        if (invDerivedStatus(inv) === 'cancelled') return 'لا يمكن تسجيل دفعة على فاتورة ملغاة.';
+        if (payload.currency !== (inv.currency || payload.currency)) return 'يجب أن تطابق عملة الدفعة عملة الفاتورة (' + currencyLabel(inv.currency || '') + ').';
         const own = payment && String(payment.invoice_id) === String(payload.invoice_id) ? Number(payment.amount || 0) : 0;
-        if (payload.amount > invRemaining(inv) + own + 0.001) return 'Amount exceeds the remaining balance (' + fmtMoney(invRemaining(inv) + own, inv.currency) + ').';
+        if (payload.amount > invRemaining(inv) + own + 0.001) return 'المبلغ يتجاوز الرصيد المتبقي (' + fmtMoney(invRemaining(inv) + own, inv.currency) + ').';
         return null;
       },
       minimum: () => !!(val('pay_invoice') && Number(val('pay_amount') || 0) > 0),
@@ -3825,7 +3879,7 @@
   }
   function invoicePrintHTML(inv) {
     const s = state.settings || {};
-    const brand = pick(s.site_name, state.adminLang) || s.studio_name || s.owner_name || 'Red1 Studio';
+    const brand = pick(s.site_name, 'ar') || s.studio_name || s.owner_name || 'Red1 Studio';
     const cur = inv.currency || 'DZD';
     const proj = projectById(inv.project_id);
     const items = invItems(inv);
@@ -3838,13 +3892,13 @@
     const rows = items.length
       ? items.map((it, i) => `<tr${i % 2 ? ' style="background:#fafafa"' : ''}><td style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(it.description || it.title || '')}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:center;">${esc(it.qty ?? 1)}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;">${esc(fmtMoney(it.price ?? it.unit_price ?? 0, cur))}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;font-weight:700;">${esc(fmtMoney(Number(it.qty ?? 1) * Number(it.price ?? it.unit_price ?? 0), cur))}</td></tr>`).join('')
       : `<tr><td colspan="4" style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(projectTitle(proj))}</td></tr>`;
-    return `<div style="font-family:Tajawal,Arial,sans-serif;color:#111;">
+    return `<div style="font-family:'Playpen Sans Arabic',sans-serif;color:#111;">
       <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #D1001F;padding-bottom:18px;margin-bottom:24px;">
         <div style="display:flex;gap:14px;align-items:center;">
           <img src="${esc(logo)}" alt="" style="width:58px;height:58px;object-fit:contain;border-radius:12px;border:1px solid #eee;">
           <div><h1 style="margin:0;font-size:24px;letter-spacing:-.02em;">${esc(brand)}</h1>
             <div style="color:#666;font-size:12px;margin-top:4px;">${esc(s.email || '')}${s.whatsapp ? ' · ' + esc(s.whatsapp) : ''}</div>
-            <div style="color:#999;font-size:12px;">${esc(pick(s.tagline, state.adminLang) || '')}</div></div>
+            <div style="color:#999;font-size:12px;">${esc(pick(s.tagline, 'ar') || '')}</div></div>
         </div>
         <div style="text-align:end;">
           <div style="font-size:24px;font-weight:800;letter-spacing:-.02em;">${esc(tUI('Invoice'))}</div>
@@ -3854,12 +3908,12 @@
       </div>
       <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px;">
         <div style="flex:1;min-width:220px;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
-          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px;">${esc(tUI('Client'))}</div>
+          <div style="font-size:11px;color:#999;margin-bottom:6px;">${esc(tUI('Client'))}</div>
           <div style="font-size:15px;font-weight:700;">${esc(inv.client_name || '—')}</div>
           <div style="font-size:13px;color:#666;">${esc(inv.client_email || '')}</div>
         </div>
         <div style="flex:1;min-width:220px;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
-          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#999;margin-bottom:6px;">${esc(tUI('Project'))}</div>
+          <div style="font-size:11px;color:#999;margin-bottom:6px;">${esc(tUI('Project'))}</div>
           <div style="font-size:15px;font-weight:700;">${esc(projectTitle(proj))}</div>
           <div style="font-size:13px;color:#666;">${esc(tUI('Date'))}: ${esc(fmtDateOnly(inv.issued_at))}${inv.due_at ? ' · ' + esc(tUI('Due')) + ': ' + esc(fmtDateOnly(inv.due_at)) : ''}</div>
         </div>
@@ -3871,13 +3925,13 @@
       <div style="display:flex;justify-content:flex-end;margin-top:20px;">
         <div style="min-width:290px;font-size:14px;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
           <div style="display:flex;justify-content:space-between;padding:10px 0;margin-top:6px;border-top:2px solid #111;font-weight:800;font-size:17px;"><span>${esc(tUI('Total'))}</span><span>${esc(fmtMoney(total, cur))}</span></div>
-          <div style="display:flex;justify-content:space-between;padding:5px 0;color:#666;"><span>${esc(tUI('Paid'))}</span><span>${esc(fmtMoney(invPaid(inv), cur))}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;color:#666;"><span>المدفوع</span><span>${esc(fmtMoney(invPaid(inv), cur))}</span></div>
           <div style="display:flex;justify-content:space-between;padding:5px 0;color:#D1001F;font-weight:800;"><span>${esc(tUI('Remaining'))}</span><span>${esc(fmtMoney(invRemaining(inv), cur))}</span></div>
         </div>
       </div>
       ${inv.notes ? `<div style="margin-top:20px;padding:14px 16px;border-inline-start:3px solid #D1001F;background:#fafafa;font-size:13px;color:#444;">${esc(inv.notes)}</div>` : ''}
       <div style="margin-top:28px;border-top:1px solid #eee;padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#999;">
-        <span>${esc(brand)} — ${esc(pick(s.tagline, state.adminLang) || 'Digital products')}</span>
+        <span>${esc(brand)} — ${esc(pick(s.tagline, 'ar') || 'منتجات رقمية')}</span>
         <span>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</span>
       </div>
     </div>`;
@@ -3886,17 +3940,17 @@
     const html = invoicePrintHTML(inv);
     const w = window.open('', '_blank');
     if (!w) {
-      openModal(`${tUI('Invoice')} ${inv.number || ''}`, `<div class="invoice-print">${html}</div>`, `<button class="btn btn-outline" onclick="window.print()">${esc(tUI('Print'))} / PDF</button><button class="btn btn-primary" id="invPrintClose">Close</button>`);
+      openModal(`${tUI('Invoice')} ${inv.number || ''}`, `<div class="invoice-print">${html}</div>`, `<button class="btn btn-outline" onclick="window.print()">${esc(tUI('Print'))} / حفظ PDF</button><button class="btn btn-primary" id="invPrintClose">إغلاق</button>`);
       const c = document.getElementById('invPrintClose'); if (c) c.addEventListener('click', closeModal);
       return;
     }
-    w.document.write(`<!DOCTYPE html><html lang="${state.adminLang}" dir="${state.adminLang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="UTF-8"><title>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</title><style>body{font-family:Arial,Tajawal,sans-serif;margin:40px;color:#111;}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}th,td{border-bottom:1px solid #e5e7eb;padding:9px 8px;text-align:start;}th{background:#fafafa;}@media print{body{margin:12mm;}}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print();},300);};</script></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</title><style>body{font-family:'Playpen Sans Arabic',sans-serif;direction:rtl;margin:40px;color:#111;}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}th,td{border-bottom:1px solid #e5e7eb;padding:9px 8px;text-align:start;}th{background:#fafafa;}@media print{body{margin:12mm;}}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print();},300);};</script></body></html>`);
     w.document.close();
   }
 
   // ---------- Client portal links (secret token, hashed at rest) ----------
   function buildPortalUrl(token) {
-    try { const u = new URL('/track.html', location.href); u.searchParams.set('t', token); u.searchParams.set('lang', state.adminLang || 'ar'); return u.href; }
+    try { const u = new URL('/track.html', location.href); u.searchParams.set('t', token); u.searchParams.set('lang', 'ar'); return u.href; }
     catch { return `${location.origin}/track.html?t=${token}`; }
   }
   function activePortalToken(projectId) {
@@ -3925,42 +3979,42 @@
     const title = projectTitle(p);
     const phoneDigits = String(p.client_phone || '').replace(/[^0-9]/g, '');
     const shareText = encodeURIComponent(`تتبع مشروعك في Red1 Studio (${title}):\n${myLink}`);
-    openModal('Client tracking link', `
+    openModal('رابط متابعة العميل', `
       <div class="stack">
         <div><strong>${esc(title)}</strong>${p.client_name ? `<div class="muted">${esc(p.client_name)}${p.company ? ' — ' + esc(p.company) : ''}</div>` : ''}</div>
-        <div class="muted" style="font-size:13px;">${active ? 'There is an active link for this project. Generating a new link revokes the old one instantly. The client needs no account — the link itself is the key.' : 'No active link. Generate a secret link you can send to the client (WhatsApp / e-mail). No account needed for the client; they only see this project.'}</div>
-        ${myLink ? `<label class="muted" style="font-size:12px;">New link — copy it now (it is not stored in readable form):</label>
-        <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">Copy link</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">Open tracking page</a></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-outline btn-sm" href="https://wa.me/${esc(phoneDigits)}?text=${shareText}" target="_blank" rel="noopener">Send via WhatsApp</a><a class="btn btn-outline btn-sm" href="mailto:${esc(p.client_email || '')}?subject=${encodeURIComponent('Project tracking — ' + title)}&body=${encodeURIComponent('Track your project progress here:\n' + myLink)}">Send by email</a></div>` : ''}
-        <div class="field"><label>Link expiry</label><select class="input" id="portal_expiry"><option value="30">30 days</option><option value="90" selected>90 days</option><option value="0">Never expires</option><option value="365">365 days</option></select></div>
+        <div class="muted" style="font-size:13px;">${active ? 'يوجد رابط نشط لهذا المشروع. توليد رابط جديد يلغي القديم فورًا. لا يحتاج العميل إلى حساب — الرابط نفسه هو المفتاح.' : 'لا يوجد رابط نشط. ولّد رابطًا سريًا يمكنك إرساله إلى العميل عبر واتساب أو البريد الإلكتروني. لا يحتاج العميل إلى حساب؛ سيرى هذا المشروع فقط.'}</div>
+        ${myLink ? `<label class="muted" style="font-size:12px;">رابط جديد — انسخه الآن (لا يُحفظ بصيغة قابلة للقراءة):</label>
+        <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح صفحة المتابعة</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-outline btn-sm" href="https://wa.me/${esc(phoneDigits)}?text=${shareText}" target="_blank" rel="noopener">الإرسال عبر واتساب</a><a class="btn btn-outline btn-sm" href="mailto:${esc(p.client_email || '')}?subject=${encodeURIComponent('متابعة المشروع — ' + title)}&body=${encodeURIComponent('تابع تقدم مشروعك من هنا:\n' + myLink)}">الإرسال بالبريد الإلكتروني</a></div>` : ''}
+        <div class="field"><label>انتهاء صلاحية الرابط</label><select class="input" id="portal_expiry"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="0">لا ينتهي أبدًا</option><option value="365">365 يومًا</option></select></div>
         <div id="portal_status_box" class="form-status"></div>
       </div>
     `, `
-      ${active ? '<button class="btn btn-outline" id="portal_revoke" style="color:#dc2626;border-color:#dc2626;">Revoke link</button>' : ''}
-      <button class="btn btn-outline" id="portal_close">Close</button>
-      <button class="btn btn-primary" id="portal_gen">Generate client link</button>
+      ${active ? '<button class="btn btn-outline" id="portal_revoke" style="color:#dc2626;border-color:#dc2626;">إلغاء الرابط</button>' : ''}
+      <button class="btn btn-outline" id="portal_close">إغلاق</button>
+      <button class="btn btn-primary" id="portal_gen">توليد رابط العميل</button>
     `);
     document.getElementById('portal_close').addEventListener('click', closeModal);
     const copyBtn = document.getElementById('portal_copy');
-    if (copyBtn) copyBtn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(myLink); copyBtn.textContent = 'Copied!'; setTimeout(() => copyBtn.textContent = 'Copy link', 1400); } catch (e) { const inp = document.getElementById('portal_url'); if (inp) { inp.select(); document.execCommand('copy'); } } });
+    if (copyBtn) copyBtn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(myLink); copyBtn.textContent = 'تم النسخ!'; setTimeout(() => copyBtn.textContent = 'نسخ الرابط', 1400); } catch (e) { const inp = document.getElementById('portal_url'); if (inp) { inp.select(); document.execCommand('copy'); } } });
     const revokeBtn = document.getElementById('portal_revoke');
     if (revokeBtn) revokeBtn.addEventListener('click', async () => {
-      if (!(await confirmDialog('Revoke the current client link for this project? The client will lose access immediately.', 'Revoke link'))) return;
-      try { await revokePortalLinks(p.id); showGlobalStatus('success', 'Client link revoked.'); await loadFinance(); openPortalModal(p); }
-      catch (e) { showGlobalStatus('error', 'Revoke failed: ' + (e.message || e)); }
+      if (!(await confirmDialog('إلغاء رابط العميل الحالي لهذا المشروع؟ سيفقد العميل الوصول فورًا.', 'إلغاء الرابط'))) return;
+      try { await revokePortalLinks(p.id); showGlobalStatus('success', 'تم إلغاء رابط العميل.'); await loadFinance(); openPortalModal(p); }
+      catch (e) { showGlobalStatus('error', 'فشل إلغاء الرابط. ' + (e.message || e)); }
     });
     document.getElementById('portal_gen').addEventListener('click', async () => {
-      if (!canWrite()) { const s = document.getElementById('portal_status_box'); s.className = 'form-status show error'; s.textContent = 'Supabase is not configured.'; return; }
-      const btn = document.getElementById('portal_gen'); btn.disabled = true; btn.textContent = 'Generating...';
+      if (!canWrite()) { const s = document.getElementById('portal_status_box'); s.className = 'form-status show error'; s.textContent = 'لم يتم إعداد الاتصال بقاعدة البيانات.'; return; }
+      const btn = document.getElementById('portal_gen'); btn.disabled = true; btn.textContent = 'جارٍ توليد الرابط…';
       try {
         const days = Number((document.getElementById('portal_expiry') || {}).value || 0);
         await generatePortalLink(p, days);
-        showGlobalStatus('success', 'Client link generated — copy it from the dialog.');
+        showGlobalStatus('success', 'تم توليد رابط العميل — انسخه من النافذة.');
         openPortalModal(p);
       } catch (e) {
         console.error(e);
-        const s = document.getElementById('portal_status_box'); if (s) { s.className = 'form-status show error'; s.textContent = 'Generation failed: ' + (e.message || e) + ' (Did you run supabase/setup.sql?)'; }
-        btn.disabled = false; btn.textContent = 'Generate client link';
+        const s = document.getElementById('portal_status_box'); if (s) { s.className = 'form-status show error'; s.textContent = localizeMessage('فشل توليد الرابط. ' + (e.message || e)); }
+        btn.disabled = false; btn.textContent = 'توليد رابط العميل';
       }
     });
   }

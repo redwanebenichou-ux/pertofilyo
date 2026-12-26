@@ -10,13 +10,13 @@
   const uid = () => 's' + Math.random().toString(36).slice(2, 9);
   const FIXED_KEYS = ['overview', 'challenge', 'solution', 'features', 'showcase', 'video', 'tech', 'role', 'outcome', 'links', 'cta'];
   const FIXED_LABELS = {
-    overview: 'Overview / Header', challenge: 'Challenge / Problem', solution: 'Solution', features: 'Key Features',
-    showcase: 'Mockup Showcase', video: 'Video', tech: 'Technologies', role: 'My Role',
-    outcome: 'Results / Outcome', links: 'Project Links', cta: 'Collaboration CTA'
+    overview: 'نظرة عامة / الترويسة', challenge: 'التحدي / المشكلة', solution: 'الحل', features: 'المميزات الأساسية',
+    showcase: 'عرض النماذج', video: 'الفيديو', tech: 'التقنيات', role: 'دوري',
+    outcome: 'النتائج', links: 'روابط المشروع', cta: 'دعوة للتعاون'
   };
   const TYPES = [
-    ['auto', 'Auto (from project type)'], ['browser', 'Desktop Browser'], ['laptop', 'Laptop'],
-    ['phone', 'Smartphone'], ['tablet', 'Tablet'], ['combined', 'Desktop + Mobile Combined'], ['custom', 'Custom Screenshot Presentation']
+    ['auto', 'تلقائي (حسب نوع المشروع)'], ['browser', 'متصفح مكتبي'], ['laptop', 'حاسوب محمول'],
+    ['phone', 'هاتف ذكي'], ['tablet', 'جهاز لوحي'], ['combined', 'حاسوب + هاتف معًا'], ['custom', 'عرض مخصص للقطة']
   ];
   const LANG = ['ar', 'en', 'fr'];
 
@@ -88,7 +88,7 @@
       ].filter(x => /^https?:\/\//i.test(x))));
 
     function frameMarkup(frame, url, fit) {
-      const im = url ? `<img src="${esc(url)}" alt="" class="cs-frame-img fit-${fit || state.settings.fit}">` : '<div class="cs-screen-empty">Preview</div>';
+      const im = url ? `<img src="${esc(url)}" alt="" class="cs-frame-img fit-${fit || state.settings.fit}">` : '<div class="cs-screen-empty">معاينة</div>';
       if (frame === 'browser') return `<div class="cs-browser"><div class="cs-browser-bar"><div class="cs-browser-dots"><span></span><span></span><span></span></div><div class="cs-browser-url">red1studio-portfolio.vercel.app</div></div><div class="cs-browser-screen">${im}</div></div>`;
       if (frame === 'laptop') return `<div class="cs-laptop"><div class="cs-laptop-lid"><span class="cs-laptop-cam"></span><div class="cs-laptop-screen">${im}</div></div><div class="cs-laptop-base"><span></span></div></div>`;
       if (frame === 'tablet') return `<div class="cs-tablet"><span class="cs-tablet-cam"></span><div class="cs-tablet-screen">${im}</div></div>`;
@@ -117,7 +117,7 @@
     function render() {
       const tabBtn = (id, label) => `<button type="button" class="pb-tab ${activeTab === id ? 'active' : ''}" data-pb-tab="${id}">${esc(label)}</button>`;
       root.innerHTML = `<div class="pb-root" data-pb-root>
-        <div class="pb-tabs">${tabBtn('mockup', 'Mockup Settings & Preview')}${tabBtn('sections', 'Case Study Builder')}${tabBtn('gallery', 'Gallery Manager')}${tabBtn('links', 'Project Links')}</div>
+        <div class="pb-tabs">${tabBtn('mockup', 'إعدادات النموذج والمعاينة')}${tabBtn('sections', 'منشئ دراسة الحالة')}${tabBtn('gallery', 'إدارة المعرض')}${tabBtn('links', 'روابط المشروع')}</div>
         <div class="pb-panel">${activeTab === 'mockup' ? renderMockup() : activeTab === 'sections' ? renderSections() : activeTab === 'gallery' ? renderGallery() : renderLinks()}</div>
       </div>`;
       bind();
@@ -127,84 +127,84 @@
       const st = state.settings;
       const sel = (id, label, opts, val) => `<div class="field"><label>${esc(label)}</label><select class="input" data-pb="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
       return `<div class="pb-stack">
-        <div class="pb-preview">${previewHtml()}<div class="pb-preview-note">Live preview — settings are applied per project, no hardcoded device images.</div></div>
+        <div class="pb-preview">${previewHtml()}<div class="pb-preview-note">معاينة مباشرة — تُطبق الإعدادات على هذا المشروع فقط.</div></div>
         <div class="form-grid">
-          ${sel('type', 'Mockup type (6)', TYPES, st.type)}
-          ${sel('frame', 'Frame override', [['auto', 'Auto'], ['browser', 'Browser'], ['laptop', 'Laptop'], ['phone', 'Smartphone'], ['tablet', 'Tablet'], ['combined', 'Desktop + Mobile'], ['none', 'None (plain)']], st.frame)}
-          ${sel('device_size', 'Device size', [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']], st.device_size)}
-          ${sel('device_position', 'Device position', [['center', 'Center'], ['left', 'Left'], ['right', 'Right'], ['offset', 'Offset']], st.device_position)}
-          ${sel('fit', 'Image fit (no cropping when contain)', [['contain', 'Contain (no crop)'], ['cover', 'Cover']], st.fit)}
-          ${sel('background_type', 'Background', [['default', 'Default theme'], ['color', 'Solid color'], ['gradient', 'Gradient CSS'], ['image', 'Uploaded image']], st.background_type)}
-          ${sel('gallery_layout', 'Gallery layout', [['coverflow', 'Coverflow (reference)'], ['grid', 'Grid'], ['editorial', 'Editorial'], ['mosaic', 'Mosaic']], st.gallery_layout)}
-          ${st.background_type === 'color' ? `<div class="field"><label>Background color</label><input type="color" class="input" data-pb="bg_color" value="${esc(st.bg_color || '#161513')}"></div>` : ''}
-          ${st.background_type === 'gradient' ? `<div class="field full"><label>Gradient CSS</label><input class="input" data-pb="background_value" value="${esc(st.background_value)}" placeholder="radial-gradient(circle, rgba(209,0,31,.25), #161513)"></div>` : ''}
-          ${st.background_type === 'image' ? `<div class="field full"><label>Background image (device upload)</label><div id="pb_bg_upload"></div>${st.background_value ? `<button type="button" class="btn btn-outline btn-sm" data-pb-clear-bg style="margin-top:8px">Remove background</button>` : ''}</div>` : ''}
+          ${sel('type', 'نوع النموذج', TYPES, st.type)}
+          ${sel('frame', 'تجاوز الإطار', [['auto', 'تلقائي'], ['browser', 'متصفح'], ['laptop', 'حاسوب محمول'], ['phone', 'هاتف ذكي'], ['tablet', 'جهاز لوحي'], ['combined', 'حاسوب + هاتف'], ['none', 'بدون إطار']], st.frame)}
+          ${sel('device_size', 'حجم الجهاز', [['sm', 'صغير'], ['md', 'متوسط'], ['lg', 'كبير']], st.device_size)}
+          ${sel('device_position', 'موضع الجهاز', [['center', 'في الوسط'], ['left', 'يسار'], ['right', 'يمين'], ['offset', 'مزاح']], st.device_position)}
+          ${sel('fit', 'ملاءمة الصورة', [['contain', 'إظهار كاملة دون قص'], ['cover', 'ملء الإطار مع قص']], st.fit)}
+          ${sel('background_type', 'الخلفية', [['default', 'المظهر الافتراضي'], ['color', 'لون ثابت'], ['gradient', 'تدرّج لوني'], ['image', 'صورة مرفوعة']], st.background_type)}
+          ${sel('gallery_layout', 'تخطيط المعرض', [['coverflow', 'عرض ثلاثي متحرك'], ['grid', 'شبكة'], ['editorial', 'عرض تحريري'], ['mosaic', 'فسيفساء']], st.gallery_layout)}
+          ${st.background_type === 'color' ? `<div class="field"><label>لون الخلفية</label><input type="color" class="input" data-pb="bg_color" value="${esc(st.bg_color || '#161513')}"></div>` : ''}
+          ${st.background_type === 'gradient' ? `<div class="field full"><label>كود التدرّج اللوني</label><input class="input" data-pb="background_value" value="${esc(st.background_value)}" placeholder="radial-gradient(circle, rgba(209,0,31,.25), #161513)"></div>` : ''}
+          ${st.background_type === 'image' ? `<div class="field full"><label>صورة الخلفية (رفع من الجهاز)</label><div id="pb_bg_upload"></div>${st.background_value ? `<button type="button" class="btn btn-outline btn-sm" data-pb-clear-bg style="margin-top:8px">إزالة الخلفية</button>` : ''}</div>` : ''}
         </div>
-        <div class="pb-subhead"><strong>Multiple devices in one scene</strong><button type="button" class="btn btn-outline btn-sm" data-pb-add-device>+ Add device</button></div>
+        <div class="pb-subhead"><strong>عدة أجهزة في مشهد واحد</strong><button type="button" class="btn btn-outline btn-sm" data-pb-add-device>+ إضافة جهاز</button></div>
         <div class="pb-rows" data-pb-devices>${st.scene_devices.map((d, i) => `
           <div class="pb-row" draggable="true" data-pb-dev="${i}">
-            <span class="pb-drag" title="Drag to reorder">⋮⋮</span>
-            <select class="input" data-dev-frame="${i}">${[['laptop','Laptop'],['browser','Browser'],['phone','Smartphone'],['tablet','Tablet']].map(([v,l]) => `<option value="${v}" ${(d.device||d.frame||'phone')===v?'selected':''}>${l}</option>`).join('')}</select>
-            <select class="input" data-dev-pos="${i}">${[['left','Left'],['right','Right'],['center','Center']].map(([v,l]) => `<option value="${v}" ${(d.position||'right')===v?'selected':''}>${l}</option>`).join('')}</select>
-            <select class="input" data-dev-size="${i}">${[['sm','Small'],['md','Medium'],['lg','Large']].map(([v,l]) => `<option value="${v}" ${(d.size||'sm')===v?'selected':''}>${l}</option>`).join('')}</select>
-            <select class="input" data-dev-img="${i}"><option value="">— choose uploaded image —</option>${imagePool().map(u => `<option value="${esc(u)}" ${(d.image||d.url)===u?'selected':''}>${esc(u.split('/').pop().slice(0,36))}</option>`).join('')}</select>
-            <button type="button" class="btn btn-danger btn-sm" data-pb-dev-del="${i}">✕</button>
-          </div>`).join('') || '<p class="muted" style="font-size:12px">Optional. Add two or more uploaded screenshots to compose a laptop + phone scene.</p>'}</div>
-        <div class="pb-subhead"><strong>Showcase screens (category + per-screen frame)</strong><button type="button" class="btn btn-outline btn-sm" data-pb-fill-screens>Fill from uploaded images</button></div>
+            <span class="pb-drag" title="اسحب لإعادة الترتيب">⋮⋮</span>
+            <select class="input" data-dev-frame="${i}">${[['laptop','حاسوب محمول'],['browser','متصفح'],['phone','هاتف ذكي'],['tablet','جهاز لوحي']].map(([v,l]) => `<option value="${v}" ${(d.device||d.frame||'phone')===v?'selected':''}>${l}</option>`).join('')}</select>
+            <select class="input" data-dev-pos="${i}">${[['left','يسار'],['right','يمين'],['center','وسط']].map(([v,l]) => `<option value="${v}" ${(d.position||'right')===v?'selected':''}>${l}</option>`).join('')}</select>
+            <select class="input" data-dev-size="${i}">${[['sm','صغير'],['md','متوسط'],['lg','كبير']].map(([v,l]) => `<option value="${v}" ${(d.size||'sm')===v?'selected':''}>${l}</option>`).join('')}</select>
+            <select class="input" data-dev-img="${i}"><option value="">— اختر صورة مرفوعة —</option>${imagePool().map(u => `<option value="${esc(u)}" ${(d.image||d.url)===u?'selected':''}>${esc(u.split('/').pop().slice(0,36))}</option>`).join('')}</select>
+            <button type="button" class="btn btn-danger btn-sm" data-pb-dev-del="${i}" aria-label="إزالة الجهاز" title="إزالة الجهاز">✕</button>
+          </div>`).join('') || '<p class="muted" style="font-size:12px">اختياري. أضف لقطتين مرفوعتين أو أكثر لتركيب مشهد حاسوب + هاتف.</p>'}</div>
+        <div class="pb-subhead"><strong>شاشات العرض (تصنيف وإطار لكل شاشة)</strong><button type="button" class="btn btn-outline btn-sm" data-pb-fill-screens>ملء من الصور المرفوعة</button></div>
         <div class="pb-rows">${state.showcase.map((row, i) => `
           <div class="pb-row pb-card" draggable="true" data-pb-sc="${i}">
-            <span class="pb-drag" title="Drag to reorder">⋮⋮</span>
+            <span class="pb-drag" title="اسحب لإعادة الترتيب">⋮⋮</span>
             <div class="pb-card-grid">
-              <div><label class="pb-lbl">Uploaded image</label><select class="input" data-sc-pick="${i}"><option value="">— select —</option>${Array.from(new Set([row.url, ...imagePool()])).filter(Boolean).map(u => `<option value="${esc(u)}" ${row.url===u?'selected':''}>${esc(u.split('/').pop().slice(0,36))}</option>`).join('')}</select></div>
-              <div><label class="pb-lbl">Frame</label><select class="input" data-sc-frame="${i}">${[['auto','Auto'],['browser','Browser'],['laptop','Laptop'],['phone','Smartphone'],['tablet','Tablet'],['combined','Combined'],['none','Plain']].map(([v,l])=>`<option value="${v}" ${(row.frame||'auto')===v?'selected':''}>${l}</option>`).join('')}</select></div>
-              <div><label class="pb-lbl">Category (AR)</label><input class="input" data-sc-cat-ar="${i}" value="${esc(row.category.ar)}"></div>
-              <div><label class="pb-lbl">Caption (AR)</label><input class="input" data-sc-cap-ar="${i}" value="${esc(row.caption.ar)}"></div>
-              <div><label class="pb-lbl">Category EN / FR</label><div class="pb-inline"><input class="input" data-sc-cat-en="${i}" value="${esc(row.category.en)}" placeholder="EN"><input class="input" data-sc-cat-fr="${i}" value="${esc(row.category.fr)}" placeholder="FR"></div></div>
-              <div><label class="pb-lbl">Caption EN / FR</label><div class="pb-inline"><input class="input" data-sc-cap-en="${i}" value="${esc(row.caption.en)}" placeholder="EN"><input class="input" data-sc-cap-fr="${i}" value="${esc(row.caption.fr)}" placeholder="FR"></div></div>
+              <div><label class="pb-lbl">الصورة المرفوعة</label><select class="input" data-sc-pick="${i}"><option value="">— اختر —</option>${Array.from(new Set([row.url, ...imagePool()])).filter(Boolean).map(u => `<option value="${esc(u)}" ${row.url===u?'selected':''}>${esc(u.split('/').pop().slice(0,36))}</option>`).join('')}</select></div>
+              <div><label class="pb-lbl">الإطار</label><select class="input" data-sc-frame="${i}">${[['auto','تلقائي'],['browser','متصفح'],['laptop','حاسوب محمول'],['phone','هاتف ذكي'],['tablet','جهاز لوحي'],['combined','مدمج'],['none','بدون إطار']].map(([v,l])=>`<option value="${v}" ${(row.frame||'auto')===v?'selected':''}>${l}</option>`).join('')}</select></div>
+              <div><label class="pb-lbl">التصنيف بالعربية</label><input class="input" data-sc-cat-ar="${i}" value="${esc(row.category.ar)}"></div>
+              <div><label class="pb-lbl">التعليق بالعربية</label><input class="input" data-sc-cap-ar="${i}" value="${esc(row.caption.ar)}"></div>
+              <div><label class="pb-lbl">التصنيف بالإنجليزية / الفرنسية</label><div class="pb-inline"><input class="input" data-sc-cat-en="${i}" value="${esc(row.category.en)}" placeholder="بالإنجليزية"><input class="input" data-sc-cat-fr="${i}" value="${esc(row.category.fr)}" placeholder="بالفرنسية"></div></div>
+              <div><label class="pb-lbl">التعليق بالإنجليزية / الفرنسية</label><div class="pb-inline"><input class="input" data-sc-cap-en="${i}" value="${esc(row.caption.en)}" placeholder="بالإنجليزية"><input class="input" data-sc-cap-fr="${i}" value="${esc(row.caption.fr)}" placeholder="بالفرنسية"></div></div>
             </div>
-            <button type="button" class="btn btn-danger btn-sm" data-pb-sc-del="${i}" title="Remove">✕</button>
-          </div>`).join('') || '<p class="muted" style="font-size:12px">Optional. Leave empty to use the Gallery / Cover images automatically.</p>'}</div>
+            <button type="button" class="btn btn-danger btn-sm" data-pb-sc-del="${i}" title="إزالة" aria-label="إزالة شاشة العرض">✕</button>
+          </div>`).join('') || '<p class="muted" style="font-size:12px">اختياري. اتركه فارغًا لاستخدام صور المعرض أو الغلاف تلقائيًا.</p>'}</div>
       </div>`;
     }
 
     function renderSections() {
       const allKeys = Array.from(new Set([...state.order.filter(k => FIXED_KEYS.includes(k)), ...FIXED_KEYS, ...state.sections.map(x => 'custom:' + x.id)]));
       return `<div class="pb-stack">
-        <div class="pb-subhead"><strong>Section order & visibility</strong><span class="muted" style="font-size:12px">Drag ⋮⋮ or use ↑ ↓. Hidden/empty sections never render.</span></div>
+        <div class="pb-subhead"><strong>ترتيب الأقسام وظهورها</strong><span class="muted" style="font-size:12px">اسحب ⋮⋮ أو استخدم الأسهم ↑ ↓. الأقسام المخفية أو الفارغة لا تظهر أبدًا.</span></div>
         <div class="pb-rows" data-pb-order>${allKeys.map(k => {
           const isCustom = k.startsWith('custom:');
-          const label = isCustom ? (state.sections.find(x => 'custom:' + x.id === k)?.title.ar || 'Custom section') : (FIXED_LABELS[k] || k);
+          const label = isCustom ? (state.sections.find(x => 'custom:' + x.id === k)?.title.ar || 'قسم مخصص') : (FIXED_LABELS[k] || k);
           const vis = isCustom ? (state.sections.find(x => 'custom:' + x.id === k)?.visible !== false) : (state.visibility[k] !== false);
           return `<div class="pb-row" draggable="true" data-pb-key="${esc(k)}">
             <span class="pb-drag">⋮⋮</span>
             <span class="pb-row-label">${esc(label)}</span>
-            <button type="button" class="btn btn-outline btn-sm" data-pb-vis="${esc(k)}">${vis ? '👁 Visible' : '🚫 Hidden'}</button>
-            <button type="button" class="btn btn-outline btn-sm" data-pb-move="${esc(k)}" data-dir="-1" aria-label="Move up">↑</button>
-            <button type="button" class="btn btn-outline btn-sm" data-pb-move="${esc(k)}" data-dir="1" aria-label="Move down">↓</button>
+            <button type="button" class="btn btn-outline btn-sm" data-pb-vis="${esc(k)}">${vis ? 'ظاهر' : 'مخفي'}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-pb-move="${esc(k)}" data-dir="-1" aria-label="تحريك لأعلى">↑</button>
+            <button type="button" class="btn btn-outline btn-sm" data-pb-move="${esc(k)}" data-dir="1" aria-label="تحريك لأسفل">↓</button>
           </div>`;
         }).join('')}</div>
-        <div class="pb-subhead"><strong>Custom Case Study sections</strong><button type="button" class="btn btn-primary btn-sm" data-pb-add-section>+ Add custom section</button></div>
+        <div class="pb-subhead"><strong>أقسام مخصصة لدراسة الحالة</strong><button type="button" class="btn btn-primary btn-sm" data-pb-add-section>+ إضافة قسم مخصص</button></div>
         <div class="pb-rows">${state.sections.map((sec, i) => `
           <div class="pb-section-card" data-pb-sec="${esc(sec.id)}">
-            <div class="pb-card-head"><strong>${esc(sec.title.ar || 'Custom section ' + (i + 1))}</strong>
-              <div><button type="button" class="btn btn-outline btn-sm" data-pb-sec-vis="${esc(sec.id)}">${sec.visible !== false ? '👁 Visible' : '🚫 Hidden'}</button>
-              <button type="button" class="btn btn-danger btn-sm" data-pb-sec-del="${esc(sec.id)}">Delete</button></div>
+            <div class="pb-card-head"><strong>${esc(sec.title.ar || 'قسم مخصص ' + (i + 1))}</strong>
+              <div><button type="button" class="btn btn-outline btn-sm" data-pb-sec-vis="${esc(sec.id)}">${sec.visible !== false ? 'ظاهر' : 'مخفي'}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-pb-sec-del="${esc(sec.id)}">حذف</button></div>
             </div>
             <div class="form-grid">
-              ${LANG.map(l => `<div class="field"><label>Title (${l.toUpperCase()})</label><input class="input" data-sec-title="${esc(sec.id)}" data-lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}" value="${esc(sec.title[l] || '')}"></div>`).join('')}
-              ${LANG.map(l => `<div class="field full"><label>Content (${l.toUpperCase()})</label><textarea class="textarea" rows="3" data-sec-body="${esc(sec.id)}" data-lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}">${esc(sec.body[l] || '')}</textarea></div>`).join('')}
+              ${LANG.map(l => `<div class="field"><label>${l === 'ar' ? 'العنوان بالعربية' : l === 'en' ? 'العنوان بالإنجليزية' : 'العنوان بالفرنسية'}</label><input class="input" data-sec-title="${esc(sec.id)}" data-lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}" value="${esc(sec.title[l] || '')}"></div>`).join('')}
+              ${LANG.map(l => `<div class="field full"><label>${l === 'ar' ? 'المحتوى بالعربية' : l === 'en' ? 'المحتوى بالإنجليزية' : 'المحتوى بالفرنسية'}</label><textarea class="textarea" rows="3" data-sec-body="${esc(sec.id)}" data-lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}">${esc(sec.body[l] || '')}</textarea></div>`).join('')}
             </div>
-          </div>`).join('') || '<p class="muted" style="font-size:12px">No custom sections yet. Add one to include extra narrative blocks in any language.</p>'}</div>
+          </div>`).join('') || '<p class="muted" style="font-size:12px">لا توجد أقسام مخصصة بعد. أضف قسمًا لإدراج نصوص إضافية بأي لغة.</p>'}</div>
       </div>`;
     }
 
     function renderGallery() {
       const items = state.gallery.slice().sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || a.order - b.order);
       return `<div class="pb-stack">
-        <div class="pb-subhead"><strong>Gallery Manager</strong><div class="pb-inline">
-          <label class="btn btn-outline btn-sm" for="pb_gallery_input">📁 Upload images</label>
+        <div class="pb-subhead"><strong>إدارة المعرض</strong><div class="pb-inline">
+          <label class="btn btn-outline btn-sm" for="pb_gallery_input">رفع صور</label>
           <input type="file" id="pb_gallery_input" accept="image/*" multiple class="file-input" style="display:none">
-          <select class="input" data-pb="gallery_layout">${[['coverflow','Coverflow'],['grid','Grid'],['editorial','Editorial'],['mosaic','Mosaic']].map(([v,l]) => `<option value="${v}" ${state.settings.gallery_layout===v?'selected':''}>${l}</option>`).join('')}</select>
+          <select class="input" data-pb="gallery_layout">${[['coverflow','عرض ثلاثي متحرك'],['grid','شبكة'],['editorial','عرض تحريري'],['mosaic','فسيفساء']].map(([v,l]) => `<option value="${v}" ${state.settings.gallery_layout===v?'selected':''}>${l}</option>`).join('')}</select>
         </div></div>
         <div class="pb-rows" data-pb-gallery>${items.map((it, i) => {
           const actual = state.gallery.indexOf(it);
@@ -212,32 +212,32 @@
             <span class="pb-drag">⋮⋮</span>
             <img class="pb-thumb" src="${esc(it.url)}" alt="">
             <div class="pb-card-grid">
-              ${LANG.map(l => `<div><label class="pb-lbl">Caption (${l.toUpperCase()})</label><input class="input" data-gal-cap="${actual}" data-lang="${l}" dir="${l==='ar'?'rtl':'ltr'}" value="${esc(it.caption[l] || '')}"></div>`).join('')}
+              ${LANG.map(l => `<div><label class="pb-lbl">${l === 'ar' ? 'التعليق بالعربية' : l === 'en' ? 'التعليق بالإنجليزية' : 'التعليق بالفرنسية'}</label><input class="input" data-gal-cap="${actual}" data-lang="${l}" dir="${l==='ar'?'rtl':'ltr'}" value="${esc(it.caption[l] || '')}"></div>`).join('')}
             </div>
             <div class="pb-inline">
-              <button type="button" class="btn ${it.is_main ? 'btn-primary' : 'btn-outline'} btn-sm" data-pb-main="${actual}">${it.is_main ? '★ Main' : '☆ Set main'}</button>
-              <button type="button" class="btn btn-danger btn-sm" data-pb-gal-del="${actual}">✕</button>
+              <button type="button" class="btn ${it.is_main ? 'btn-primary' : 'btn-outline'} btn-sm" data-pb-main="${actual}">${it.is_main ? '★ الصورة الرئيسية' : 'تعيين كرئيسية'}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-pb-gal-del="${actual}" aria-label="إزالة الصورة" title="إزالة الصورة">✕</button>
             </div>
           </div>`;
-        }).join('') || '<p class="muted" style="font-size:12px">Upload device screenshots only. The main image is used as the hero cover.</p>'}</div>
+        }).join('') || '<p class="muted" style="font-size:12px">ارفع لقطات من جهازك فقط. تُستخدم الصورة الرئيسية كغلاف للمشروع.</p>'}</div>
       </div>`;
     }
 
     function renderLinks() {
       return `<div class="pb-stack">
         <div class="form-grid">
-          <div class="field"><label>App Store URL</label><input class="input" data-pb-link="app_store_url" value="${esc(state.app_store_url)}" placeholder="https://apps.apple.com/..."></div>
-          <div class="field"><label>Play Store URL</label><input class="input" data-pb-link="play_store_url" value="${esc(state.play_store_url)}" placeholder="https://play.google.com/..."></div>
+          <div class="field"><label>رابط متجر التطبيقات</label><input class="input" data-pb-link="app_store_url" value="${esc(state.app_store_url)}" placeholder="https://apps.apple.com/..."></div>
+          <div class="field"><label>رابط متجر Play</label><input class="input" data-pb-link="play_store_url" value="${esc(state.play_store_url)}" placeholder="https://play.google.com/..."></div>
         </div>
-        <div class="pb-subhead"><strong>Custom project links</strong><button type="button" class="btn btn-outline btn-sm" data-pb-add-link>+ Add custom link</button></div>
+        <div class="pb-subhead"><strong>روابط مخصصة للمشروع</strong><button type="button" class="btn btn-outline btn-sm" data-pb-add-link>+ إضافة رابط مخصص</button></div>
         <div class="pb-rows">${state.links.map((lk, i) => `
           <div class="pb-row pb-card" data-pb-linkrow="${i}">
             <div class="pb-card-grid">
-              <div><label class="pb-lbl">URL</label><input class="input" data-lk-url="${i}" value="${esc(lk.url)}" placeholder="https://..."></div>
-              ${LANG.map(l => `<div><label class="pb-lbl">Label (${l.toUpperCase()})</label><input class="input" data-lk-label="${i}" data-lang="${l}" value="${esc(lk.label[l] || '')}"></div>`).join('')}
+              <div><label class="pb-lbl">الرابط</label><input class="input" data-lk-url="${i}" value="${esc(lk.url)}" placeholder="https://..."></div>
+              ${LANG.map(l => `<div><label class="pb-lbl">${l === 'ar' ? 'نص الرابط بالعربية' : l === 'en' ? 'نص الرابط بالإنجليزية' : 'نص الرابط بالفرنسية'}</label><input class="input" data-lk-label="${i}" data-lang="${l}" value="${esc(lk.label[l] || '')}"></div>`).join('')}
             </div>
-            <button type="button" class="btn btn-danger btn-sm" data-pb-lk-del="${i}">✕</button>
-          </div>`).join('') || '<p class="muted" style="font-size:12px">Optional (e.g. Dribbble, Figma, documentation, case study PDF).</p>'}</div>
+            <button type="button" class="btn btn-danger btn-sm" data-pb-lk-del="${i}" aria-label="إزالة الرابط" title="إزالة الرابط">✕</button>
+          </div>`).join('') || '<p class="muted" style="font-size:12px">اختياري (مثل Figma أو التوثيق أو ملف دراسة الحالة).</p>'}</div>
       </div>`;
     }
 
@@ -254,7 +254,7 @@
       if (clearBg) clearBg.addEventListener('click', () => { state.settings.background_value = ''; state.settings.background_type = 'default'; render(); notify(); });
       const bgInput = root.querySelector('#pb_bg_upload');
       if (bgInput && opts.uploadImage) {
-        bgInput.innerHTML = `<label class="btn btn-outline btn-sm" for="pb_bg_file">📁 Upload background</label><input type="file" id="pb_bg_file" accept="image/*" class="file-input" style="display:none">`;
+        bgInput.innerHTML = `<label class="btn btn-outline btn-sm" for="pb_bg_file">رفع صورة خلفية</label><input type="file" id="pb_bg_file" accept="image/*" class="file-input" style="display:none">`;
         bgInput.querySelector('#pb_bg_file').addEventListener('change', async (e) => {
           const f = e.target.files && e.target.files[0]; e.target.value = '';
           if (!f) return;
@@ -277,7 +277,7 @@
         });
       });
       root.querySelectorAll('[data-pb-dev-del]').forEach(btn => btn.addEventListener('click', async () => {
-        if (!(await confirmDelete('Remove this device from the scene?'))) return;
+        if (!(await confirmDelete('إزالة هذا الجهاز من المشهد؟'))) return;
         state.settings.scene_devices.splice(Number(btn.dataset.pbDevDel), 1); render(); notify();
       }));
       const addDev = root.querySelector('[data-pb-add-device]');
@@ -304,7 +304,7 @@
         });
       });
       root.querySelectorAll('[data-pb-sc-del]').forEach(btn => btn.addEventListener('click', async () => {
-        if (!(await confirmDelete('Remove this showcase screen?'))) return;
+        if (!(await confirmDelete('إزالة شاشة العرض هذه؟'))) return;
         state.showcase.splice(Number(btn.dataset.pbScDel), 1); render(); notify();
       }));
       const fillScreens = root.querySelector('[data-pb-fill-screens]');
@@ -364,7 +364,7 @@
         const sec = state.sections.find(x => x.id === btn.dataset.pbSecVis); if (sec) { sec.visible = sec.visible === false; render(); notify(); }
       }));
       root.querySelectorAll('[data-pb-sec-del]').forEach(btn => btn.addEventListener('click', async () => {
-        if (!(await confirmDelete('Delete this custom section and its translations?'))) return;
+        if (!(await confirmDelete('حذف هذا القسم المخصص وترجماته؟'))) return;
         const id = btn.dataset.pbSecDel;
         state.sections = state.sections.filter(x => x.id !== id);
         state.order = state.order.filter(k => k !== 'custom:' + id); render(); notify();
@@ -392,7 +392,7 @@
         const idx = Number(btn.dataset.pbMain); state.gallery.forEach((x, i) => { x.is_main = i === idx; }); render(); notify();
       }));
       root.querySelectorAll('[data-pb-gal-del]').forEach(btn => btn.addEventListener('click', async () => {
-        if (!(await confirmDelete('Remove this gallery image?'))) return;
+        if (!(await confirmDelete('إزالة صورة المعرض هذه؟'))) return;
         state.gallery.splice(Number(btn.dataset.pbGalDel), 1); render(); notify();
       }));
 
@@ -405,7 +405,7 @@
         notify();
       }));
       root.querySelectorAll('[data-pb-lk-del]').forEach(btn => btn.addEventListener('click', async () => {
-        if (!(await confirmDelete('Remove this custom link?'))) return;
+        if (!(await confirmDelete('إزالة هذا الرابط المخصص؟'))) return;
         state.links.splice(Number(btn.dataset.pbLkDel), 1); render(); notify();
       }));
     }

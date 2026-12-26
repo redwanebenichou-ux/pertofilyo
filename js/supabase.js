@@ -286,7 +286,7 @@
       return out;
     },
     async deleteStorageFile(path) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) throw new Error("لم يتم إعداد الاتصال بقاعدة البيانات.");
       const { error } = await sb.storage.from("portfolio").remove([path]);
       if (error) throw error;
       return true;
@@ -297,7 +297,7 @@
     async getPortalTokens() { return this.getAll("portal_tokens", { publishedOnly: false, orderBy: "created_at", asc: false }); },
     randomToken() {
       const bytes = new Uint8Array(32);
-      if (!window.crypto || !crypto.getRandomValues) throw new Error('Secure random generation is unavailable. Open the admin over HTTPS.');
+      if (!window.crypto || !crypto.getRandomValues) throw new Error('التوليد الآمن للرابط غير متاح. افتح لوحة التحكم عبر اتصال آمن HTTPS.');
       crypto.getRandomValues(bytes);
       return Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('');
     },
@@ -306,7 +306,7 @@
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
       }
-      throw new Error('Secure SHA-256 is unavailable. Open the admin over HTTPS.');
+      throw new Error('التشفير الآمن للرابط غير متاح. افتح لوحة التحكم عبر اتصال آمن HTTPS.');
     },
     async getClientProject(token) {
       if (!this.enabled) return null; // local fallback handled by track.js via local tables
@@ -339,7 +339,7 @@
     },
     async uploadImage(file, folder = "uploads") {
       if (!this.enabled) { // local trial: return data URL so previews/db fields work without Storage
-        return await new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(r.error||new Error("Could not read file")); r.readAsDataURL(file); });
+        return await new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(r.error||new Error("تعذّرت قراءة الملف.")); r.readAsDataURL(file); });
       }
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 40);
@@ -348,10 +348,10 @@
       if (error) {
         const msg = String(error.message || '');
         if (/bucket/i.test(msg) && /not found/i.test(msg)) {
-          throw new Error('حزمة التخزين "portfolio" غير موجودة في Supabase — نفّذ supabase/setup.sql أو أنشئ الحزمة من لوحة Supabase → Storage. (' + msg + ')');
+          throw new Error('مساحة التخزين «portfolio» غير موجودة — نفّذ ملف supabase/setup.sql أو أنشئ المساحة من لوحة قاعدة البيانات.');
         }
         if (/row-level security|permission|unauthorized/i.test(msg)) {
-          throw new Error('رفض الرفع بسبب الصلاحيات — تأكد من تنفيذ سياسات التخزين في supabase/setup.sql وأنك مسجّل دخول كمسؤول. (' + msg + ')');
+          throw new Error('رُفض الرفع بسبب الصلاحيات — تأكد من تنفيذ سياسات التخزين في supabase/setup.sql وأنك مسجّل الدخول كمدير.');
         }
         throw error;
       }
@@ -374,7 +374,7 @@
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
         const outType = type === 'image/png' ? 'image/png' : 'image/webp';
-        const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('compress failed')), outType, quality));
+        const blob = await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('فشل ضغط الصورة.')), outType, quality));
         if (!blob || blob.size >= file.size) return file;
         const name = file.name.replace(/\.[^.]+$/, '') + (outType === 'image/png' ? '.png' : '.webp');
         return new File([blob], name, { type: outType, lastModified: Date.now() });
@@ -383,7 +383,7 @@
 
     /* ---------- auth ---------- */
     async signIn(email, password) {
-      if (!this.enabled) throw new Error("Supabase not configured");
+      if (!this.enabled) throw new Error("لم يتم إعداد الاتصال بقاعدة البيانات.");
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       return data;
