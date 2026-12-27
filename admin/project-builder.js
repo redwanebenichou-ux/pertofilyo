@@ -40,7 +40,12 @@
         fit: ['contain', 'cover'].includes(s.fit) ? s.fit : 'contain',
         gallery_layout: ['coverflow', 'grid', 'editorial', 'mosaic'].includes(s.gallery_layout) ? s.gallery_layout : 'coverflow',
         scenes: Array.isArray(s.scenes) ? s.scenes.slice() : [],
-        scene_devices: Array.isArray(s.scene_devices) ? s.scene_devices.slice() : []
+        scene_devices: Array.isArray(s.scene_devices) ? s.scene_devices.slice() : [],
+        // Preserve the projects-list display choice (owned by the admin
+        // selector in admin.js); collect() rebuilds mockup_settings from
+        // this state, so dropping it here would erase the saved mode.
+        ...(['auto', 'laptop-phone', 'laptop', 'phone', 'three-phones', 'dual-laptop', 'flat', 'collage'].includes(s.list_display_mode)
+          ? { list_display_mode: s.list_display_mode } : {})
       },
       showcase: (Array.isArray(p.showcase_screens) ? p.showcase_screens : []).map(normShowcase).filter(x => x.url),
       gallery: (Array.isArray(p.gallery_items) ? p.gallery_items : []).map(normGalleryItem),

@@ -365,3 +365,118 @@ html[dir="rtl"] .cs-carousel-arrow svg{transform:scaleX(-1)}
   .cs-carousel.wide{min-height:320px}.cs-carousel.wide .cs-carousel-viewport{height:320px}
   .cs-carousel.wide .cs-slide{height:292px}
 }
+
+/* ==========================================
+   Unified project detail (all categories)
+   Centered ~1024 column, flat hero, card sequence:
+   Overview / Problem / Challenge / Solution /
+   Key Features / Outcome / Technologies, then
+   gallery / video / role / links / custom.
+   ========================================== */
+.cs-topbar{padding:112px 0 20px}
+.cs-topbar-inner,.cs-wrap{width:min(100% - 48px,1024px)}
+.cs-topbar-start{display:flex;align-items:center;flex-wrap:wrap;gap:14px;min-width:0}
+.cs-breadcrumb{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:var(--cs-dim)}
+.cs-breadcrumb a{color:var(--cs-dim);text-decoration:none;white-space:nowrap}
+.cs-breadcrumb a:hover{color:var(--cs-accent)}
+.cs-crumb-sep{opacity:.55}
+.cs-crumb-current{color:var(--cs-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.cs-ext-arrow{display:inline-block}
+html[dir="rtl"] .cs-ext-arrow{transform:scaleX(-1)}
+.cs-back-pill:focus-visible,.cs-external-pill:focus-visible,.cs-hero-flat-button:focus-visible,.cs-breadcrumb a:focus-visible{outline:2px solid var(--cs-accent);outline-offset:3px}
+
+.cs-wrap{gap:32px;padding-top:40px;padding-bottom:88px}
+.cs-hero-head{display:flex;flex-direction:column;gap:22px;scroll-margin-top:130px;text-align:start}
+#case-overview{gap:22px}
+.cs-hero-title{gap:12px}
+.cs-display{font-size:clamp(34px,5.4vw,52px);font-weight:700;line-height:1.16;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.cs-lead{max-width:780px;font-size:clamp(17px,2vw,20px);line-height:1.7;unicode-bidi:plaintext}
+.cs-hero-logo{width:48px;height:48px;flex-basis:48px}
+
+/* Metadata chips: intrinsic width, ~44px, tiny label over value */
+.cs-chips{gap:10px}
+.cs-chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:44px;max-width:100%;padding:7px 14px;border-radius:12px;background:transparent}
+.cs-chip .k{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cs-dim);white-space:nowrap}
+.cs-chip .v{font-size:13.5px;line-height:1.35;unicode-bidi:plaintext}
+html[dir="rtl"] .cs-chip .k{letter-spacing:0;text-transform:none;font-size:11px}
+
+/* Flat hero: full column width, ~3:2, cover, no caption */
+.cs-hero-flat{margin:0;min-height:0;aspect-ratio:3/2;border-radius:22px;border:1px solid var(--cs-line);background:var(--cs-surface)}
+.cs-hero-flat-button{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.cs-hero-flat img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.cs-hero-flat img.fit-contain{object-fit:contain;background:var(--cs-surface)}
+.cs-hero-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--cs-dim);background:radial-gradient(640px 300px at 50% -60px,rgba(var(--accent-rgb),.13),transparent 68%),var(--cs-card)}
+.cs-hero-empty-mark{font-size:72px;line-height:1;color:var(--cs-accent)}
+
+/* Cards */
+.cs-card{border:1px solid var(--cs-line);border-radius:20px;background:var(--cs-card);padding:clamp(22px,4vw,32px);text-align:start}
+.cs-sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:16px;text-align:start}
+.cs-eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--cs-accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.5}
+.cs-eyebrow-num{font-variant-numeric:tabular-nums}
+.cs-eyebrow-sep{opacity:.55}
+html[dir="rtl"] .cs-eyebrow{letter-spacing:0;text-transform:none;font-size:13px}
+.cs-sec-title{margin:0;font-size:clamp(21px,2.6vw,24px);font-weight:700;line-height:1.35;letter-spacing:0;color:var(--cs-ink);overflow-wrap:anywhere;unicode-bidi:plaintext}
+.cs-card .cs-text,.cs-section .cs-text{max-width:none;font-size:16px;line-height:1.7}
+.cs-text p{unicode-bidi:plaintext}
+.cs-points{margin-top:18px}
+.cs-card .cs-point{background:var(--cs-surface)}
+.cs-point-text{line-height:1.7}
+.cs-role-line{font-size:16px;line-height:1.7}
+.cs-subblock h4{unicode-bidi:plaintext}
+html[dir="rtl"] .cs-group-name,html[dir="rtl"] .cs-kicker{letter-spacing:0;text-transform:none}
+
+/* Key features: two-column check tiles */
+#projectDetail.case-study .cs-feature-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:0}
+#projectDetail.case-study .cs-feature{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;padding:16px;border:1px solid var(--cs-line);border-radius:14px;background:var(--cs-surface)}
+.cs-feature-check{width:24px;height:24px;border-radius:50%;background:rgba(var(--accent-rgb),.13);color:var(--cs-accent);display:inline-flex;align-items:center;justify-content:center}
+.cs-feature-check svg{width:14px;height:14px}
+.cs-feature h4{margin:1px 0 0;font-size:15px;line-height:1.55;unicode-bidi:plaintext}
+.cs-feature p{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--cs-dim);unicode-bidi:plaintext}
+.cs-group-name{unicode-bidi:plaintext}
+
+/* Technologies: outlined chips with logos */
+.cs-tech-pills{display:flex;flex-wrap:wrap;gap:10px}
+.cs-tech-item{background:transparent;border:1px solid var(--cs-line-strong);padding:8px 14px;font-size:14px}
+.cs-tech-item .tech-logo,.cs-tech-item .tech-logo-fallback{width:20px;height:20px;flex:0 0 20px}
+
+/* Preserved sections after Technologies */
+.cs-section .cs-showcase{width:100%}
+.cs-final-head{align-items:flex-start;text-align:start}
+.cs-filter-pills{justify-content:flex-start}
+.cs-video-shell{border-radius:20px}
+.cs-bottom-back{display:flex;justify-content:flex-start;margin-top:8px}
+
+/* Spacious centered CTA */
+.cs-cta-section{margin-top:24px}
+.cs-cta-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;border-radius:24px;border:1px solid var(--cs-line);background:radial-gradient(640px 300px at 50% -80px,rgba(var(--accent-rgb),.14),transparent 68%),linear-gradient(180deg,var(--cs-card),var(--cs-surface));padding:clamp(40px,7vw,72px) clamp(24px,6vw,64px)}
+.cs-cta-card .cs-kicker{color:var(--cs-accent)}
+.cs-cta-title{margin:0;max-width:680px;font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1.3}
+.cs-cta-desc{margin:0;max-width:560px;color:var(--cs-muted);font-size:16px;line-height:1.75}
+.cs-cta-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px}
+.cs-cta-actions .btn{min-height:48px;padding:12px 26px;border-radius:999px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cs-cta-actions .btn-primary{background:var(--cs-accent);border:1px solid var(--cs-accent);color:#fff}
+.cs-cta-actions .btn-outline{border:1px solid var(--cs-line-strong);color:var(--cs-ink);background:transparent}
+.cs-cta-actions .btn:hover{border-color:var(--cs-accent);color:var(--cs-accent)}
+.cs-cta-actions .btn-primary:hover{color:#fff;filter:brightness(1.08)}
+
+@media(max-width:720px){
+  .cs-topbar{padding-top:104px}
+  .cs-topbar-inner,.cs-wrap{width:min(100% - 32px,1024px)}
+  .cs-wrap{gap:28px;padding-top:34px;padding-bottom:72px}
+  .cs-display{font-size:clamp(32px,9.5vw,44px)}
+  .cs-lead{font-size:17px}
+  .cs-hero-flat{aspect-ratio:3/2;border-radius:18px}
+  .cs-hero-empty-mark{font-size:56px}
+  .cs-card{border-radius:18px}
+  .cs-top-links{justify-content:flex-start}
+  .cs-crumb-current{max-width:26vw}
+}
+@media(max-width:640px){
+  #projectDetail.case-study .cs-feature-list{grid-template-columns:1fr}
+  .cs-breadcrumb{display:none}
+  .cs-chip{padding:7px 12px}
+  .cs-cta-actions .btn{flex:1 1 auto}
+}
+@media (prefers-reduced-motion: reduce){
+  .cs-back-pill,.cs-external-pill{transition:none}
+}

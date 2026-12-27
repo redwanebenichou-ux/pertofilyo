@@ -57,6 +57,40 @@
   function mockupSettings(p) {
     return (p && p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {};
   }
+
+  // ---- Projects-list display modes (homepage rows + projects page) ----
+  // Exact choice lives in mockup_settings.list_display_mode; the legacy
+  // cover_display_mode column (auto/phone/laptop/both) is only a fallback
+  // for projects saved before the selector existed, and a legacy mirror
+  // written alongside the exact mode for older readers.
+  const LIST_DISPLAY_MODES = ['auto', 'laptop-phone', 'laptop', 'phone', 'three-phones', 'dual-laptop', 'flat', 'collage'];
+  const LEGACY_COVER_TO_LIST = { auto: 'auto', phone: 'phone', laptop: 'laptop', both: 'laptop-phone' };
+  const LIST_TO_LEGACY_COVER = {
+    auto: 'auto', 'laptop-phone': 'both', laptop: 'laptop', phone: 'phone',
+    'three-phones': 'phone', 'dual-laptop': 'both', flat: 'both', collage: 'both'
+  };
+  // Requested setting: exact mode if stored, else the legacy cover mode
+  // mapped across, else 'auto'. Never returns a resolved auto target.
+  function listDisplayModeSetting(p) {
+    const exact = String(mockupSettings(p).list_display_mode || '').trim().toLowerCase();
+    if (LIST_DISPLAY_MODES.includes(exact)) return exact;
+    const legacy = String((p && p.cover_display_mode) || '').trim().toLowerCase();
+    return LEGACY_COVER_TO_LIST[legacy] || 'auto';
+  }
+  function autoListDisplayMode(p) {
+    const category = String((p && p.category) || '').trim().toLowerCase();
+    if (category === 'mobile' || category === 'app') return 'three-phones';
+    if (['web', 'software', 'automation', 'desktop', 'saas'].includes(category)) return 'laptop-phone';
+    const type = String((p && (p.type || p.case_platform)) || '').trim().toLowerCase();
+    return (type === 'mobile' || type === 'app') ? 'three-phones' : 'laptop-phone';
+  }
+  // Concrete mode to render: explicit exact/legacy choices are honoured;
+  // 'auto' resolves by project category/type (mobile -> three phones,
+  // everything else keeps the editorial laptop + phone composite).
+  function resolveListDisplayMode(p) {
+    const setting = listDisplayModeSetting(p);
+    return setting === 'auto' ? autoListDisplayMode(p) : setting;
+  }
   function imageEntry(raw, source, p, inherited) {
     if (!raw) return null;
     const settings = mockupSettings(p);
@@ -147,36 +181,110 @@
     if (!phone) phone = images.find(x => x !== laptop) || main;
     return { laptop, phone, images };
   }
-  function deviceImage(entry, title, fallbackFit) {
+  function deviceImage(entry, title, fallbackFit, decorative) {
     if (!entry?.url) return '';
     const fit = entry.fit || fallbackFit || 'cover';
-    return `<img class="device-viewport-img fit-${fit}" src="${esc(entry.url)}" alt="${esc(entry.caption || title)}" loading="lazy" decoding="async">`;
+    const alt = decorative ? '' : esc(entry.caption || title);
+    return `<img class="device-viewport-img fit-${fit}" src="${esc(entry.url)}" alt="${alt}" loading="lazy" decoding="async">`;
   }
   function phone(img, title, cls, entry) {
     const item = entry || (img ? { url: img, fit: 'cover' } : null);
-    return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport">${deviceImage(item, title, 'cover')}</div></div></div>`;
+    return `<div class="device-mockup device-phone ${cls || ''}"><div class="phone-frame"><span class="phone-island"></span><div class="phone-viewport">${deviceImage(item, title, 'cover', item && item.decorative)}</div></div></div>`;
   }
   function laptop(img, title, cls, entry) {
     const item = entry || (img ? { url: img, fit: 'cover' } : null);
-    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport">${deviceImage(item, title, 'cover')}</div></div><div class="laptop-base" aria-hidden="true"><span></span></div></div>`;
+    return `<div class="device-mockup device-laptop ${cls || ''}"><div class="laptop-frame"><div class="laptop-camera"></div><div class="laptop-viewport">${deviceImage(item, title, 'cover', item && item.decorative)}</div></div><div class="laptop-base" aria-hidden="true"><span></span></div></div>`;
   }
-  function projectComposite(p, title) {
-    const { laptop: laptopEntry, phone: phoneEntry } = chooseProjectImages(p);
-    if (!laptopEntry && !phoneEntry) {
-      const initial = esc(String(title || 'R').trim().slice(0, 1).toUpperCase() || 'R');
-      return `<div class="project-device-composite is-empty" aria-hidden="true">
+  // Pick `count` entries for a mode: frame-appropriate images first
+  // (main image first within its kind), then any remaining images, then
+  // reuse cyclically so a mode never renders an empty device just
+  // because the project has fewer screenshots than slots.
+  function pickListEntries(p, kind, count) {
+    const images = projectImages(p);
+    if (!images.length || !count) return [];
+    const main = images.find(x => x.isMain) || images[0];
+    if (kind !== 'phone' && kind !== 'wide') {
+      const orderedAny = [main, ...images.filter(x => x !== main)];
+      return Array.from({ length: count }, (_, i) => {
+        const entry = orderedAny[i % orderedAny.length];
+        return i === 0 ? entry : { ...entry, decorative: true };
+      });
+    }
+    const preferred = images.filter(x => frameKind(x) === kind);
+    const rest = images.filter(x => frameKind(x) !== kind);
+    const ordered = [];
+    const push = (x) => { if (x && !ordered.includes(x)) ordered.push(x); };
+    if (frameKind(main) === kind || !preferred.length) push(main);
+    preferred.forEach(push);
+    push(main);
+    rest.forEach(push);
+    return Array.from({ length: count }, (_, i) => {
+      const entry = ordered[i % ordered.length];
+      // Reused/secondary copies are decorative for assistive tech; the
+      // wrapping link already carries the project title.
+      return i === 0 ? entry : { ...entry, decorative: true };
+    });
+  }
+  function listPlaceholder(mode, title) {
+    const initial = esc(String(title || 'R').trim().slice(0, 1).toUpperCase() || 'R');
+    if (mode === 'laptop-phone') {
+      return `<div class="project-device-composite project-list-display mode-laptop-phone is-empty" data-list-display-mode="laptop-phone" aria-hidden="true">
         <div class="project-placeholder-laptop"><span class="project-placeholder-mark">${initial}</span><span class="project-placeholder-brand">Red<span>1</span> Studio</span></div>
         <div class="project-placeholder-phone"><span>${initial}</span></div>
       </div>`;
     }
-    return `<div class="project-device-composite">
-      ${laptop(laptopEntry?.url, title, 'project-composite-laptop', laptopEntry)}
-      ${phone(phoneEntry?.url, title, 'project-composite-phone', phoneEntry)}
+    return `<div class="project-device-composite project-list-display mode-${mode} is-empty" data-list-display-mode="${mode}" aria-hidden="true">
+      <div class="project-list-placeholder"><span class="project-placeholder-mark">${initial}</span><span class="project-placeholder-brand">Red<span>1</span> Studio</span></div>
     </div>`;
   }
+  function projectComposite(p, title, modeOverride) {
+    const requested = LIST_DISPLAY_MODES.includes(modeOverride) ? modeOverride : listDisplayModeSetting(p);
+    const mode = requested === 'auto' ? autoListDisplayMode(p) : requested;
+    const images = projectImages(p);
+    if (!images.length) return listPlaceholder(mode, title);
+    const wrap = (inner) => `<div class="project-device-composite project-list-display mode-${mode}" data-list-display-mode="${mode}" data-list-display-setting="${requested}">${inner}</div>`;
+    if (mode === 'laptop') {
+      const [entry] = pickListEntries(p, 'wide', 1);
+      return wrap(laptop(entry.url, title, 'project-list-laptop', entry));
+    }
+    if (mode === 'phone') {
+      const [entry] = pickListEntries(p, 'phone', 1);
+      return wrap(phone(entry.url, title, 'project-list-phone', entry));
+    }
+    if (mode === 'three-phones') {
+      const [left, center, right] = pickListEntries(p, 'phone', 3);
+      return wrap(
+        phone(left.url, title, 'project-list-phone-side is-start', left) +
+        phone(center.url, title, 'project-list-phone-center', center) +
+        phone(right.url, title, 'project-list-phone-side is-end', right)
+      );
+    }
+    if (mode === 'dual-laptop') {
+      const [back, front] = pickListEntries(p, 'wide', 2);
+      return wrap(
+        laptop(back.url, title, 'project-list-laptop-back', back) +
+        laptop(front.url, title, 'project-list-laptop-front', front)
+      );
+    }
+    if (mode === 'flat') {
+      const [entry] = pickListEntries(p, 'wide', 1);
+      return wrap(`<figure class="project-list-flat">${deviceImage(entry, title, 'cover')}</figure>`);
+    }
+    if (mode === 'collage') {
+      const entries = pickListEntries(p, '', 4);
+      return wrap(`<div class="project-list-collage">${entries.map((entry, i) =>
+        `<figure class="project-list-collage-item${i === 0 ? ' is-main' : ''}">${deviceImage(entry, title, 'cover', i > 0)}</figure>`).join('')}</div>`);
+    }
+    // laptop-phone (default / legacy 'both')
+    const { laptop: laptopEntry, phone: phoneEntry } = chooseProjectImages(p);
+    return wrap(
+      laptop(laptopEntry?.url, title, 'project-composite-laptop', laptopEntry) +
+      phone(phoneEntry?.url, title, 'project-composite-phone', phoneEntry)
+    );
+  }
   function device(p, title) {
-    // Kept for home/design compatibility; project rows use the same
-    // laptop + overlapping phone presentation for every project type.
+    // Kept for home/design compatibility; renders the project's chosen
+    // list display mode (auto resolves by category/type).
     return `<div class="device-stage project-device-stage">${projectComposite(p, title)}</div>`;
   }
   function designDevice(d, title) {
@@ -229,7 +337,7 @@
     const typeLabel = p.project_type ? (window.I18n && I18n.t ? I18n.t(typeKey) : p.project_type) : '';
     const year = p.case_year || (String(p.deadline || p.start_date || '').match(/\b(20\d{2})\b/) || [])[1] || '';
     const meta = [typeLabel, year].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('<span class="project-meta-dot" aria-hidden="true">·</span>');
-    return `<article class="project-row reveal" data-project-category="${esc(p.category || '')}" data-project-type="${esc(p.project_type || '')}">
+    return `<article class="project-row reveal" data-project-category="${esc(p.category || '')}" data-project-type="${esc(p.project_type || '')}" data-list-display-mode="${esc(resolveListDisplayMode(p))}">
       <a class="project-visual" href="${url}" aria-label="${esc(title)}">
         ${projectComposite(p, title)}
       </a>
@@ -460,5 +568,5 @@
   }
   new MutationObserver(() => refresh()).observe(document.documentElement, { childList: true, subtree: true });
 
-  window.R1 = { esc, techLogo, techTag, isMobile, imgOf, projectImages, chooseProjectImages, projectComposite, phone, laptop, device, designDevice, catLabel, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress };
+  window.R1 = { esc, techLogo, techTag, isMobile, imgOf, projectImages, chooseProjectImages, projectComposite, phone, laptop, device, designDevice, catLabel, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress, LIST_DISPLAY_MODES, LIST_TO_LEGACY_COVER, listDisplayModeSetting, autoListDisplayMode, resolveListDisplayMode, pickListEntries };
 })();

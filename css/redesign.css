@@ -469,3 +469,49 @@ html[dir="rtl"] .project-text-link svg{transform:scaleX(-1)}
   .project-copy h3{font-size:30px}
   .project-text-links{gap:8px 18px}
 }
+
+/* Projects-list display modes (homepage + projects page rows only) */
+.project-list-display .device-mockup{transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+/* Solo laptop */
+.mode-laptop .project-list-laptop{position:absolute;inset-inline:0;top:5%;width:96%;margin-inline:auto;z-index:1}
+.project-visual:hover .mode-laptop .project-list-laptop,.project-visual:focus-visible .mode-laptop .project-list-laptop{transform:translateY(-6px) scale(1.012)}
+/* Solo phone */
+.mode-phone .project-list-phone{position:absolute;inset-inline:0;bottom:0;width:31%;max-width:172px;margin-inline:auto;z-index:1}
+.project-visual:hover .mode-phone .project-list-phone,.project-visual:focus-visible .mode-phone .project-list-phone{transform:translateY(-10px) rotate(-1deg)}
+/* Three phones (stable LTR composition inside RTL pages too) */
+.mode-three-phones{direction:ltr}
+.mode-three-phones .project-list-phone-center{position:absolute;left:50%;bottom:0;width:29%;max-width:162px;transform:translateX(-50%);z-index:3}
+.mode-three-phones .project-list-phone-side{position:absolute;bottom:0;width:26%;max-width:146px;z-index:2;opacity:.94}
+.mode-three-phones .is-start{left:7%;transform:rotate(-7deg);transform-origin:bottom center}
+.mode-three-phones .is-end{right:7%;transform:rotate(7deg);transform-origin:bottom center}
+.project-visual:hover .mode-three-phones .project-list-phone-center,.project-visual:focus-visible .mode-three-phones .project-list-phone-center{transform:translateX(-50%) translateY(-10px)}
+.project-visual:hover .mode-three-phones .is-start,.project-visual:focus-visible .mode-three-phones .is-start{transform:rotate(-9deg) translateY(-5px)}
+.project-visual:hover .mode-three-phones .is-end,.project-visual:focus-visible .mode-three-phones .is-end{transform:rotate(9deg) translateY(-5px)}
+/* Dual overlapping laptops */
+.mode-dual-laptop .project-list-laptop-back{position:absolute;inset-inline-start:0;top:0;width:80%;z-index:1;opacity:.92}
+.mode-dual-laptop .project-list-laptop-front{position:absolute;inset-inline-end:0;bottom:0;width:80%;z-index:2}
+.project-visual:hover .mode-dual-laptop .project-list-laptop-back,.project-visual:focus-visible .mode-dual-laptop .project-list-laptop-back{transform:translateY(-4px)}
+.project-visual:hover .mode-dual-laptop .project-list-laptop-front,.project-visual:focus-visible .mode-dual-laptop .project-list-laptop-front{transform:translateY(-9px) scale(1.01)}
+/* Flat wide image */
+.project-list-flat{position:absolute;inset-inline:0;top:4%;width:100%;aspect-ratio:16/10;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--border-strong);background:var(--bg-elev);box-shadow:0 24px 56px rgba(0,0,0,.42);transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.project-list-flat .device-viewport-img{display:block}
+.project-visual:hover .project-list-flat,.project-visual:focus-visible .project-list-flat{transform:translateY(-6px)}
+/* Image collage / gallery */
+.project-list-collage{position:absolute;inset:0;display:grid;grid-template-columns:1.45fr 1fr;grid-template-rows:1fr 1fr;gap:10px;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.project-list-collage-item{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--border-strong);background:var(--bg-elev);box-shadow:0 18px 42px rgba(0,0,0,.36);min-height:0}
+.project-list-collage-item.is-main{grid-row:1 / span 2}
+.project-list-collage-item .device-viewport-img{display:block}
+.project-visual:hover .project-list-collage,.project-visual:focus-visible .project-list-collage{transform:translateY(-6px)}
+/* Empty placeholder for non-composite modes */
+.project-list-placeholder{position:absolute;inset:4% 0;width:100%;border:1px solid var(--border-strong);border-radius:16px;background:linear-gradient(145deg,var(--bg-elev-2),var(--bg-elev));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text-muted)}
+.mode-phone.is-empty .project-list-placeholder,.mode-three-phones.is-empty .project-list-placeholder{inset-inline:0;width:min(62%,300px);margin-inline:auto;border-radius:28px}
+@media(max-width:430px){
+  .mode-phone .project-list-phone{width:34%}
+  .mode-three-phones .project-list-phone-center{width:31%}
+  .mode-three-phones .project-list-phone-side{width:28%}
+  .mode-three-phones .is-start{left:3%}
+  .mode-three-phones .is-end{right:3%}
+  .mode-dual-laptop .project-list-laptop-back,.mode-dual-laptop .project-list-laptop-front{width:84%}
+  .project-list-collage{gap:7px}
+  .project-list-flat,.project-list-placeholder{border-radius:13px}
+}

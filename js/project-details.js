@@ -1,7 +1,9 @@
-/* Page: Project details — reference-style presentation templates.
- * Mobile, web and software/other projects share Red's data/actions while
- * using the presentation sequence appropriate to each project type.
- * All content is driven by project data; empty sections/fields are never rendered.
+/* Page: Project details — one unified presentation for every category.
+ * Flat hero, then Overview / Problem / Challenge / Solution / Key Features /
+ * Outcome / Technologies cards; gallery, video, role, links and Builder
+ * custom sections are preserved after Technologies, before the bottom
+ * back pill and CTA. Empty sections/fields are never rendered, and
+ * Builder visibility (sections_visibility / custom visible) always wins.
  */
 (function () {
   const root = document.getElementById('projectDetail');
@@ -19,23 +21,7 @@
   let lightboxBound = false;
   let carouselState = { index: 0, items: [], filter: '__all__' };
 
-  const FEATURE_ICONS = [
-    '<path d="m5 12 4 4 10-10"/>',
-    '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/>',
-    '<path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/>',
-    '<path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z"/>',
-    '<path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>',
-    '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
-  ];
-  const TECH_GROUPS = [
-    { key: 'case.tech_frontend', words: ['html', 'html5', 'css', 'css3', 'javascript', 'js', 'typescript', 'react', 'nextjs', 'vue', 'nuxt', 'svelte', 'tailwind', 'vite', 'bootstrap', 'angular'] },
-    { key: 'case.tech_backend', words: ['node', 'nodejs', 'express', 'nestjs', 'python', 'django', 'fastapi', 'php', 'laravel', 'go', 'rust', 'java', 'spring', 'supabase', 'firebase', 'api', 'graphql', 'websocket', 'rest'] },
-    { key: 'case.tech_database', words: ['postgresql', 'postgres', 'mysql', 'mongodb', 'redis', 'sqlite', 'database', 'sql', 'prisma'] },
-    { key: 'case.tech_design', words: ['figma', 'ui', 'ux', 'adobe', 'photoshop', 'xd', 'design'] },
-    { key: 'case.tech_mobile', words: ['flutter', 'dart', 'react native', 'swift', 'kotlin', 'android', 'ios', 'mobile'] },
-    { key: 'case.tech_deployment', words: ['docker', 'kubernetes', 'aws', 'gcp', 'azure', 'vercel', 'netlify', 'nginx', 'linux', 'deployment'] },
-    { key: 'case.tech_tools', words: ['git', 'github', 'gitlab', 'postman', 'vscode', 'tools', 'automation', 'bot', 'e-commerce', 'pos', 'desktop'] }
-  ];
+  const BACK_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
 
   function videoEmbed(url) {
     if (!url) return '';
@@ -108,46 +94,49 @@
     if (window.R1 && R1.projectImages) R1.projectImages(p).forEach(add);
     return pool;
   }
-  function heroEntry(pool, kind, used) {
-    const isPhone = (x) => ['phone', 'mobile', 'smartphone'].includes(clean(x.frame).toLowerCase());
-    const isWide = (x) => ['browser', 'laptop', 'desktop', 'web', 'tablet', 'combined'].includes(clean(x.frame).toLowerCase());
-    return pool.find(x => !used.has(x.url) && (kind === 'phone' ? isPhone(x) : isWide(x)))
-      || pool.find(x => !used.has(x.url))
-      || pool[0]
-      || null;
+  // Explicit Builder fit for a given image URL (per-item fit wins over the
+  // global mockup fit); '' when the owner never chose one.
+  function explicitFit(p, url) {
+    const raw = (p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {};
+    const pools = [p.showcase_screens, p.gallery_items, raw.scenes, raw.scene_devices];
+    for (const pool of pools) {
+      if (!Array.isArray(pool)) continue;
+      for (const it of pool) {
+        if (!it || typeof it !== 'object') continue;
+        const candidates = [it, ...(Array.isArray(it.devices) ? it.devices : []), ...(Array.isArray(it.scene) ? it.scene : [])];
+        for (const c of candidates) {
+          if (c && typeof c === 'object' && clean(c.url || c.image || c.src) === url && FITS.includes(c.fit)) return c.fit;
+        }
+      }
+    }
+    return FITS.includes(raw.fit) ? raw.fit : '';
   }
-  function heroPanel(p, title, template, items) {
+  // Flat hero image for every category: gallery main image first, then the
+  // project cover, then the first showcase/legacy image. Fit defaults to
+  // cover; an explicit Builder fit (contain/cover) is respected.
+  function heroSelection(p, items) {
     const pool = heroImages(p, items);
-    const used = new Set();
-    const take = (kind) => {
-      const entry = heroEntry(pool, kind, used);
-      if (entry) used.add(entry.url);
-      return entry;
-    };
-    if (!pool.length) {
-      return `<div class="cs-hero-panel cs-hero-empty" aria-hidden="true"><span class="cs-hero-empty-mark">${esc(title.slice(0, 1).toUpperCase() || 'R')}</span><span>Red<span>1</span> Studio</span></div>`;
+    const mainItem = (Array.isArray(p.gallery_items) ? p.gallery_items : [])
+      .find(x => x && x.is_main && isImg(clean(x.url || x.image)));
+    const preferred = unique([
+      mainItem ? clean(mainItem.url || mainItem.image) : '',
+      ...(Array.isArray(p.cover_images) ? p.cover_images : []),
+      p.image, p.image_url, p.cover_image
+    ]).filter(isImg);
+    let entry = null;
+    if (preferred.length) entry = pool.find(x => x.url === preferred[0]) || { url: preferred[0], caption: '' };
+    if (!entry) entry = pool[0] || null;
+    if (!entry) return null;
+    return { url: entry.url, caption: clean(entry.caption), fit: explicitFit(p, entry.url) || 'cover' };
+  }
+  function heroFigure(hero, title) {
+    if (!hero) {
+      return `<div class="cs-hero-panel cs-hero-flat cs-hero-empty" aria-hidden="true"><span class="cs-hero-empty-mark">${esc(title.slice(0, 1).toUpperCase() || 'R')}</span><span>Red<span>1</span> Studio</span></div>`;
     }
-    if (template === 'mobile') {
-      const entries = [take('phone'), take('phone'), take('phone')];
-      const classes = ['is-side is-start', 'is-center', 'is-side is-end'];
-      return `<div class="cs-hero-panel cs-hero-mobile" role="img" aria-label="${esc(title)}">
-        <div class="cs-hero-phones">${entries.map((entry, i) => `<div class="cs-hero-phone ${classes[i]}">${frameHtml('phone', entry?.url || pool[0].url, entry?.caption || title, entry?.fit || 'cover', title)}</div>`).join('')}</div>
-      </div>`;
-    }
-    if (template === 'web') {
-      const main = take('wide');
-      const secondary = take('wide');
-      return `<div class="cs-hero-panel cs-hero-web" role="img" aria-label="${esc(title)}">
-        <div class="cs-hero-browser is-secondary">${frameHtml('browser', secondary?.url || main.url, secondary?.caption || title, secondary?.fit || 'cover', title)}</div>
-        <div class="cs-hero-browser is-main">${frameHtml('browser', main.url, main.caption || title, main.fit || 'cover', title)}</div>
-      </div>`;
-    }
-    const main = take('wide') || pool[0];
     return `<figure class="cs-hero-panel cs-hero-flat">
-      <button type="button" class="cs-hero-flat-button" data-cs-img="${Math.max(0, lightboxList.indexOf(main.url))}" aria-label="${esc(main.caption || title)}">
-        <img src="${esc(main.url)}" alt="${esc(main.caption || title)}" class="fit-${main.fit || 'cover'}" loading="eager" decoding="async">
+      <button type="button" class="cs-hero-flat-button" data-cs-img="${Math.max(0, lightboxList.indexOf(hero.url))}" aria-label="${esc(title)} — ${esc(t('case.click_zoom'))}">
+        <img src="${esc(hero.url)}" alt="${esc(hero.caption || title)}" class="fit-${hero.fit}" loading="eager" fetchpriority="high" decoding="async">
       </button>
-      ${main.caption ? `<figcaption>${esc(main.caption)}</figcaption>` : ''}
     </figure>`;
   }
 
@@ -253,35 +242,11 @@
     return items;
   }
 
-  function techGroups(tech) {
-    const catalog = (window.DEFAULT_DATA && DEFAULT_DATA.technologies) || [];
-    const catMap = { frontend: 'case.tech_frontend', backend: 'case.tech_backend', database: 'case.tech_database', design: 'case.tech_design', mobile: 'case.tech_mobile', deployment: 'case.tech_deployment', tools: 'case.tech_tools' };
-    const groups = new Map();
-    for (const name of unique(tech)) {
-      const key = name.toLowerCase();
-      let groupKey = 'case.tech_other';
-      const cat = catalog.find(x => clean(x.name).toLowerCase() === key && x.category);
-      if (cat && catMap[String(cat.category).toLowerCase()]) groupKey = catMap[String(cat.category).toLowerCase()];
-      else {
-        const found = TECH_GROUPS.find(g => g.words.some(w => key.includes(w)));
-        if (found) groupKey = found.key;
-      }
-      if (!groups.has(groupKey)) groups.set(groupKey, []);
-      groups.get(groupKey).push(name);
-    }
-    return Array.from(groups.entries()).map(([key, names]) => `
-      <div class="cs-tech-group">
-        <h4>${esc(t(key))}</h4>
-        <div class="cs-tech-items">${names.map(n => `<span class="cs-tech-item">${R1.techLogo(n)}<span>${esc(n)}</span></span>`).join('')}</div>
-      </div>`).join('');
-  }
-
   function featureGroups(rawFeatures) {
     const lines = linesOf(rawFeatures);
     if (!lines.length) return '';
     const out = [];
     let cur = { name: '', items: [] };
-    let iconIdx = 0;
     for (const line of lines) {
       if (line.startsWith('##')) {
         if (cur.items.length || cur.name) out.push(cur);
@@ -291,9 +256,8 @@
       const m = line.match(/^([^:：]{1,90})[:：]\s*(.+)$/);
       const name = m ? m[1].trim() : line;
       const desc = m ? m[2].trim() : '';
-      const icon = FEATURE_ICONS[iconIdx++ % FEATURE_ICONS.length];
       cur.items.push(`<li class="cs-feature">
-        <span class="cs-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>
+        <span class="cs-feature-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
         <div><h4>${esc(name)}</h4>${desc ? `<p>${esc(desc)}</p>` : ''}</div>
       </li>`);
     }
@@ -312,12 +276,10 @@
       <div class="cs-point"><span class="cs-point-num">${String(i + 1).padStart(2, '0')}</span><span class="cs-point-text">${esc(s)}</span></div>`).join('')}</div>`;
   }
 
-  function secHead(index, label, center, kicker, labelOverride) {
-    const title = labelOverride || (label ? t(label) : '');
-    const pillText = kicker ? t(kicker) : title;
-    return `<div class="cs-sec-head ${center ? 'center' : ''}">
-      <div class="cs-pills"><span class="cs-pill cs-pill-accent">${String(index).padStart(2, '0')}. ${esc(pillText)}</span></div>
-      <h2 class="cs-sec-title">${esc(title)}</h2>
+  function secHead(index, eyebrow, heading) {
+    return `<div class="cs-sec-head">
+      <span class="cs-eyebrow"><span class="cs-eyebrow-num">${String(index).padStart(2, '0')}</span>${eyebrow ? `<span class="cs-eyebrow-sep" aria-hidden="true">·</span><span>${esc(eyebrow)}</span>` : ''}</span>
+      ${heading ? `<h2 class="cs-sec-title">${esc(heading)}</h2>` : ''}
     </div>`;
   }
 
@@ -349,9 +311,9 @@
   function render(p) {
     if (!p) {
       root.classList.add('case-study');
-      root.innerHTML = `<div class="cs-topbar"><div class="cs-topbar-inner"><div class="cs-topbar-group">
-          <a href="/projects.html">← ${esc(t('project.back'))}</a></div></div></div>
-        <div class="cs-wrap"><section class="cs-section" id="case-overview">
+      root.innerHTML = `<div class="cs-topbar"><div class="cs-topbar-inner"><div class="cs-topbar-start">
+          <a class="cs-back-pill" href="/projects.html">${BACK_ARROW}<span>${esc(t('project.back'))}</span></a></div></div></div>
+        <div class="cs-wrap"><section class="cs-hero-head" id="case-overview">
           <div class="cs-pills"><span class="cs-pill cs-pill-accent">Red1 Studio</span></div>
           <div class="cs-hero-title"><h1 class="cs-display">${esc(t('project.not_found'))}</h1>
           <p class="cs-lead">${esc(t('project.not_found_desc'))}</p></div>
@@ -373,21 +335,22 @@
     const features = linesOf(p.features);
     const challengePoints = linesOf(p.challenge_points);
     const tech = unique((Array.isArray(p.tech) ? p.tech : []).concat(Array.isArray(p.tech_stack) ? p.tech_stack : []));
-    const covers = unique(Array.isArray(p.cover_images) ? p.cover_images : [p.image, p.image_url, p.cover_image].filter(Boolean)).filter(isImg);
     const solImages = unique(Array.isArray(p.solution_images) ? p.solution_images : []).filter(isImg);
     const allItems = showcaseItems(p);
     const s = settingsOf(p);
-    lightboxList = unique([...heroImages(p, allItems).map(i => i.url), ...solImages]).filter(isImg);
+    const hero = heroSelection(p, allItems);
+    lightboxList = unique([hero?.url, ...heroImages(p, allItems).map(i => i.url), ...solImages]).filter(isImg);
     carouselState = { index: 0, items: allItems, filter: '__all__' };
     const embed = videoEmbed(p.video_url || '');
     const meta = metaItems(p);
+    // Category only decides gallery device framing + the platform pill.
+    // The core presentation below is identical for every project type.
     const template = templateOf(p);
-    const isPhoneProject = template === 'mobile';
     const defaultFrame = template === 'mobile' ? 'phone' : template === 'web' ? 'browser' : 'none';
     const platformLabel = (p.case_platform && ({web:t('case.platform_web'),mobile:t('case.platform_mobile'),desktop:t('case.platform_desktop'),saas:t('case.platform_saas')}[p.case_platform]))
       || (template === 'mobile' ? t('case.platform_mobile') : template === 'web' ? t('case.platform_web') : (p.category === 'automation' ? R1.catLabel(p.category) : t('case.platform_desktop')));
 
-    seo(title, summary, allItems[0]?.url || covers[0] || '');
+    seo(title, summary, hero?.url || allItems[0]?.url || '');
 
     const projectLinks = [
       { label: t('project.live'), url: p.live_url || p.preview_url },
@@ -404,161 +367,190 @@
       ...projectLinks,
       ...(p.video_url ? [{ label: t('project.video'), url: embed ? '#video' : p.video_url, internal: !!embed }] : [])
     ].filter((link, i, arr) => arr.findIndex(x => clean(x.url) === clean(link.url)) === i);
+    const crumbCurrent = p.category ? R1.catLabel(p.category) : title;
     const topbar = `<div class="cs-topbar"><div class="cs-topbar-inner">
-      <a class="cs-back-pill" href="/projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>${esc(t('project.back'))}</span></a>
-      ${topLinks.length ? `<div class="cs-topbar-group cs-top-links">${topLinks.map(l => `<a class="cs-external-pill" href="${esc(l.url)}"${l.internal ? '' : ' target="_blank" rel="noopener"'}><span>${esc(l.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
+      <div class="cs-topbar-start">
+        <a class="cs-back-pill" href="/projects.html">${BACK_ARROW}<span>${esc(t('project.back'))}</span></a>
+        <nav class="cs-breadcrumb" aria-label="${esc(t('case.breadcrumb'))}">
+          <a href="/projects.html">${esc(t('nav.projects'))}</a>
+          <span class="cs-crumb-sep" aria-hidden="true">/</span>
+          <span class="cs-crumb-current" aria-current="page">${esc(crumbCurrent)}</span>
+        </nav>
+      </div>
+      ${topLinks.length ? `<div class="cs-topbar-group cs-top-links">${topLinks.map(l => `<a class="cs-external-pill" href="${esc(l.url)}"${l.internal ? '' : ' target="_blank" rel="noopener"'}><span>${esc(l.label)}</span><span class="cs-ext-arrow" aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
     </div></div>`;
+
     const heroPills = [
       p.category ? `<span class="cs-pill cs-pill-highlight">${esc(R1.catLabel(p.category))}</span>` : '',
       platformLabel ? `<span class="cs-pill">${esc(platformLabel)}</span>` : ''
     ].filter(Boolean).join('');
     const heroChips = meta.map(m => `<div class="cs-chip"><span class="k">${esc(m.k)}</span><span class="v">${esc(m.v)}</span></div>`).join('');
-    const oneSentence = clean(subtitle || summary).split(/(?<=[.!؟?])\s+/)[0] || clean(subtitle || summary);
-    const overviewText = clean(full && full !== summary ? full : (summary && summary !== oneSentence ? summary : ''));
-    const overviewBody = [
-      `<div class="cs-pills">${heroPills}</div>`,
-      `<div class="cs-hero-title">
+    const subtitleText = clean(subtitle);
+    const splitSentences = (text) => clean(text).split(/(?<=[.!؟?])\s+/).map(clean).filter(Boolean);
+    const oneSentence = splitSentences(subtitleText || summary)[0] || clean(subtitleText || summary);
+    // Overview card text: never repeat the hero subtitle sentence.
+    let overviewText = '';
+    if (full && full !== summary && full !== subtitleText) overviewText = full;
+    else if (subtitleText && summary && summary !== subtitleText) overviewText = summary;
+    else if (!subtitleText && summary) overviewText = splitSentences(summary).slice(1).join(' ');
+    if (!overviewText && subtitleText) overviewText = splitSentences(subtitleText).slice(1).join(' ');
+
+    const heroHeadHtml = `<section class="cs-hero-head reveal" id="case-overview">
+      ${heroPills ? `<div class="cs-pills">${heroPills}</div>` : ''}
+      <div class="cs-hero-title">
         <div class="cs-title-row">
           ${p.logo ? `<img src="${esc(p.logo)}" alt="" class="cs-hero-logo" loading="lazy" decoding="async">` : ''}
           <h1 class="cs-display">${esc(title)}</h1>
         </div>
         ${oneSentence ? `<p class="cs-lead">${esc(oneSentence)}</p>` : ''}
-      </div>`,
-      heroChips ? `<div class="cs-chips">${heroChips}</div>` : '',
-      heroPanel(p, title, template, allItems)
-    ].filter(Boolean).join('');
+      </div>
+      ${heroChips ? `<div class="cs-chips">${heroChips}</div>` : ''}
+      ${heroFigure(hero, title)}
+    </section>`;
 
-    const blocks = [{ id: 'case-overview', key: 'overview', label: 'case.project_overview', kicker: null, head: false, body: overviewBody }];
-    if (overviewText) {
-      blocks.push({
-        id: 'case-overview-text', key: 'overview-text', label: 'case.overview', kicker: null,
-        center: template !== 'software',
-        body: template === 'software'
-          ? `<div class="cs-overview-card"><div class="cs-text">${parasHtml(overviewText)}</div></div>`
-          : `<div class="cs-overview-copy"><div class="cs-text">${parasHtml(overviewText)}</div></div>`
-      });
-    }
+    // Unified core sequence for every category, then the preserved
+    // gallery / video / role / links / custom sections after Technologies.
+    const blocks = [];
+    const addBlock = (b) => { if (clean(b.body)) blocks.push(b); };
 
-    const problemLines = paragraphs(problem);
-    const mainProblem = problemLines[0] || '';
-    const derivedPoints = problemLines.slice(1);
-    const challengeInner = [mainProblem ? `<div class="cs-text">${parasHtml(mainProblem)}</div>` : '', pointCards(challengePoints.length ? challengePoints : derivedPoints)].filter(Boolean).join('');
-    const solutionInner = [solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '', solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''].filter(Boolean).join('');
-    if (template === 'software') {
-      const cards = [
-        challengeInner ? `<article class="cs-narrative-card is-challenge"><span class="cs-card-eyebrow">${esc(t('case.the_problem'))}</span><h3>${esc(t('case.challenge'))}</h3>${challengeInner}</article>` : '',
-        solutionInner ? `<article class="cs-narrative-card is-solution"><span class="cs-card-eyebrow">${esc(t('case.the_approach'))}</span><h3>${esc(t('case.solution'))}</h3>${solutionInner}</article>` : ''
-      ].filter(Boolean).join('');
-      blocks.push({ id: 'case-challenge-solution', key: 'challenge', label: 'case.challenge', kicker: null, head: false, body: cards ? `<div class="cs-narrative-pair">${cards}</div>` : '' });
-    } else {
-      blocks.push({ id: 'case-challenge', key: 'challenge', label: 'case.challenge', kicker: 'case.the_problem', body: challengeInner });
-      blocks.push({ id: 'case-solution', key: 'solution', label: 'case.solution', kicker: 'case.the_approach', body: solutionInner });
-    }
-
-    blocks.push({ id: 'case-features', key: 'features', label: 'case.features', kicker: null, body: featureGroups(features) });
-
-    const showcaseBody = allItems.length && (template !== 'software' || allItems.length > 1) ? buildShowcase(allItems, s, title, defaultFrame, template) : '';
-    blocks.push({
-      id: 'case-gallery', key: 'showcase',
-      label: template === 'software' ? 'case.gallery' : 'case.final_design',
-      kicker: null, center: true, body: showcaseBody
+    addBlock({
+      id: 'case-overview-text', key: 'overview', zone: 'core', card: true,
+      eyebrow: 'case.overview', heading: 'case.overview_heading',
+      body: overviewText ? `<div class="cs-text">${parasHtml(overviewText)}</div>` : ''
     });
 
-    blocks.push({ id: 'case-video', key: 'video', label: 'project.video', kicker: null, center: true, body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (p.video_url ? `<div class="cs-actions" style="justify-content:center"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} ↗</a></div>` : '') });
+    const problemParas = paragraphs(problem);
+    const hasChallengePoints = challengePoints.length > 0;
+    const problemText = hasChallengePoints ? problem : (problemParas[0] || '');
+    const challengePts = hasChallengePoints ? challengePoints : problemParas.slice(1);
+    addBlock({
+      id: 'case-problem', key: 'problem', zone: 'core', card: true,
+      eyebrow: 'project.problem', heading: 'case.problem_heading',
+      body: problemText ? `<div class="cs-text">${parasHtml(problemText)}</div>` : ''
+    });
+    addBlock({
+      id: 'case-challenge', key: 'challenge', zone: 'core', card: true,
+      eyebrow: 'case.challenge', heading: 'case.challenge_heading',
+      body: pointCards(challengePts)
+    });
 
-    blocks.push({ id: 'case-tech', key: 'tech', label: 'case.tech', kicker: null, body: tech.length ? (template === 'software' ? `<div class="cs-tech-pills">${tech.map(n => `<span class="cs-tech-item">${R1.techLogo(n)}<span>${esc(n)}</span></span>`).join('')}</div>` : `<div class="cs-tech-groups">${techGroups(tech)}</div>`) : '' });
+    const solutionInner = [solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '', solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''].filter(Boolean).join('');
+    addBlock({
+      id: 'case-solution', key: 'solution', zone: 'core', card: true,
+      eyebrow: 'case.the_approach', heading: 'case.solution', body: solutionInner
+    });
+
+    addBlock({
+      id: 'case-features', key: 'features', zone: 'core', card: true,
+      eyebrow: 'project.features', heading: 'case.features', body: featureGroups(features)
+    });
+
+    addBlock({
+      id: 'case-outcome', key: 'outcome', zone: 'core', card: true,
+      eyebrow: 'case.results_label', heading: 'case.outcome',
+      body: [result ? `<div class="cs-text">${parasHtml(result)}</div>` : '', future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''].filter(Boolean).join('')
+    });
+
+    addBlock({
+      id: 'case-tech', key: 'tech', zone: 'core', card: true,
+      eyebrow: 'case.tech', heading: 'project.tech',
+      body: tech.length ? `<div class="cs-tech-pills">${tech.map(n => `<span class="cs-tech-item">${R1.techLogo(n)}<span>${esc(n)}</span></span>`).join('')}</div>` : ''
+    });
+
+    // A single gallery image identical to the hero would only duplicate it.
+    const showcaseBody = (allItems.length > 1 || (allItems.length === 1 && allItems[0].url !== hero?.url))
+      ? buildShowcase(allItems, s, title, defaultFrame, template) : '';
+    addBlock({
+      id: 'case-gallery', key: 'showcase', zone: 'extra', card: false,
+      eyebrow: 'project.gallery', heading: 'case.gallery', body: showcaseBody
+    });
+
+    addBlock({
+      id: 'case-video', key: 'video', zone: 'extra', card: false,
+      eyebrow: 'case.video_eyebrow', heading: 'project.video',
+      body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (p.video_url ? `<div class="cs-actions"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} <span class="cs-ext-arrow" aria-hidden="true">↗</span></a></div>` : '')
+    });
 
     const roleLines = paragraphs(role);
-    blocks.push({ id: 'case-role', key: 'role', label: 'case.role', kicker: 'case.my_role', body: roleLines.length > 1 ? `<p class="cs-role-line">${esc(roleLines[0])}</p>${pointCards(roleLines.slice(1))}` : (role ? `<p class="cs-role-line">${esc(role)}</p>` : '') });
+    addBlock({
+      id: 'case-role', key: 'role', zone: 'extra', card: true,
+      eyebrow: 'case.my_role', heading: 'case.role',
+      body: roleLines.length > 1 ? `<p class="cs-role-line">${esc(roleLines[0])}</p>${pointCards(roleLines.slice(1))}` : (role ? `<p class="cs-role-line">${esc(role)}</p>` : '')
+    });
 
-    blocks.push({ id: 'case-outcome', key: 'outcome', label: 'case.outcome', kicker: 'case.results_label', body: [result ? `<div class="cs-text">${parasHtml(result)}</div>` : '', future ? `<div class="cs-subblock"><h4>${esc(t('case.future'))}</h4><div class="cs-text">${parasHtml(future)}</div></div>` : ''].filter(Boolean).join('') });
-
-    blocks.push({ id: 'case-links', key: 'links', label: 'project.links', kicker: null, body: projectLinks.length
-      ? `<div class="cs-links-grid">${projectLinks.map(l => `<a class="cs-link-card" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>`
-      : '' });
+    addBlock({
+      id: 'case-links', key: 'links', zone: 'extra', card: false,
+      eyebrow: 'project.links', heading: 'case.links_heading',
+      body: projectLinks.length
+        ? `<div class="cs-links-grid">${projectLinks.map(l => `<a class="cs-link-card" href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><span class="cs-ext-arrow" aria-hidden="true">↗</span></a>`).join('')}</div>`
+        : ''
+    });
 
     // Custom sections from Case Study Builder (3-language titles/body)
     (Array.isArray(p.sections_config) ? p.sections_config : []).forEach((cfg, idx) => {
       if (!cfg || typeof cfg !== 'object') return;
       const body = clean(pick(cfg.body));
-      const titleCustom = clean(pick(cfg.title));
-      blocks.push({
+      addBlock({
         id: 'case-custom-' + clean(cfg.id || idx),
         key: 'custom:' + clean(cfg.id || idx),
-        label: 'custom',
-        customLabel: titleCustom,
-        kicker: null,
+        zone: 'extra', card: true, customIndex: idx,
+        eyebrowText: '', headingText: clean(pick(cfg.title)),
         body: body ? `<div class="cs-text">${parasHtml(body)}</div>` : ''
       });
     });
 
-    // CTA (loucif-style collaboration block)
-    const wa = (window.R1 && R1.CONTACT && R1.CONTACT.whatsapp) || 'https://wa.me/213558939414';
-    blocks.push({ id: 'case-cta', key: 'cta', label: 'case.cta_title', kicker: null, head: false, body: `
-      <div class="cs-cta"><div class="cs-cta-card">
-        <div class="cs-cta-copy">
-          <span class="cs-kicker">${esc(t('case.cta_kicker'))}</span>
-          <h2 class="cs-cta-title">${esc(t('case.cta_title'))}</h2>
-          <p class="cs-cta-desc">${esc(t('case.cta_desc'))}</p>
-        </div>
-        <div class="cs-cta-actions">
-          <a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('case.cta_btn'))}</a>
-          <a class="btn btn-outline" href="/projects.html">${esc(t('case.back_portfolio'))}</a>
-        </div>
-      </div></div>` });
-
-    // Builder order/visibility wins when explicit. Otherwise use the
-    // reference sequence for the detected template.
+    // Builder visibility always wins. The core sequence is fixed for every
+    // category; Builder order still governs the preserved sections after
+    // Technologies (gallery / video / role / links / custom).
     const order = Array.isArray(p.sections_order) ? p.sections_order : [];
     const vis = (p.sections_visibility && typeof p.sections_visibility === 'object') ? p.sections_visibility : {};
-    const keyOf = (b) => b.key || b.id.replace(/^case-/, '');
-    const defaultOrder = template === 'software'
-      ? ['overview', 'overview-text', 'challenge', 'solution', 'features', 'showcase', 'video', 'outcome', 'tech', 'role', 'links', 'cta']
-      : ['overview', 'overview-text', 'showcase', 'challenge', 'solution', 'features', 'video', 'tech', 'role', 'outcome', 'links', 'cta'];
-    const rank = (b) => {
-      const key = keyOf(b);
-      if (key === 'overview') return -100;
-      if (key === 'overview-text') return -90;
-      // The requested presentation sequence places Final Design directly
-      // after the short overview for mobile/web. Builder visibility is
-      // still respected, and Builder order governs the narrative below.
-      if (template !== 'software' && key === 'showcase') return -80;
-      const explicit = order.indexOf(key);
-      if (explicit >= 0) return explicit;
-      if (key.startsWith('custom:')) return 109.5;
-      const fallback = defaultOrder.indexOf(key);
-      return fallback >= 0 ? 100 + fallback : 500;
-    };
     const customVisible = {};
     (Array.isArray(p.sections_config) ? p.sections_config : []).forEach(cfg => {
       if (cfg && cfg.id) customVisible['custom:' + cfg.id] = cfg.visible !== false;
     });
     const isVisible = (b) => {
-      const key = keyOf(b);
-      if (!clean(b.body) || customVisible[key] === false) return false;
-      if (key === 'overview-text') return vis.overview !== false;
-      if (b.id === 'case-challenge-solution') return vis.challenge !== false || vis.solution !== false;
-      return vis[key] !== false;
+      if (customVisible[b.key] === false) return false;
+      // The Builder has no separate Problem toggle; its Challenge toggle
+      // covers the problem/challenge narrative pair.
+      if (b.key === 'problem') return vis.challenge !== false && vis.problem !== false;
+      return vis[b.key] !== false;
     };
-    // In the combined software pair, respect each half's visibility too.
-    const combined = blocks.find(b => b.id === 'case-challenge-solution');
-    if (combined) {
-      if (vis.challenge === false) combined.body = combined.body.replace(/<article class="cs-narrative-card is-challenge">[\s\S]*?<\/article>/, '');
-      if (vis.solution === false) combined.body = combined.body.replace(/<article class="cs-narrative-card is-solution">[\s\S]*?<\/article>/, '');
-      if (!combined.body.includes('cs-narrative-card')) combined.body = '';
-    }
-    blocks.sort((a, b) => rank(a) - rank(b));
-    const visible = blocks.filter(isVisible);
-    const numbered = visible.filter(b => b.head !== false);
-    const sectionsHtml = visible.map((b) => `
-      <section class="cs-section ${b.center ? 'cs-final' : ''} reveal" id="${b.id}">
-        ${b.head === false ? '' : secHead(Math.max(1, numbered.findIndex(x => x.id === b.id) + 1), b.customLabel || '', !!b.center, b.kicker, b.customLabel)}
+    const extraDefault = ['showcase', 'video', 'role', 'links'];
+    const extraRank = (b) => {
+      const explicit = order.indexOf(b.key);
+      if (explicit >= 0) return explicit;
+      if (b.key.startsWith('custom:')) return 1000 + (b.customIndex || 0);
+      const fallback = extraDefault.indexOf(b.key);
+      return 500 + (fallback >= 0 ? fallback : 50);
+    };
+    const visible = [
+      ...blocks.filter(b => b.zone === 'core' && isVisible(b)),
+      ...blocks.filter(b => b.zone === 'extra' && isVisible(b)).sort((a, b) => extraRank(a) - extraRank(b))
+    ];
+    const sectionsHtml = visible.map((b, i) => `
+      <section class="cs-section ${b.card ? 'cs-card' : ''} reveal" id="${b.id}">
+        ${secHead(i + 1, b.eyebrowText ?? (b.eyebrow ? t(b.eyebrow) : ''), b.headingText ?? (b.heading ? t(b.heading) : ''))}
         ${b.body}
       </section>`).join('');
 
+    const bottomBack = `<div class="cs-bottom-back"><a class="cs-back-pill" href="/projects.html">${BACK_ARROW}<span>${esc(t('project.back'))}</span></a></div>`;
+
+    // Spacious centered CTA (Builder visibility respected, always last)
+    const wa = (window.R1 && R1.CONTACT && R1.CONTACT.whatsapp) || 'https://wa.me/213558939414';
+    const ctaHtml = vis.cta === false ? '' : `<section class="cs-cta-section reveal" id="case-cta"><div class="cs-cta-card">
+        <span class="cs-kicker">${esc(t('case.cta_kicker'))}</span>
+        <h2 class="cs-cta-title">${esc(t('case.cta_title'))}</h2>
+        <p class="cs-cta-desc">${esc(t('case.cta_desc'))}</p>
+        <div class="cs-cta-actions">
+          <a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('case.cta_btn'))}</a>
+          <a class="btn btn-outline" href="/projects.html">${esc(t('case.back_portfolio'))}</a>
+        </div>
+      </div></section>`;
+
+    root.className = root.className.replace(/\bcs-template-\w+/g, '').trim();
     root.classList.add('case-study', 'cs-template-' + template);
     root.dataset.projectTemplate = template;
-    root.innerHTML = topbar + `<div class="cs-wrap">` + sectionsHtml + `</div>` +
+    root.innerHTML = topbar + `<div class="cs-wrap">` + heroHeadHtml + sectionsHtml + bottomBack + ctaHtml + `</div>` +
       `<div class="cs-lightbox" id="csLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="${esc(title)}">
         <button type="button" class="cs-lb-btn cs-lb-close" aria-label="Close">×</button>
         <button type="button" class="cs-lb-btn cs-lb-prev" aria-label="Previous">‹</button>
@@ -635,7 +627,7 @@
     });
     const hasRealCategories = cats.length > 1 || (cats.length === 1 && items.some(it => !clean(it.category)));
     const pills = hasRealCategories ? `
-      <div class="cs-filter-pills" id="csFilterPills" role="group" aria-label="${esc(t('case.final_design'))}">
+      <div class="cs-filter-pills" id="csFilterPills" role="group" aria-label="${esc(t('case.gallery'))}">
         <button type="button" class="cs-filter-pill active" data-filter="__all__" aria-pressed="true">${esc(t('case.all_images'))} <span class="count">${items.length}</span></button>
         ${cats.map(c => {
           const n = items.filter(it => clean(it.category).toLowerCase() === c.toLowerCase()).length;
@@ -658,7 +650,7 @@
       </button>`;
     }).join('');
 
-    const label = template === 'software' ? t('case.gallery') : t('case.final_design');
+    const label = t('case.gallery');
     const carousel = `<div class="cs-carousel ${template === 'mobile' ? 'phone' : 'wide'} layout-coverflow" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(label)}">
         <div class="cs-carousel-viewport">${slides}</div>
       </div>

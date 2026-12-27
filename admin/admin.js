@@ -24,6 +24,43 @@
     { id: 'automation', label: 'أتمتة وبوتات', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 4h6M9 13h.01M15 13h.01M9 17h6"/></svg>' }
   ];
   const categoryIcon = (cat) => (CATEGORY_OPTIONS.find(c => c.id === cat) || CATEGORY_OPTIONS[0]).icon;
+
+  // Projects-list display modes: exact choice in mockup_settings.list_display_mode,
+  // legacy cover_display_mode kept as a mirror/fallback for older readers.
+  const LIST_DISPLAY_OPTIONS = [
+    { id: 'auto', label: 'تلقائي حسب نوع المشروع', hint: 'تطبيق جوال: ثلاثة هواتف — غيره: حاسوب + هاتف' },
+    { id: 'laptop-phone', label: 'حاسوب + هاتف', hint: 'حاسوب كبير وهاتف متداخل بجانبه' },
+    { id: 'laptop', label: 'حاسوب فقط', hint: 'إطار حاسوب محمول واحد في الوسط' },
+    { id: 'phone', label: 'هاتف فقط', hint: 'إطار هاتف واحد في الوسط' },
+    { id: 'three-phones', label: 'ثلاثة هواتف', hint: 'ثلاث لقطات هاتف متجاورة' },
+    { id: 'dual-laptop', label: 'حاسوبان متداخلان', hint: 'لقطتا حاسوب متداخلتان' },
+    { id: 'flat', label: 'صورة مسطحة واسعة', hint: 'صورة عريضة واحدة دون إطار جهاز' },
+    { id: 'collage', label: 'معرض صور', hint: 'شبكة من أربع صور' }
+  ];
+  const LIST_TO_LEGACY_COVER = { auto: 'auto', 'laptop-phone': 'both', laptop: 'laptop', phone: 'phone', 'three-phones': 'phone', 'dual-laptop': 'both', flat: 'both', collage: 'both' };
+  const LEGACY_COVER_TO_LIST = { auto: 'auto', phone: 'phone', laptop: 'laptop', both: 'laptop-phone' };
+  const listDisplaySetting = (proj) => {
+    const ms = (proj && proj.mockup_settings && typeof proj.mockup_settings === 'object' && !Array.isArray(proj.mockup_settings)) ? proj.mockup_settings : {};
+    const exact = String(ms.list_display_mode || '').trim().toLowerCase();
+    if (LIST_DISPLAY_OPTIONS.some(o => o.id === exact)) return exact;
+    return LEGACY_COVER_TO_LIST[String((proj && proj.cover_display_mode) || '').trim().toLowerCase()] || 'auto';
+  };
+  const listDisplayLabel = (proj) => (LIST_DISPLAY_OPTIONS.find(o => o.id === listDisplaySetting(proj)) || LIST_DISPLAY_OPTIONS[0]).label;
+  const listDisplayIcon = (mode) => {
+    const laptop = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><path d="M${x - 3} ${y + h + 4}h${w + 6}"/>`;
+    const phone = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><path d="M${x + w / 2 - 3} ${y + 4}h6"/>`;
+    const shapes = {
+      auto: `<rect x="8" y="8" width="56" height="32" rx="5" stroke-dasharray="4 4"/><circle cx="36" cy="24" r="6"/><path d="M36 21v3l2 2"/>`,
+      'laptop-phone': laptop(4, 9, 42, 27) + phone(50, 17, 15, 27),
+      laptop: laptop(11, 7, 50, 32),
+      phone: phone(28, 4, 16, 40),
+      'three-phones': phone(7, 11, 15, 32) + phone(28, 5, 16, 38) + phone(50, 11, 15, 32),
+      'dual-laptop': laptop(4, 5, 42, 27) + laptop(27, 15, 42, 27),
+      flat: `<rect x="6" y="10" width="60" height="28" rx="4"/><circle cx="18" cy="19" r="3"/><path d="m10 34 14-11 10 8 12-10 16 13"/>`,
+      collage: `<rect x="6" y="7" width="34" height="34" rx="4"/><rect x="44" y="7" width="22" height="15" rx="4"/><rect x="44" y="26" width="22" height="15" rx="4"/>`
+    };
+    return `<svg viewBox="0 0 72 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[mode] || shapes.auto}</svg>`;
+  };
   const TECH_LOGOS = {
     html: DEVICON+'html5/html5-original.svg', html5: DEVICON+'html5/html5-original.svg',
     css: DEVICON+'css3/css3-original.svg', css3: DEVICON+'css3/css3-original.svg',
@@ -657,7 +694,7 @@
       is_completed: p.is_completed === true,
       project_type: p.project_type || 'full',
       cover_images: Array.isArray(p.cover_images) ? p.cover_images : [],
-      cover_display_mode: ['phone','laptop','both'].includes(p.cover_display_mode) ? p.cover_display_mode : (p.type === 'mobile' ? 'phone' : 'laptop'),
+      cover_display_mode: ['auto','phone','laptop','both'].includes(p.cover_display_mode) ? p.cover_display_mode : 'auto',
       logo: p.logo || '',
       timeline: normalizeTimeline(p.timeline),
       client_media_unlock_at: Number(p.client_media_unlock_at ?? 40),
@@ -731,7 +768,8 @@
       type: p.type || (p.category === 'mobile' ? 'mobile' : 'web'),
       project_type: p.project_type || 'full',
       cover_images: Array.isArray(p.cover_images) ? p.cover_images : [],
-      cover_display_mode: ['phone','laptop','both'].includes(p.cover_display_mode) ? p.cover_display_mode : (p.type === 'mobile' ? 'phone' : 'laptop'),
+      cover_display_mode: ['auto','phone','laptop','both'].includes(p.cover_display_mode) ? p.cover_display_mode : 'auto',
+      mockup_settings: (p.mockup_settings && typeof p.mockup_settings === 'object' && !Array.isArray(p.mockup_settings)) ? p.mockup_settings : {},
       logo: p.logo || '',
       timeline: normalizeTimeline(p.timeline),
       client_media_unlock_at: Number(p.client_media_unlock_at ?? 40),
@@ -1690,7 +1728,7 @@
       const published = p.published !== false;
       const chips = `
               <span class="pill cat-pill"><span class="cat-icon">${categoryIcon(p.category)}</span>${esc((CATEGORY_OPTIONS.find(c => c.id === p.category) || CATEGORY_OPTIONS[0]).label)}</span>
-              <span class="pill">${esc(({ phone:'هاتف', laptop:'حاسوب محمول', both:'هاتف + حاسوب', auto:'تلقائي' })[p.cover_display_mode || (p.type === 'mobile' ? 'phone' : 'laptop')] || 'تلقائي')}</span>
+              <span class="pill list-display-pill" title="طريقة عرض المشروع في القائمة والصفحة الرئيسية">${esc(listDisplayLabel(p))}</span>
               ${doneTab
                 ? (published ? `<span class="pill ok">${esc(tUI('Published on the site'))}</span>` : `<span class="pill warn">${esc(tUI('Unpublished'))}</span>`)
                 : `<span class="pill warn">${esc(tUI('Not shown on the site'))}</span>`}
@@ -1938,8 +1976,7 @@
     // Determine which fields to show based on project state
     const isCompleted = p.is_completed === true;
     const showPublishFields = isCompleted || isEdit;
-    const displayMode = ['phone','laptop','both'].includes(p.cover_display_mode)
-      ? p.cover_display_mode : (p.type === 'mobile' || p.type === 'app' ? 'phone' : 'laptop');
+    const listDisplayMode = listDisplaySetting(p);
     const mockupStyle = ['auto','phone-coverflow','single-phone','laptop-browser','dual-laptop'].includes(p.mockup_style) ? p.mockup_style : 'auto';
     const showcaseScreens = Array.isArray(p.showcase_screens) ? p.showcase_screens : [];
     const portalBox = isEdit && (portalActive || myPortalLink) ? `
@@ -1960,12 +1997,17 @@
               ${CATEGORY_OPTIONS.map(c => `<option value="${c.id}" ${p.category===c.id?'selected':''}>${esc(c.label)}</option>`).join('')}
             </select>
           </div>
-          <div class="field"><label>نوع العرض (الموكاب)</label>
-            <select class="input" id="p_type">
-              <option value="phone" ${displayMode==='phone'?'selected':''}>هاتف (إطار جوال)</option>
-              <option value="laptop" ${displayMode==='laptop'?'selected':''}>لابتوب (إطار حاسوب)</option>
-              <option value="both" ${displayMode==='both'?'selected':''}>الاثنان (هاتف + لابتوب)</option>
-            </select>
+          <div class="field full">
+            <label id="p_list_display_label">طريقة عرض المشروع في القائمة والصفحة الرئيسية</label>
+            <div class="list-display-grid" role="radiogroup" aria-labelledby="p_list_display_label">
+              ${LIST_DISPLAY_OPTIONS.map(o => `
+              <label class="list-display-card">
+                <input type="radio" name="p_list_display_mode" value="${o.id}" ${listDisplayMode === o.id ? 'checked' : ''}>
+                <span class="list-display-preview" aria-hidden="true">${listDisplayIcon(o.id)}</span>
+                <span class="list-display-text"><strong>${esc(o.label)}</strong><small>${esc(o.hint)}</small></span>
+              </label>`).join('')}
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:6px">تُستخدم صور الغلاف والمعرض ولقطات العرض، وتُعاد الصورة نفسها عند نقص الصور. لا تؤثر هذه الطريقة في صفحة تفاصيل المشروع.</div>
           </div>
           
           <div class="field">
@@ -2338,7 +2380,10 @@
       const cpAr = getVal('p_challenge_points_ar').split('\n').map(s => s.trim()).filter(Boolean);
       const cpEn = getVal('p_tr_challenge_points_en').split('\n').map(s => s.trim()).filter(Boolean);
       const cpFr = getVal('p_tr_challenge_points_fr').split('\n').map(s => s.trim()).filter(Boolean);
-      const displayMode = ['phone','laptop','both'].includes(getVal('p_type')) ? getVal('p_type') : 'laptop';
+      const checkedListDisplay = document.querySelector('input[name="p_list_display_mode"]:checked');
+      const listDisplayMode = (checkedListDisplay && LIST_DISPLAY_OPTIONS.some(o => o.id === checkedListDisplay.value))
+        ? checkedListDisplay.value : listDisplaySetting(p);
+      const projectCategory = getVal('p_category');
       const mockupStyleVal = ['auto','phone-coverflow','single-phone','laptop-browser','dual-laptop'].includes(getVal('p_mockup_style')) ? getVal('p_mockup_style') : (p.mockup_style || 'auto');
       const noBlob = (a) => (Array.isArray(a) ? a.filter(u => typeof u === 'string' && !u.startsWith('blob:')) : []);
       const covers = noBlob(isCompleted ? coversUp.get() : (Array.isArray(p.cover_images) ? p.cover_images : []));
@@ -2347,9 +2392,11 @@
       const builderData = builder ? builder.collect() : {};
       return {
         slug,
-        category: getVal('p_category'),
-        type: displayMode === 'phone' ? 'mobile' : 'web',
-        cover_display_mode: displayMode,
+        category: projectCategory,
+        // Project type follows the category, not the list display choice,
+        // so e.g. a phone-only website stays a website everywhere else.
+        type: (projectCategory === 'mobile' || projectCategory === 'app') ? 'mobile' : 'web',
+        cover_display_mode: LIST_TO_LEGACY_COVER[listDisplayMode] || 'auto',
         mockup_style: mockupStyleVal,
         title: { ar: getVal('p_title_ar').trim(), en: getVal('p_tr_title_en').trim(), fr: getVal('p_tr_title_fr').trim() },
         short_description: { ar: getVal('p_short_ar').trim(), en: getVal('p_tr_short_en').trim(), fr: getVal('p_tr_short_fr').trim() },
@@ -2376,6 +2423,13 @@
         solution_images: solImgs,
         gallery: gal,
         ...builderData,
+        // After the Builder spread on purpose: Builder rebuilds
+        // mockup_settings from its own state, so merge the list display
+        // choice back in here to keep it from being overwritten.
+        mockup_settings: {
+          ...((builderData.mockup_settings && typeof builderData.mockup_settings === 'object') ? builderData.mockup_settings : (p.mockup_settings || {})),
+          list_display_mode: listDisplayMode
+        },
         live_url: getVal('p_live').trim(),
         github_url: getVal('p_github').trim(),
         download_url: getVal('p_download').trim(),
