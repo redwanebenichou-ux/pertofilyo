@@ -161,7 +161,7 @@ img.thumb-sm { width:36px; height:36px; object-fit:cover; border-radius:6px; bor
 .portal-box { border:1px dashed var(--border-strong); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
 .portal-link-row { display:flex; gap:8px; flex-wrap:wrap; }
 .portal-link-row .input { flex:1; min-width:220px; direction:ltr; text-align:left; }
-.milestone-row { display:grid; grid-template-columns:1.4fr 1fr 1fr auto auto; gap:8px; align-items:center; margin-bottom:8px; }
+.milestone-row { display:grid; grid-template-columns:1.4fr .85fr 1fr auto auto auto; gap:8px; align-items:center; margin-bottom:8px; }
 .invoice-item-row { display:grid; grid-template-columns:1.6fr 1.6fr .45fr .8fr; gap:8px; align-items:center; margin-bottom:8px; }
 .it-label { font-weight:700; font-size:13px; }
 .cat-pill { display:inline-flex; align-items:center; gap:5px; }

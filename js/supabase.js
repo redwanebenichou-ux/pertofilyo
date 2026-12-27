@@ -326,7 +326,18 @@
       if (error) throw error;
       return !!data;
     },
-    /* ---------- client workspace (track.html) ----------
+    /* ---------- simple client portal (track.html) ----------
+       Read-only minimal payload: project summary, stages, latest update,
+       and this project's visible invoices. The comprehensive workspace
+       RPC/data remain available to admin/legacy flows, but the simplified
+       client page never requests that broad payload. */
+    async getClientPortal(token, pin) {
+      if (!this.enabled) return null; // local fallback handled by track.js
+      const { data, error } = await sb.rpc("get_client_portal", { p_token: token, p_pin: pin || null });
+      if (error) throw error;
+      return data || null;
+    },
+    /* ---------- client workspace (legacy/admin data) ----------
        get_client_workspace(token, pin) returns null for an invalid link,
        { pin_required:true, locked_until } when a PIN gate applies, or the
        legacy 9-section project object merged with role + workspace arrays.

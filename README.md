@@ -111,16 +111,17 @@ After deploy:
   `alter table public.projects add column if not exists video_url text default '';`
 - Until that migration runs, admin saves gracefully retry without the new fields; existing content keeps working.
 
-## Client workspace (portal links, PINs, private files)
+## Simple client portal (portal links, PINs, private files)
 
-The client tracking link is now a full client workspace: approvals, client
-tasks, pinned feedback, change requests with quotes, meetings, quotes,
-payment installments and proofs, a delivery checklist, support tickets,
-satisfaction review, notifications, and an audit trail. Clients never read
-tables directly — everything goes through the token(+PIN)-gated RPCs
-`get_client_workspace(p_token, p_pin)` and
-`client_workspace_action(p_token, p_pin, p_action, p_payload)`. All
-workspace tables are admin-only under RLS (`is_admin()`).
+The client tracking link is a deliberately simple, mobile-first portal with
+only four sections: project information, project stages, the latest developer
+update, and invoices with total/paid/remaining and PDF printing. Clients never
+read tables directly — the page uses the token(+PIN)-gated, read-only
+`get_client_portal(p_token, p_pin)` RPC, whose payload contains only those
+four sections for the token's project. The earlier comprehensive workspace
+tables and admin tools are preserved in the database/admin, but they are not
+requested or rendered by the simplified client page. All workspace tables
+remain admin-only under RLS (`is_admin()`).
 
 ### Database migration order (exact)
 
@@ -133,16 +134,17 @@ exact order**, each one once (all are idempotent and safe to re-run):
 3. `supabase/upgrade-admin-hardening.sql`
    (seed `admin_users` first if it aborts, and disable public sign-up in
    Authentication settings afterwards)
-4. `supabase/upgrade-client-workspace.sql` — **last**
+4. `supabase/upgrade-client-workspace.sql`
+5. `supabase/upgrade-simple-client-portal.sql` — **last**
 
 Do **not** re-run `upgrade-tracking.sql` or `upgrade-admin-hardening.sql`
-after step 4: they would restore the older token-only legacy RPCs and the
+after step 5: they would restore the older token-only legacy RPCs and the
 one-active-link-per-project index that the workspace intentionally replaces.
 Do not re-run `upgrade-projects.sql` after the hardening step either.
 
 **Fresh install** — run `supabase/setup.sql` only. It already contains the
-client-workspace section at the end (identical objects to
-`upgrade-client-workspace.sql`), so do not run the upgrade files afterwards.
+client-workspace and simple-client-portal sections at the end, so do not run
+the upgrade files afterwards.
 After creating your admin user, seed the allowlist and disable public
 sign-up so only you are admin:
 

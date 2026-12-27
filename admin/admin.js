@@ -1975,15 +1975,24 @@
     
     // Determine which fields to show based on project state
     const isCompleted = p.is_completed === true;
-    const showPublishFields = isCompleted || isEdit;
+    const showPublishFields = isCompleted;
     const listDisplayMode = listDisplaySetting(p);
     const mockupStyle = ['auto','phone-coverflow','single-phone','laptop-browser','dual-laptop'].includes(p.mockup_style) ? p.mockup_style : 'auto';
     const showcaseScreens = Array.isArray(p.showcase_screens) ? p.showcase_screens : [];
-    const portalBox = isEdit && (portalActive || myPortalLink) ? `
+    const portalBox = isEdit ? `
         <div class="field full">
-          <label>${esc(tUI('Client link'))}</label>
-          <div class="portal-link-row"><input class="input" id="p_portal_url" readonly value="${esc(myPortalLink || '')}"><button type="button" class="btn btn-outline btn-sm" id="p_portal_copy">${esc(tUI('Copy link'))}</button><button type="button" class="btn btn-primary btn-sm" id="p_portal_manage">${esc(tUI('Client link'))}</button></div>
-        </div>` : '';
+          <label>رابط متابعة العميل</label>
+          <div class="portal-link-row">
+            <input class="input" id="p_portal_url" readonly value="${esc(myPortalLink || '')}" placeholder="${portalActive ? 'يوجد رابط نشط — لأسباب أمنية لا يمكن عرض الرابط القديم، أنشئ رابطًا جديدًا عند الحاجة' : 'لا يوجد رابط عميل بعد'}">
+            ${myPortalLink ? `<button type="button" class="btn btn-outline btn-sm" id="p_portal_copy">نسخ الرابط</button>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" id="p_portal_manage">${portalActive ? 'إدارة / تجديد الرابط' : 'إنشاء رابط العميل'}</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button type="button" class="btn btn-outline btn-sm" id="p_invoice_create">+ فاتورة لهذا المشروع</button>
+            <button type="button" class="btn btn-outline btn-sm" id="p_payment_create">تسجيل دفعة</button>
+          </div>
+        </div>` : `
+        <div class="field full"><label>رابط متابعة العميل</label><p class="muted" style="margin:0">اكتب اسم المشروع أولًا ليُحفظ تلقائيًا، ثم يمكنك إنشاء رابط العميل ونشر أول تحديث دون إغلاق النافذة.</p></div>`;
     const mediaLockNote = `<p class="muted track-lock-note">🔒 ${esc(isEdit ? 'تُفتح صور الأغلفة والمعرض وصور الصفحة فقط بعد إنهاء المشروع. أثناء الإنجاز يمكنك رفع صور الواجهات والملفات من قسم «تتبع العميل» أدناه.' : 'بعد إنهاء المشروع تُفتح صور الأغلفة (عدة صور دوّارة) والمعرض وصور الصفحة. الآن ارفع شعار المشروع فقط.')}</p>`;
     
     // Essential fields for initial creation (client tracking)
@@ -2027,6 +2036,7 @@
             </select>
           </div>
           <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}" required></div>
+          <div class="field full"><label>وصف مختصر للمشروع (يظهر للعميل في صفحة المتابعة)</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl" placeholder="سطر أو سطران يشرحان المشروع ببساطة">${esc(pick(p.short_description,'ar'))}</textarea></div>
           
           <div class="field full"><label>شعار المشروع (يظهر للعميل من البداية)</label><div id="p_logo_mount"></div></div>
           ${portalBox}
@@ -2058,7 +2068,6 @@
           <span>${isCompleted ? '✓' : '+'}</span> ${esc(tUI('Publishing Details (shown on public site)'))}
         </summary>
         <div class="form-grid" style="margin-top:12px; padding:16px; background:var(--surface-2); border-radius:12px; border:1px dashed var(--border-strong);">
-          <div class="field full"><label>${esc(tUI('Short description (Arabic)'))}</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl">${esc(pick(p.short_description,'ar'))}</textarea></div>
           <div class="field full"><label>${esc(tUI('Full description (Arabic)'))}</label><textarea class="textarea" id="p_full_ar" rows="4" dir="rtl">${esc(pick(p.full_description,'ar'))}</textarea></div>
           <div class="field full"><label>${esc(tUI('Problem (Arabic)'))}</label><textarea class="textarea" id="p_problem_ar" rows="2" dir="rtl">${esc(pick(p.problem,'ar'))}</textarea></div>
           <div class="field full"><label>${esc(tUI('Solution (Arabic)'))}</label><textarea class="textarea" id="p_solution_ar" rows="2" dir="rtl">${esc(pick(p.solution,'ar'))}</textarea></div>
@@ -2158,12 +2167,12 @@
 
     const curTimeline = normalizeTimeline(p.timeline);
     const trackingSection = `
-      <details class="publish-section" id="trackingSection">
+      <details class="publish-section" id="trackingSection" ${!isCompleted ? 'open' : ''}>
         <summary style="cursor:pointer; font-weight:700; color:var(--accent); margin:20px 0 12px; display:flex; align-items:center; gap:8px;">
-          <span>◷</span> تتبع العميل (المراحل، الملفات، التحديثات، التسليم)
+          <span>◷</span> متابعة العميل البسيطة (المراحل وآخر تحديث)
         </summary>
         <div class="form-grid" style="margin-top:12px; padding:16px; background:var(--surface-2); border-radius:12px; border:1px dashed var(--border-strong);">
-          <div class="field full"><label>الجدول الزمني للمشروع (7 مراحل)</label>
+          <div class="field full"><label>المراحل السبع الافتراضية (تُستخدم فقط إذا لم تضف مراحل مخصصة بالأسفل)</label>
             <div id="p_timeline_rows" class="timeline-admin-rows">
               ${curTimeline.map((st, i) => `
                 <div class="tl-row" data-idx="${i}">
@@ -2187,7 +2196,7 @@
           <div class="field"><label>رابط دفع المشروع</label><input class="input" id="p_payment_link" dir="ltr" placeholder="https://…" value="${esc(p.payment_link||'')}"></div>
           <div class="field" style="display:flex;align-items:flex-end;"><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;"><input type="checkbox" id="p_support_enabled" ${p.support_enabled ? 'checked' : ''}> تفعيل الدعم الفني للعميل</label></div>
           ${isEdit ? `<div class="field full"><button type="button" class="btn btn-primary btn-sm" id="p_open_workspace">فتح مساحة العميل لهذا المشروع (اعتمادات، مهام، أقساط، دعم…)</button></div>` : ''}
-          <div class="field full"><label>المهام والتقدم</label>
+          <div class="field full"><label>مراحل المشروع التي يراها العميل</label><p class="muted" style="font-size:12px;margin:4px 0 8px">أضف المراحل وعدّل أسماءها وحالتها ورتّبها بالأسهم. عند وجود مراحل، تُحسب نسبة التقدم من المراحل المكتملة.</p>
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
               <select class="input" id="p_milestone_template" style="max-width:260px;">
                 <option value="custom">— اختر قالب مهام —</option>
@@ -2199,9 +2208,8 @@
             </div>
             <div id="p_milestones_rows" class="milestones-admin"></div>
           </div>
-          ${isEdit ? `
-          <div class="field full"><label>الملفات والمستندات (رفع من الجهاز فقط)</label><div id="p_tracking_files_mount"></div></div>
-          <div class="field full"><label>سجل النشاط والتحديثات</label><div id="p_tracking_updates_mount"></div></div>` : '<p class="muted full">بعد إنشاء المشروع يمكنك إضافة الملفات والتحديثات وصور الواجهات من هنا.</p>'}
+          <div class="field full"><label>آخر تحديث للعميل</label><div id="p_tracking_updates_mount"><p class="muted">احفظ اسم المشروع أولًا، ثم انشر أول تحديث من هنا.</p></div></div>
+          <details class="field full"><summary style="cursor:pointer;font-weight:700">ملفات المشروع (متقدم)</summary><div id="p_tracking_files_mount" style="margin-top:10px"><p class="muted">احفظ اسم المشروع أولًا.</p></div></details>
         </div>
       </details>
     `;
@@ -2211,8 +2219,8 @@
         ${lcBox}
         <p class="muted ar-hint">${esc(tUI('Write once in Arabic — the site translates to EN/FR automatically.'))}</p>
         ${essentialFields}
-        ${publishFields}
         ${trackingSection}
+        ${publishFields}
         ${translationPanel}
         <div id="p_status" class="form-status"></div>
       </form>
@@ -2301,14 +2309,14 @@
     
     // Predefined milestone templates
     const msWrap = $('#p_milestones_rows');
-    const normMs = (m) => typeof m === 'string' ? { title: { ar: m, en: '', fr: '' }, done: false, due: '' } : { title: (m.title && typeof m.title === 'object' ? m.title : { ar: m.title || '', en: '', fr: '' }), done: !!m.done, due: (m.due || m.date || '').slice(0,10) };
-    const msRowHTML = (m) => `<div class="milestone-row" data-en="${esc(m.title.en||'')}" data-fr="${esc(m.title.fr||'')}"><input class="input ms-title" dir="rtl" value="${esc(m.title.ar||'')}" placeholder="مثال: اعتماد التصميم"><input class="input ms-due" type="date" value="${esc(m.due||'')}"><label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" class="ms-done" ${m.done?'checked':''}> ${esc(tUI('Done'))}</label><button type="button" class="btn-icon danger ms-remove" aria-label="حذف المهمة" title="حذف المهمة">×</button></div>`;
+    const normMs = (m) => typeof m === 'string' ? { title: { ar: m, en: '', fr: '' }, done: false, status: 'pending', due: '' } : { title: (m.title && typeof m.title === 'object' ? m.title : { ar: m.title || '', en: '', fr: '' }), done: !!m.done || m.status === 'done' || m.state === 'done', status: (m.done || m.status === 'done' || m.state === 'done') ? 'done' : (m.status === 'in_progress' || m.state === 'in_progress' ? 'in_progress' : 'pending'), due: (m.due || m.date || '').slice(0,10) };
+    const msRowHTML = (m) => `<div class="milestone-row" data-en="${esc(m.title.en||'')}" data-fr="${esc(m.title.fr||'')}"><input class="input ms-title" dir="rtl" value="${esc(m.title.ar||'')}" placeholder="مثال: اعتماد التصميم" aria-label="اسم المرحلة"><select class="input ms-status" aria-label="حالة المرحلة"><option value="pending" ${m.status==='pending'?'selected':''}>لم تبدأ</option><option value="in_progress" ${m.status==='in_progress'?'selected':''}>قيد التنفيذ</option><option value="done" ${m.status==='done'?'selected':''}>مكتملة</option></select><input class="input ms-due" type="date" value="${esc(m.due||'')}" aria-label="تاريخ المرحلة"><button type="button" class="btn-icon ms-up" aria-label="نقل المرحلة لأعلى" title="نقل لأعلى">↑</button><button type="button" class="btn-icon ms-down" aria-label="نقل المرحلة لأسفل" title="نقل لأسفل">↓</button><button type="button" class="btn-icon danger ms-remove" aria-label="حذف المرحلة" title="حذف المرحلة">×</button></div>`;
     
     // Auto-calculate progress from milestones
     const updateProgressFromMilestones = () => {
       const rows = $$('#p_milestones_rows .milestone-row');
       if (rows.length === 0) return;
-      const done = rows.filter(r => r.querySelector('.ms-done')?.checked).length;
+      const done = rows.filter(r => r.querySelector('.ms-status')?.value === 'done').length;
       const total = rows.length;
       const pct = Math.round((done / total) * 100);
       const prgR = $('#p_progress_range'), prgN = $('#p_progress'), prgV = $('#p_progress_val');
@@ -2321,13 +2329,23 @@
     const renderMsRows = (list) => { 
       if (msWrap) msWrap.innerHTML = (list && list.length ? list : [{title:'',done:false,due:''}]).map(normMs).map(msRowHTML).join(''); 
       bindMsRemove(); 
-      // Add change listeners for done checkboxes
-      $$('#p_milestones_rows .ms-done').forEach(cb => {
-        cb.addEventListener('change', updateProgressFromMilestones);
+      $$('#p_milestones_rows .ms-status').forEach(sel => {
+        sel.addEventListener('change', updateProgressFromMilestones);
       });
     };
     
-    const bindMsRemove = () => { if (!msWrap) return; msWrap.querySelectorAll('.ms-remove').forEach(b => b.addEventListener('click', () => { b.closest('.milestone-row').remove(); updateProgressFromMilestones(); })); };
+    const bindMsRemove = () => {
+      if (!msWrap) return;
+      msWrap.querySelectorAll('.ms-remove').forEach(b => b.addEventListener('click', () => { b.closest('.milestone-row').remove(); updateProgressFromMilestones(); }));
+      msWrap.querySelectorAll('.ms-up').forEach(b => b.addEventListener('click', () => {
+        const row = b.closest('.milestone-row'); const prev = row && row.previousElementSibling;
+        if (row && prev) { msWrap.insertBefore(row, prev); if (modalAutoSaver) modalAutoSaver.onChange(); }
+      }));
+      msWrap.querySelectorAll('.ms-down').forEach(b => b.addEventListener('click', () => {
+        const row = b.closest('.milestone-row'); const next = row && row.nextElementSibling;
+        if (row && next) { msWrap.insertBefore(next, row); if (modalAutoSaver) modalAutoSaver.onChange(); }
+      }));
+    };
     
     // Template selector
     const templateSel = document.getElementById('p_milestone_template');
@@ -2335,8 +2353,12 @@
       templateSel.addEventListener('change', () => {
         const template = MILESTONE_TEMPLATES[templateSel.value];
         if (template) {
-          renderMsRows(template);
-          templateSel.value = 'custom'; // Reset to custom after applying
+          const hasStages = $$('#p_milestones_rows .ms-title').some(inp => inp.value.trim());
+          if (!hasStages || window.confirm('سيستبدل القالب المراحل الحالية. هل تريد المتابعة؟')) {
+            renderMsRows(template);
+            updateProgressFromMilestones();
+          }
+          templateSel.value = 'custom';
         }
       });
     };
@@ -2356,6 +2378,21 @@
       }
       const cur = state.projects.find(x => String(x.id) === String(curId)) || project;
       if (cur) openPortalModal(cur);
+    });
+    const invoiceCreateBtn = $('#p_invoice_create');
+    if (invoiceCreateBtn) invoiceCreateBtn.addEventListener('click', async () => {
+      if (modalAutoSaver) await modalAutoSaver.flushNow();
+      const curId = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
+      if (curId) openInvoiceModal(null, curId);
+    });
+    const paymentCreateBtn = $('#p_payment_create');
+    if (paymentCreateBtn) paymentCreateBtn.addEventListener('click', async () => {
+      if (modalAutoSaver) await modalAutoSaver.flushNow();
+      const curId = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
+      const unpaid = state.invoices.filter(inv => String(inv.project_id) === String(curId) && invRemaining(inv) > 0 && !['draft','cancelled','paid'].includes(inv.status));
+      if (unpaid.length === 1) openPaymentModal(null, unpaid[0].id);
+      else if (unpaid.length > 1) { closeModal(); switchView('finance'); switchFinTab('invoices'); }
+      else showGlobalStatus('error', 'لا توجد فاتورة غير مدفوعة لهذا المشروع بعد. أنشئ فاتورة أولًا.');
     });
     const workspaceBtn = $('#p_open_workspace');
     if (workspaceBtn) workspaceBtn.addEventListener('click', async () => {
@@ -2471,7 +2508,9 @@
             en: row.dataset.en || '',
             fr: row.dataset.fr || '',
           },
-          done: row.querySelector('.ms-done') ? row.querySelector('.ms-done').checked : false,
+          status: row.querySelector('.ms-status') ? row.querySelector('.ms-status').value : 'pending',
+          state: row.querySelector('.ms-status') ? row.querySelector('.ms-status').value : 'pending',
+          done: row.querySelector('.ms-status') ? row.querySelector('.ms-status').value === 'done' : false,
           due: row.querySelector('.ms-due') && row.querySelector('.ms-due').value ? row.querySelector('.ms-due').value : null,
         })).filter(m => m.title.ar),
       };
@@ -2537,7 +2576,7 @@
       createHint: tUI('Type an Arabic project title to create and save it automatically.'),
       reload: loadProjects,
       statusId: 'p_status',
-      onCreated: () => { const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); queueProjectTranslation(900); },
+      onCreated: (id) => { const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); if (id) mountTrackingManager(id); queueProjectTranslation(900); },
       afterSave: () => queueProjectTranslation(900),
     });
     modalAutoSaver.bind();
@@ -2627,6 +2666,13 @@
     const updRoot = document.getElementById('p_tracking_updates_mount');
     if (!projectId || (!filesRoot && !updRoot)) return;
     const pid = String(projectId);
+    [filesRoot, updRoot].forEach(root => {
+      if (!root || root.dataset.simplePortalBound) return;
+      root.dataset.simplePortalBound = '1';
+      root.addEventListener('input', e => e.stopPropagation());
+      root.addEventListener('change', e => e.stopPropagation());
+    });
+    let editingUpdateId = '';
     const refresh = async () => {
       try {
         const [u, f] = await Promise.all([
@@ -2708,17 +2754,28 @@
       updRoot.innerHTML = `
         <div class="track-manager-list">${list.length ? list.map(u => `
           <div class="track-manager-item">
-            <span class="track-item-main"><strong>${esc(u.title || 'تحديث')}</strong> · ${esc((u.update_date || '').slice(0,10))} · فتح عند ${esc(u.unlock_at_progress || 0)}%${u.body ? ` — ${esc(String(u.body).slice(0,120))}` : ''}${u.image_url ? ` <img class="track-thumb" src="${esc(u.image_url)}" alt="">` : ''}</span>
-            <span class="track-item-actions"><button type="button" class="btn-icon danger" data-del-upd="${esc(u.id)}" aria-label="حذف التحديث" title="حذف التحديث">×</button></span>
+            <span class="track-item-main"><strong>${esc(u.title || 'تحديث')}</strong> · ${esc((u.update_date || '').slice(0,10))}${u.body ? ` — ${esc(String(u.body).slice(0,120))}` : ''}${u.image_url ? ` <img class="track-thumb" src="${esc(u.image_url)}" alt="">` : ''}</span>
+            <span class="track-item-actions"><button type="button" class="btn btn-outline btn-sm" data-edit-upd="${esc(u.id)}">تعديل</button><button type="button" class="btn-icon danger" data-del-upd="${esc(u.id)}" aria-label="حذف التحديث" title="حذف التحديث">×</button></span>
           </div>`).join('') : '<p class="muted">لا توجد تحديثات بعد.</p>'}</div>
         <div class="track-manager-form form-grid">
           <div class="field"><label>عنوان التحديث</label><input class="input" id="tu_title" placeholder="مثال: إنجاز تصميم الواجهات"></div>
           <div class="field"><label>التاريخ</label><input class="input" id="tu_date" type="date" value="${esc(new Date().toISOString().slice(0,10))}"></div>
-          <div class="field"><label>يُفتح عند نسبة</label><input class="input" id="tu_unlock" type="number" min="0" max="100" value="0"></div>
-          <div class="field full"><label>الملاحظات</label><textarea class="textarea" id="tu_body" rows="2"></textarea></div>
+          <input type="hidden" id="tu_unlock" value="0">
+          <div class="field full"><label>تفاصيل التحديث</label><textarea class="textarea" id="tu_body" rows="3" placeholder="ماذا تم إنجازه؟ وما الخطوة التالية؟"></textarea><p class="muted" style="font-size:12px;margin:4px 0 0">يرى العميل أحدث تحديث فقط، ويظهر فور النشر.</p></div>
           <div class="field full"><label>صورة اختيارية من الجهاز</label><label class="btn btn-outline btn-sm" for="tu_image">اختيار صورة من الجهاز</label><input class="file-input" type="file" id="tu_image" accept="image/*"></div>
           <div class="field full"><button type="button" class="btn btn-primary btn-sm" id="tu_add">نشر التحديث</button></div>
         </div>`;
+      updRoot.querySelectorAll('[data-edit-upd]').forEach(b => b.addEventListener('click', () => {
+        const u = list.find(x => String(x.id) === String(b.dataset.editUpd));
+        if (!u) return;
+        editingUpdateId = String(u.id);
+        updRoot.querySelector('#tu_title').value = u.title || '';
+        updRoot.querySelector('#tu_body').value = u.body || '';
+        updRoot.querySelector('#tu_date').value = String(u.update_date || '').slice(0,10);
+        const addBtn = updRoot.querySelector('#tu_add');
+        if (addBtn) addBtn.textContent = 'حفظ تعديل التحديث';
+        updRoot.querySelector('#tu_title').focus();
+      }));
       updRoot.querySelectorAll('[data-del-upd]').forEach(b => b.addEventListener('click', async () => {
         if (blockIfPreview('projects')) return;
         if (!(await confirmDialog('حذف هذا التحديث من سجل النشاط؟', 'تأكيد الحذف'))) return;
@@ -2728,31 +2785,41 @@
       const add = updRoot.querySelector('#tu_add');
       if (add) add.addEventListener('click', async () => {
         if (blockIfPreview('projects')) return;
+        const title = updRoot.querySelector('#tu_title').value.trim();
+        const body = updRoot.querySelector('#tu_body').value.trim();
+        if (!title && !body) { showGlobalStatus('error', 'اكتب عنوان التحديث أو تفاصيله قبل النشر.'); return; }
         add.disabled = true;
         try {
           const fileEl = updRoot.querySelector('#tu_image');
           const file = fileEl && fileEl.files && fileEl.files[0];
-          const imageUrl = file ? await uploadDeviceImage(file, 'projects') : '';
-          const updRow = await DB.upsert('project_updates', {
+          const existing = editingUpdateId ? list.find(x => String(x.id) === editingUpdateId) : null;
+          const imageUrl = file ? await uploadDeviceImage(file, 'projects') : (existing ? (existing.image_url || '') : '');
+          const payload = {
             project_id: pid,
-            title: updRoot.querySelector('#tu_title').value.trim() || 'تحديث المشروع',
-            body: updRoot.querySelector('#tu_body').value.trim(),
+            title: title || 'تحديث المشروع',
+            body,
             update_date: updRoot.querySelector('#tu_date').value || new Date().toISOString().slice(0,10),
             image_url: imageUrl,
-            unlock_at_progress: Number(updRoot.querySelector('#tu_unlock').value || 0)
-          });
-          await cwNotifyClient(pid, 'تحديث جديد على مشروعك',
-            updRoot.querySelector('#tu_title').value.trim() || 'تحديث المشروع', 'project_updates', updRow && updRow.id);
-          await cwAudit(pid, 'create', 'project_updates', updRow && updRow.id,
-            { title: updRoot.querySelector('#tu_title').value.trim() || 'تحديث المشروع' });
+            unlock_at_progress: 0
+          };
+          const updRow = editingUpdateId
+            ? await DB.update('project_updates', editingUpdateId, payload)
+            : await DB.upsert('project_updates', payload);
+          if (!editingUpdateId) {
+            await cwNotifyClient(pid, 'تحديث جديد على مشروعك', title || 'تحديث المشروع', 'project_updates', updRow && updRow.id);
+          }
+          await cwAudit(pid, editingUpdateId ? 'update' : 'create', 'project_updates', updRow && updRow.id,
+            { title: title || 'تحديث المشروع' });
+          editingUpdateId = '';
           await refresh();
-          showGlobalStatus('success', 'تم نشر التحديث.');
+          showGlobalStatus('success', 'تم نشر التحديث وسيظهر للعميل فورًا.');
         } catch (err) { showGlobalStatus('error', err.message || err); }
         finally { add.disabled = false; }
       });
     };
     renderFiles();
     renderUpdates();
+    refresh();
   }
   function mountImageUploader(opts) {
     const root = typeof opts.mount === 'string' ? document.getElementById(opts.mount) : opts.mount;
@@ -3049,7 +3116,9 @@
           const tAr = now.milestones[i];
           return {
             title: { ar: tAr, en: (tAr && msTr.en[i]) || (prevT.en || ''), fr: (tAr && msTr.fr[i]) || (prevT.fr || '') },
-            done: row.querySelector('.ms-done') ? row.querySelector('.ms-done').checked : false,
+            status: row.querySelector('.ms-status') ? row.querySelector('.ms-status').value : 'pending',
+            state: row.querySelector('.ms-status') ? row.querySelector('.ms-status').value : 'pending',
+            done: row.querySelector('.ms-status') ? row.querySelector('.ms-status').value === 'done' : false,
             due: row.querySelector('.ms-due') && row.querySelector('.ms-due').value ? row.querySelector('.ms-due').value : null,
           };
         }).filter(m => m.title.ar);
@@ -5227,7 +5296,7 @@
           <div class="portal-link-row" style="margin-top:10px;">
             <input class="input" id="cwLastLink" readonly value="${esc(last.url)}">
             <button type="button" class="btn btn-outline btn-sm" data-cw-act="copy-last-link">نسخ الرابط</button>
-            <a class="btn btn-primary btn-sm" href="${esc(last.url)}" target="_blank" rel="noopener">فتح مساحة العميل</a>
+            <a class="btn btn-primary btn-sm" href="${esc(last.url)}" target="_blank" rel="noopener">فتح صفحة العميل</a>
           </div>
           <div class="cw-actions">
             ${lastProject && lastProject.client_phone ? `<a class="btn-icon" href="${esc(cwWhatsAppHref(lastProject, shareText))}" target="_blank" rel="noopener">مشاركة واتساب</a>` : ''}
@@ -6172,11 +6241,14 @@
   }
   function openPortalModal(project) {
     const p = projectById(project.id) || project;
-    const actives = (state.portalTokens || []).filter(tk => String(tk.project_id) === String(p.id) && cwTokenStatus(tk) === 'active');
+    const projectTokens = (state.portalTokens || []).filter(tk => String(tk.project_id) === String(p.id));
+    const actives = projectTokens.filter(tk => cwTokenStatus(tk) === 'active');
+    const expired = projectTokens.filter(tk => cwTokenStatus(tk) === 'expired');
+    const manageable = [...actives, ...expired];
     const myLink = (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(p.id)) ? state.lastGeneratedLink.url : '';
     const title = projectTitle(p);
-    const shareText = cwShareText(p, 'رابط مساحة العميل الخاصة بمشروعك',
-      'تابع تقدم مشروعك واعتماداتك ودفعاتك من هذا الرابط السري. لا تشاركه مع أي شخص آخر.', myLink);
+    const shareText = cwShareText(p, 'رابط متابعة مشروعك',
+      'تابع مراحل مشروعك وآخر تحديث وفواتيرك من هذا الرابط الخاص. لا تشاركه مع أي شخص آخر.', myLink);
     const waHref = myLink ? cwWhatsAppHref(p, shareText) : '';
     const mailHref = myLink ? cwMailHref(p, 'مساحة العميل — ' + title, shareText) : '';
     openModal('رابط متابعة العميل', `
@@ -6185,12 +6257,16 @@
         <div class="muted" style="font-size:13px;">${actives.length
           ? 'يوجد ' + actives.length + ' رابط نشط لهذا المشروع. يمكن توليد روابط إضافية بصلاحيات مختلفة (مالك، مشاهدة، مالية) دون إلغاء الحالية، أو استبدالها كلها من الخيار أسفل النموذج. لا يحتاج العميل إلى حساب — الرابط نفسه هو المفتاح.'
           : 'لا يوجد رابط نشط. ولّد رابطًا سريًا يمكنك مشاركته مع العميل عبر واتساب أو البريد الإلكتروني. لا يحتاج العميل إلى حساب؛ سيرى هذا المشروع فقط.'}</div>
-        ${actives.length ? `<div class="cw-list">${actives.map(tk => `<div class="cw-audit-row">
+        ${manageable.length ? `<div class="cw-list">${manageable.map(tk => `<div class="cw-audit-row">
           <strong dir="auto">${esc(cwVal(tk, 'label') || 'رابط دون اسم')}</strong>
           <span class="pill">${esc(CW_ROLE_LABELS[cwVal(tk, 'role')] || CW_ROLE_LABELS.owner)}</span>
           <span>${cwVal(tk, 'pin_hash') ? '🔒 محمي برقم سري' : 'دون رقم سري'}</span>
-          <span class="muted">${tk.expires_at ? 'ينتهي: ' + esc(fmtDate(tk.expires_at)) : 'لا ينتهي'}</span>
+          <span class="muted">${cwTokenStatus(tk) === 'expired' ? 'منتهي: ' + esc(fmtDate(tk.expires_at)) : tk.expires_at ? 'ينتهي: ' + esc(fmtDate(tk.expires_at)) : 'لا ينتهي'}</span>
           ${tk.last_accessed_at ? `<span class="muted">آخر دخول: ${esc(fmtDate(tk.last_accessed_at))}</span>` : ''}
+          <span style="display:inline-flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" data-portal-renew="${esc(tk.id)}">تجديد / تعديل</button>
+            <button type="button" class="btn btn-outline btn-sm" data-portal-revoke-one="${esc(tk.id)}" style="color:#dc2626;border-color:#dc2626">إلغاء هذا الرابط</button>
+          </span>
         </div>`).join('')}</div>` : ''}
         ${myLink ? `<label class="muted" style="font-size:12px;">رابط جديد — انسخه الآن (لا يُحفظ بصيغة قابلة للقراءة):</label>
         <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح مساحة العميل</a></div>
@@ -6216,6 +6292,25 @@
       <button class="btn btn-primary" id="portal_gen">توليد رابط العميل</button>
     `);
     document.getElementById('portal_close').addEventListener('click', closeModal);
+    modalBody.querySelectorAll('[data-portal-renew]').forEach(btn => btn.addEventListener('click', () => {
+      const tk = manageable.find(x => String(x.id) === String(btn.dataset.portalRenew));
+      if (tk) openCwTokenEdit(tk);
+    }));
+    modalBody.querySelectorAll('[data-portal-revoke-one]').forEach(btn => btn.addEventListener('click', async () => {
+      const tk = manageable.find(x => String(x.id) === String(btn.dataset.portalRevokeOne));
+      if (!tk) return;
+      if (!(await confirmDialog('إلغاء رابط العميل هذا فقط؟ سيفقد صاحبه الوصول فورًا.', 'إلغاء الرابط'))) return;
+      try {
+        await DB.update('portal_tokens', tk.id, { revoked_at: new Date().toISOString() });
+        if (state.lastGeneratedLink && String(state.lastGeneratedLink.tokenId || '') === String(tk.id)) state.lastGeneratedLink = null;
+        await cwAudit(p.id, 'token_revoke', 'portal_tokens', tk.id, { label: cwVal(tk, 'label') || '' });
+        await loadFinance(); renderClientWorkspace();
+        showGlobalStatus('success', 'تم إلغاء رابط العميل.');
+        openPortalModal(p);
+      } catch (e) {
+        showGlobalStatus('error', 'فشل إلغاء الرابط. ' + localizeMessage((e && e.message) || e));
+      }
+    }));
     const wsBtn = document.getElementById('portal_workspace');
     if (wsBtn) wsBtn.addEventListener('click', () => { closeModal(); openClientWorkspace(p.id, 'access'); });
     const copyBtn = document.getElementById('portal_copy');
