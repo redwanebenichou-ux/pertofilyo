@@ -2,6 +2,64 @@
    Supabase client + Data API
    ========================================== */
 (function () {
+  /* ---------- empty / placeholder rules (shared by every public page,
+     the client portal and the admin shell) ----------
+     Blank, whitespace-only, empty-array/object and placeholder values
+     ( "#", example.*, your-..., placehold.*, dummy/sample URLs, bare
+     social roots, all-zero phone numbers ) count as "not set": callers
+     must hide the element instead of rendering a placeholder. */
+  const PLACEHOLDER_RE = /(^|\b)(your[-_ ]|example\.(com|org|net)|placeholder|placehold\.|dummy|sample[-_ ]?(url|link|image)|lorem|paste_your|xxx+|todo\b|tbd\b|n\/a\b)/i;
+  function cleanText(v) {
+    if (v == null) return '';
+    if (typeof v === 'string') return v.trim();
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+    if (Array.isArray(v)) return v.map(cleanText).filter(Boolean).join(' ');
+    if (typeof v === 'object') return ['ar', 'en', 'fr'].map(k => cleanText(v[k])).filter(Boolean)[0] || '';
+    return '';
+  }
+  function isBlank(v) {
+    if (v == null) return true;
+    if (Array.isArray(v)) return v.every(isBlank);
+    if (typeof v === 'object') return Object.values(v).every(isBlank);
+    const s = String(v).trim();
+    return !s || s === '-' || s === '—' || s === '–' || /^(null|undefined)$/i.test(s);
+  }
+  function isPlaceholderUrl(u) {
+    const s = String(u ?? '').trim();
+    if (!s || s === '#' || /^#/.test(s) || /^javascript:/i.test(s)) return true;
+    if (PLACEHOLDER_RE.test(s)) return true;
+    if (/^https?:\/\/(www\.)?(facebook|instagram|linkedin|github|x|twitter|youtube|tiktok)\.com\/?$/i.test(s)) return true;
+    if (/^https?:\/\/(www\.)?linkedin\.com\/in\/?$/i.test(s)) return true;
+    if (/wa\.me\/0{6,}/.test(s) || /2130{9}/.test(s.replace(/\D/g, ''))) return true;
+    if (/^(mailto|tel):\s*$/.test(s)) return true;
+    return false;
+  }
+  // Returns the trimmed URL when it is a real, usable link, else ''.
+  // opts: { image:true } also accepts data:image; relative paths and
+  // mailto:/tel: are accepted unless opts.externalOnly is set.
+  function realUrl(u, opts) {
+    const s = String(u ?? '').trim();
+    if (isPlaceholderUrl(s)) return '';
+    if (/^data:image\//i.test(s)) return opts && opts.image ? s : '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^(mailto|tel):/i.test(s)) {
+      if (opts && opts.externalOnly) return '';
+      const rest = s.replace(/^(mailto|tel):/i, '').trim();
+      if (!rest || PLACEHOLDER_RE.test(rest)) return '';
+      if (/^tel:/i.test(s) && rest.replace(/\D/g, '').length < 7) return '';
+      return s;
+    }
+    if (opts && opts.externalOnly) return '';
+    if (/^(\/|\.\.?\/|assets\/|[\w-]+\.html(\?|#|$))/i.test(s)) return s;
+    return '';
+  }
+  function realEmail(v) {
+    const s = String(v ?? '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) || PLACEHOLDER_RE.test(s)) return '';
+    return s;
+  }
+  window.R1Empty = { cleanText, isBlank, isPlaceholderUrl, realUrl, realEmail };
+
   const CFG = window.APP_CONFIG || {};
   const hasConfig =
     CFG.SUPABASE_URL &&
@@ -47,17 +105,31 @@
     },
 
     /* ---------- settings (single row) ---------- */
+    // Demo defaults are only for the unconfigured local preview. Once
+    // Supabase is configured, a blank admin field must stay blank (the
+    // public site hides it) instead of resurrecting sample contact data.
+    _structuralSettings(row) {
+      const d = (window.DEFAULT_DATA && window.DEFAULT_DATA.settings) || {};
+      return {
+        accent_color: d.accent_color, theme_default: d.theme_default,
+        default_currency: d.default_currency, invoice_prefix: d.invoice_prefix,
+        ...(row || {})
+      };
+    },
     getCachedSettings() {
-      return this._lsGet("settings", null) || window.DEFAULT_DATA.settings;
+      const cached = this._lsGet("settings", null);
+      if (cached) return cached;
+      return this.enabled ? {} : ((window.DEFAULT_DATA && window.DEFAULT_DATA.settings) || {});
     },
     async getSettings() {
       if (this.enabled) {
         const { data, error } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
         if (!error && data) {
-          const merged = { ...window.DEFAULT_DATA.settings, ...data };
+          const merged = this._structuralSettings(data);
           this._lsSet("settings", merged);
           return merged;
         }
+        return this._lsGet("settings", null) || {};
       }
       return this._lsGet("settings", null) || window.DEFAULT_DATA.settings;
     },
@@ -124,7 +196,8 @@
         }
         if (!error && data) return data;
         console.warn(`[DB] getAll ${table}:`, error);
-        if (publishedOnly) return this._filterLocal(this._localTable(table), { publishedOnly, completedOnly });
+        // Configured but unreadable/empty: show nothing, never demo rows.
+        if (publishedOnly) return [];
         throw error;
       }
       return this._filterLocal(this._localTable(table), { publishedOnly, completedOnly });
@@ -168,6 +241,7 @@
       if (this.enabled) {
         const { data, error } = await sb.from(table).select("*").eq("slug", slug).maybeSingle();
         if (!error && data) return data;
+        return null;
       }
       const list = this._localTable(table);
       return list.find(x => x.slug === slug) || null;
@@ -177,6 +251,7 @@
       if (this.enabled) {
         const { data, error } = await sb.from(table).select("*").eq("id", id).maybeSingle();
         if (!error && data) return data;
+        return null;
       }
       return this._localTable(table).find(x => String(x.id) === String(id)) || null;
     },
@@ -207,6 +282,7 @@
           if (data.value) return data.value;
           return data;
         }
+        return null; // configured: no admin row = no content, not demo copy
       }
       const local = this._lsGet("content_" + key, null);
       return local || window.DEFAULT_DATA[key] || null;
@@ -519,16 +595,20 @@
       out.problem = out.problem || {en:'',fr:'',ar:''};
       out.solution = out.solution || {en:'',fr:'',ar:''};
       out.role = out.role || {en:'',fr:'',ar:''};
-      out.download_url = out.download_url || '';
-      out.video_url = out.video_url || '';
-      out.live_url = out.live_url || '';
-      out.github_url = out.github_url || '';
-      out.category = out.category || 'web';
-    out.type = out.type || (out.category === 'mobile' ? 'mobile' : 'web');
+      out.download_url = window.R1Empty ? R1Empty.realUrl(out.download_url, { externalOnly: true }) : (out.download_url || '');
+      out.video_url = window.R1Empty ? R1Empty.realUrl(out.video_url, { externalOnly: true }) : (out.video_url || '');
+      out.live_url = window.R1Empty ? R1Empty.realUrl(out.live_url, { externalOnly: true }) : (out.live_url || '');
+      out.github_url = window.R1Empty ? R1Empty.realUrl(out.github_url, { externalOnly: true }) : (out.github_url || '');
+      // Blank category/type stay blank so the public site can hide the
+      // pill instead of inventing a default the admin never chose.
+      out.category = String(out.category || '').trim().toLowerCase();
+      out.type = String(out.type || '').trim().toLowerCase();
+      out.project_type = ['prototype', 'mvp', 'full'].includes(String(out.project_type || '').trim().toLowerCase())
+        ? String(out.project_type).trim().toLowerCase() : '';
       out.published = out.published !== false;
       out.is_completed = out.is_completed === true;
       out.featured = !!out.featured;
-      out.logo = out.logo || '';
+      out.logo = window.R1Empty ? R1Empty.realUrl(out.logo, { image: true }) : (out.logo || '');
       out.cover_images = Array.isArray(out.cover_images) ? out.cover_images : [];
       out.cover_display_mode = out.cover_display_mode || 'auto';
       out.mockup_style = out.mockup_style || 'auto';
@@ -541,7 +621,7 @@
       out.currency = out.currency || 'DZD';
       out.status = out.status || 'inquiry';
       out.progress_percent = Math.max(0, Math.min(100, Number(out.progress_percent || 0)));
-      out.preview_url = out.preview_url || '';
+      out.preview_url = window.R1Empty ? R1Empty.realUrl(out.preview_url, { externalOnly: true }) : (out.preview_url || '');
       out.start_date = out.start_date || '';
       out.deadline = out.deadline || '';
       out.internal_notes = out.internal_notes || '';
@@ -560,10 +640,10 @@
       out.sections_visibility = (out.sections_visibility && typeof out.sections_visibility === 'object' && !Array.isArray(out.sections_visibility)) ? out.sections_visibility : {};
       out.gallery_items = Array.isArray(out.gallery_items) ? out.gallery_items : [];
       out.custom_links = Array.isArray(out.custom_links) ? out.custom_links : [];
-      out.app_store_url = out.app_store_url || '';
-      out.play_store_url = out.play_store_url || '';
-      out.figma_url = out.figma_url || '';
-      out.behance_url = out.behance_url || '';
+      out.app_store_url = window.R1Empty ? R1Empty.realUrl(out.app_store_url, { externalOnly: true }) : (out.app_store_url || '');
+      out.play_store_url = window.R1Empty ? R1Empty.realUrl(out.play_store_url, { externalOnly: true }) : (out.play_store_url || '');
+      out.figma_url = window.R1Empty ? R1Empty.realUrl(out.figma_url, { externalOnly: true }) : (out.figma_url || '');
+      out.behance_url = window.R1Empty ? R1Empty.realUrl(out.behance_url, { externalOnly: true }) : (out.behance_url || '');
       return out;
     },
     normalizeProjects(list){ return (list||[]).map(p => this.normalizeProject(p)); },

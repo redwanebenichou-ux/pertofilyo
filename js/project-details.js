@@ -1,7 +1,8 @@
 /* Page: Project details — one unified presentation for every category.
- * Flat hero, then Overview / Problem / Challenge / Solution / Key Features /
- * Outcome / Technologies cards; gallery, video, role, links and Builder
- * custom sections are preserved after Technologies, before the bottom
+ * Flat hero, then the gallery/showcase directly under the hero (hero
+ * image deduped out), then Overview / Problem / Challenge / Solution /
+ * Key Features / Outcome / Technologies cards; video, role, links and
+ * Builder custom sections are preserved after Technologies, before the bottom
  * back pill and CTA. Empty sections/fields are never rendered, and
  * Builder visibility (sections_visibility / custom visible) always wins.
  */
@@ -33,7 +34,7 @@
     return '';
   }
   function linesOf(v) {
-    if (Array.isArray(v)) return v.map(clean).filter(Boolean);
+    if (Array.isArray(v)) return v.map(clean).filter(x => x && !(window.R1Empty && R1Empty.isBlank(x)));
     if (typeof v === 'string') return v.split('\n').map(clean).filter(Boolean);
     if (v && typeof v === 'object') {
       const lang = (window.I18n && I18n.lang) || 'ar';
@@ -43,8 +44,9 @@
   }
   function paragraphs(text) { return clean(text).split(/\n+/).map(clean).filter(Boolean); }
   function parasHtml(text) { return paragraphs(text).map(p => `<p>${esc(p)}</p>`).join(''); }
-  function normUrl(u) { return clean(u); }
-  function isImg(u) { return /^https?:\/\/|^assets\//i.test(u); }
+  const realUrl = (u, opts) => (window.R1Empty ? R1Empty.realUrl(u, opts) : clean(u));
+  function normUrl(u) { return realUrl(u, { image: true }); }
+  function isImg(u) { return !!realUrl(u, { image: true }) && /^(https?:\/\/|\/|assets\/|data:image\/)/i.test(clean(u)); }
 
   const FRAME_TYPES = ['auto', 'browser', 'laptop', 'phone', 'tablet', 'combined', 'custom'];
   const SIZE_MAP = { sm: 0.78, md: 1, lg: 1.18 };
@@ -220,20 +222,13 @@
     const timeline = clean(pick(p.timeline) || p.case_year || (String(p.deadline || p.start_date || '').match(/\b(20\d{2})\b/) || [,''])[1]);
     const team = clean(pick(p.team));
     const platMap = { web: 'case.platform_web', mobile: 'case.platform_mobile', desktop: 'case.platform_desktop', saas: 'case.platform_saas' };
-    let plat = p.case_platform;
-    if (!plat) {
-      if (p.type === 'mobile' || p.category === 'mobile') plat = 'mobile';
-      else if (p.category === 'software') plat = 'desktop';
-      else if (p.category === 'web') plat = 'web';
-    }
-    let status = p.case_status;
-    if (!status) {
-      if (p.project_type === 'prototype') status = 'prototype';
-      else if (p.live_url) status = 'live';
-    }
+    // Only metadata the admin actually set: no platform/status is
+    // invented from category, type or a (possibly placeholder) link.
+    const plat = platMap[p.case_platform] ? p.case_platform : '';
+    const status = ['live', 'in_development', 'prototype'].includes(p.case_status) ? p.case_status : '';
     const statusMap = { live: 'case.status_live', in_development: 'case.status_in_development', prototype: 'case.status_prototype' };
 
-    if (role) items.push({ k: t('case.my_role'), v: role });
+    if (role && !(window.R1Empty && R1Empty.isBlank(role))) items.push({ k: t('case.my_role'), v: role });
     if (context) items.push({ k: t('case.context'), v: context });
     if (timeline) items.push({ k: t('case.timeline'), v: String(timeline) });
     if (team) items.push({ k: t('case.team'), v: team });
@@ -262,7 +257,9 @@
       </li>`);
     }
     if (cur.items.length || cur.name) out.push(cur);
-    return `<div class="cs-feature-groups">${out.map(g => `
+    const groups = out.filter(g => g.items.length);
+    if (!groups.length) return '';
+    return `<div class="cs-feature-groups">${groups.map(g => `
       <div class="cs-feature-group">
         ${g.name ? `<h3 class="cs-group-name">${esc(g.name)}</h3>` : ''}
         ${g.items.length ? `<ul class="cs-feature-list">${g.items.join('')}</ul>` : ''}
@@ -334,21 +331,30 @@
     const future = clean(pick(p.future_plans));
     const features = linesOf(p.features);
     const challengePoints = linesOf(p.challenge_points);
-    const tech = unique((Array.isArray(p.tech) ? p.tech : []).concat(Array.isArray(p.tech_stack) ? p.tech_stack : []));
+    const tech = unique((Array.isArray(p.tech) ? p.tech : []).concat(Array.isArray(p.tech_stack) ? p.tech_stack : []))
+      .filter(x => !(window.R1Empty && R1Empty.isBlank(x)));
     const solImages = unique(Array.isArray(p.solution_images) ? p.solution_images : []).filter(isImg);
-    const allItems = showcaseItems(p);
+    const seenUrls = new Set();
+    const allItems = showcaseItems(p).filter(it => {
+      if (!it.url || seenUrls.has(it.url)) return false;
+      seenUrls.add(it.url);
+      return true;
+    });
     const s = settingsOf(p);
     const hero = heroSelection(p, allItems);
-    lightboxList = unique([hero?.url, ...heroImages(p, allItems).map(i => i.url), ...solImages]).filter(isImg);
-    carouselState = { index: 0, items: allItems, filter: '__all__' };
-    const embed = videoEmbed(p.video_url || '');
+    // The gallery sits directly under the hero and never repeats it.
+    const galleryItems = hero ? allItems.filter(it => it.url !== hero.url) : allItems;
+    const solutionImages = hero ? solImages.filter(u => u !== hero.url) : solImages;
+    lightboxList = unique([hero?.url, ...galleryItems.map(i => i.url), ...solutionImages]).filter(isImg);
+    carouselState = { index: 0, items: galleryItems, filter: '__all__' };
+    const videoUrl = realUrl(p.video_url, { externalOnly: true });
+    const embed = videoEmbed(videoUrl);
     const meta = metaItems(p);
     // Category only decides gallery device framing + the platform pill.
     // The core presentation below is identical for every project type.
     const template = templateOf(p);
     const defaultFrame = template === 'mobile' ? 'phone' : template === 'web' ? 'browser' : 'none';
-    const platformLabel = (p.case_platform && ({web:t('case.platform_web'),mobile:t('case.platform_mobile'),desktop:t('case.platform_desktop'),saas:t('case.platform_saas')}[p.case_platform]))
-      || (template === 'mobile' ? t('case.platform_mobile') : template === 'web' ? t('case.platform_web') : (p.category === 'automation' ? R1.catLabel(p.category) : t('case.platform_desktop')));
+    const platformLabel = ({web:t('case.platform_web'),mobile:t('case.platform_mobile'),desktop:t('case.platform_desktop'),saas:t('case.platform_saas')}[p.case_platform]) || '';
 
     seo(title, summary, hero?.url || allItems[0]?.url || '');
 
@@ -360,14 +366,14 @@
       { label: 'Figma', url: p.figma_url },
       { label: t('case.link_app_store') || 'App Store', url: p.app_store_url },
       { label: t('case.link_play_store') || 'Play Store', url: p.play_store_url },
-      ...(Array.isArray(p.custom_links) ? p.custom_links.filter(x => x && clean(x.url)).map(x => ({ label: clean(pick(x.label)) || clean(x.type) || 'Link', url: clean(x.url) })) : [])
-    ].filter(x => clean(x.url) && /^https?:\/\//i.test(clean(x.url)));
+      ...(Array.isArray(p.custom_links) ? p.custom_links.filter(x => x && realUrl(x.url, { externalOnly: true })).map(x => ({ label: clean(pick(x.label)) || clean(x.type) || 'Link', url: realUrl(x.url, { externalOnly: true }) })) : [])
+    ].map(x => ({ ...x, url: realUrl(x.url, { externalOnly: true }) })).filter(x => x.url);
 
     const topLinks = [
       ...projectLinks,
-      ...(p.video_url ? [{ label: t('project.video'), url: embed ? '#video' : p.video_url, internal: !!embed }] : [])
+      ...(videoUrl ? [{ label: t('project.video'), url: embed ? '#video' : videoUrl, internal: !!embed }] : [])
     ].filter((link, i, arr) => arr.findIndex(x => clean(x.url) === clean(link.url)) === i);
-    const crumbCurrent = p.category ? R1.catLabel(p.category) : title;
+    const crumbCurrent = R1.catLabel(p.category) || title;
     const topbar = `<div class="cs-topbar"><div class="cs-topbar-inner">
       <div class="cs-topbar-start">
         <a class="cs-back-pill" href="/projects.html">${BACK_ARROW}<span>${esc(t('project.back'))}</span></a>
@@ -381,7 +387,8 @@
     </div></div>`;
 
     const heroPills = [
-      p.category ? `<span class="cs-pill cs-pill-highlight">${esc(R1.catLabel(p.category))}</span>` : '',
+      R1.catLabel(p.category) ? `<span class="cs-pill cs-pill-highlight">${esc(R1.catLabel(p.category))}</span>` : '',
+      R1.typeLabel && R1.typeLabel(p.project_type) ? `<span class="cs-pill cs-pill-type type-${esc(String(p.project_type).trim().toLowerCase())}"><span class="project-type-dot" aria-hidden="true"></span>${esc(R1.typeLabel(p.project_type))}</span>` : '',
       platformLabel ? `<span class="cs-pill">${esc(platformLabel)}</span>` : ''
     ].filter(Boolean).join('');
     const heroChips = meta.map(m => `<div class="cs-chip"><span class="k">${esc(m.k)}</span><span class="v">${esc(m.v)}</span></div>`).join('');
@@ -399,7 +406,7 @@
       ${heroPills ? `<div class="cs-pills">${heroPills}</div>` : ''}
       <div class="cs-hero-title">
         <div class="cs-title-row">
-          ${p.logo ? `<img src="${esc(p.logo)}" alt="" class="cs-hero-logo" loading="lazy" decoding="async">` : ''}
+          ${R1.projectLogoTile ? R1.projectLogoTile(p, title).replace('project-logo-tile', 'project-logo-tile cs-hero-logo-tile') : ''}
           <h1 class="cs-display">${esc(title)}</h1>
         </div>
         ${oneSentence ? `<p class="cs-lead">${esc(oneSentence)}</p>` : ''}
@@ -434,7 +441,7 @@
       body: pointCards(challengePts)
     });
 
-    const solutionInner = [solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '', solImages.length ? `<div class="cs-media-row">${solImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''].filter(Boolean).join('');
+    const solutionInner = [solution ? `<div class="cs-text">${parasHtml(solution)}</div>` : '', solutionImages.length ? `<div class="cs-media-row">${solutionImages.map((img, i) => shot(img, title, i)).join('')}</div>` : ''].filter(Boolean).join('');
     addBlock({
       id: 'case-solution', key: 'solution', zone: 'core', card: true,
       eyebrow: 'case.the_approach', heading: 'case.solution', body: solutionInner
@@ -457,18 +464,19 @@
       body: tech.length ? `<div class="cs-tech-pills">${tech.map(n => `<span class="cs-tech-item">${R1.techLogo(n)}<span>${esc(n)}</span></span>`).join('')}</div>` : ''
     });
 
-    // A single gallery image identical to the hero would only duplicate it.
-    const showcaseBody = (allItems.length > 1 || (allItems.length === 1 && allItems[0].url !== hero?.url))
-      ? buildShowcase(allItems, s, title, defaultFrame, template) : '';
+    // Directly under the hero, hero image deduped out; when nothing is
+    // left there is no gallery heading/box at all.
+    const showcaseBody = galleryItems.length
+      ? buildShowcase(galleryItems, s, title, defaultFrame, template) : '';
     addBlock({
-      id: 'case-gallery', key: 'showcase', zone: 'extra', card: false,
+      id: 'case-gallery', key: 'showcase', zone: 'gallery', card: false,
       eyebrow: 'project.gallery', heading: 'case.gallery', body: showcaseBody
     });
 
     addBlock({
       id: 'case-video', key: 'video', zone: 'extra', card: false,
       eyebrow: 'case.video_eyebrow', heading: 'project.video',
-      body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (p.video_url ? `<div class="cs-actions"><a class="btn btn-outline" href="${esc(p.video_url)}" target="_blank" rel="noopener">${esc(t('project.video'))} <span class="cs-ext-arrow" aria-hidden="true">↗</span></a></div>` : '')
+      body: embed ? `<div class="cs-video-shell" id="video">${embed}</div>` : (videoUrl ? `<div class="cs-actions"><a class="btn btn-outline" href="${esc(videoUrl)}" target="_blank" rel="noopener">${esc(t('project.video'))} <span class="cs-ext-arrow" aria-hidden="true">↗</span></a></div>` : '')
     });
 
     const roleLines = paragraphs(role);
@@ -499,9 +507,10 @@
       });
     });
 
-    // Builder visibility always wins. The core sequence is fixed for every
-    // category; Builder order still governs the preserved sections after
-    // Technologies (gallery / video / role / links / custom).
+    // Builder visibility always wins. The gallery is fixed directly under
+    // the hero and the core sequence is fixed for every category; Builder
+    // order still governs the preserved sections after Technologies
+    // (video / role / links / custom).
     const order = Array.isArray(p.sections_order) ? p.sections_order : [];
     const vis = (p.sections_visibility && typeof p.sections_visibility === 'object') ? p.sections_visibility : {};
     const customVisible = {};
@@ -524,6 +533,7 @@
       return 500 + (fallback >= 0 ? fallback : 50);
     };
     const visible = [
+      ...blocks.filter(b => b.zone === 'gallery' && isVisible(b)),
       ...blocks.filter(b => b.zone === 'core' && isVisible(b)),
       ...blocks.filter(b => b.zone === 'extra' && isVisible(b)).sort((a, b) => extraRank(a) - extraRank(b))
     ];
@@ -536,13 +546,18 @@
     const bottomBack = `<div class="cs-bottom-back"><a class="cs-back-pill" href="/projects.html">${BACK_ARROW}<span>${esc(t('project.back'))}</span></a></div>`;
 
     // Spacious centered CTA (Builder visibility respected, always last)
-    const wa = (window.R1 && R1.CONTACT && R1.CONTACT.whatsapp) || 'https://wa.me/213558939414';
+    const settings = window.SITE_SETTINGS || {};
+    const waRaw = String(settings.whatsapp || '').trim();
+    const waDigits = waRaw.replace(/\D/g, '');
+    const wa = realUrl(/^https?:\/\//i.test(waRaw) ? waRaw : (waDigits.length >= 9 ? `https://wa.me/${waDigits}` : ''), { externalOnly: true });
+    const ctaEmail = window.R1Empty ? R1Empty.realEmail(settings.email) : '';
+    const ctaHref = wa || (ctaEmail ? `mailto:${ctaEmail}` : '');
     const ctaHtml = vis.cta === false ? '' : `<section class="cs-cta-section reveal" id="case-cta"><div class="cs-cta-card">
         <span class="cs-kicker">${esc(t('case.cta_kicker'))}</span>
         <h2 class="cs-cta-title">${esc(t('case.cta_title'))}</h2>
         <p class="cs-cta-desc">${esc(t('case.cta_desc'))}</p>
         <div class="cs-cta-actions">
-          <a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t('case.cta_btn'))}</a>
+          ${ctaHref ? `<a class="btn btn-primary" href="${esc(ctaHref)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${esc(t('case.cta_btn'))}</a>` : ''}
           <a class="btn btn-outline" href="/projects.html">${esc(t('case.back_portfolio'))}</a>
         </div>
       </div></section>`;
@@ -654,7 +669,7 @@
     const carousel = `<div class="cs-carousel ${template === 'mobile' ? 'phone' : 'wide'} layout-coverflow" data-cs-carousel tabindex="0" aria-label="${esc(title)} — ${esc(label)}">
         <div class="cs-carousel-viewport">${slides}</div>
       </div>
-      <p class="cs-carousel-caption" aria-live="polite">${esc(clean(items[0]?.caption))}</p>
+      <p class="cs-carousel-caption" aria-live="polite"${clean(items[0]?.caption) ? '' : ' hidden'}>${esc(clean(items[0]?.caption))}</p>
       <div class="cs-carousel-ctrl">
         <button type="button" class="cs-carousel-arrow" data-cs-step="-1" aria-label="${esc(t('case.previous'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
         <span class="cs-carousel-count"><b>1</b> / ${items.length}</span>
@@ -715,7 +730,10 @@
       const count = root.querySelector('.cs-carousel-count');
       if (count) count.innerHTML = `<b>${cur + 1}</b> / ${n}`;
       const caption = root.querySelector('.cs-carousel-caption');
-      if (caption) caption.textContent = clean(all[vis[cur]]?.caption);
+      if (caption) {
+        caption.textContent = clean(all[vis[cur]]?.caption);
+        caption.hidden = !caption.textContent;
+      }
       // show/hide arrows when only 1
       root.querySelectorAll('.cs-carousel-arrow').forEach(btn => { btn.style.visibility = n > 1 ? '' : 'hidden'; });
     };

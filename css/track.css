@@ -182,3 +182,27 @@
   .track-main { width:100%; padding:0; }
   .portal-card { break-inside:avoid; }
 }
+
+/* Launch polish: portal touch targets, safe areas, long text */
+.track-header-inner{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+.track-main{padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+.track-lang button{min-height:44px;min-width:44px}
+.btn-sm{min-height:44px}
+.portal-facts div,.portal-finance-summary>div{min-width:0}
+.portal-description,.portal-facts dd,.portal-invoice-main span{overflow-wrap:anywhere}
+.track-brand img[hidden]{display:none!important}
+@media(max-width:430px){
+  .track-header-inner,.track-main{width:calc(100% - 20px)}
+  .track-brand strong{font-size:14px}
+  .track-lang button{padding-inline:7px;font-size:11.5px}
+  .portal-card,.portal-project{padding:18px 16px}
+  .portal-finance-summary{grid-template-columns:1fr 1fr}
+  .portal-invoice{flex-wrap:wrap}
+  .portal-invoice-side{align-items:flex-start}
+  .portal-stage-state{white-space:normal;text-align:end}
+  .track-state{padding:28px 16px}
+}
+@media(max-width:360px){
+  .track-brand small{display:none}
+  .portal-finance-summary{grid-template-columns:1fr}
+}

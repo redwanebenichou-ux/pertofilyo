@@ -17,7 +17,7 @@
   var CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var SEND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l2.6 6.9L16 12 6 13.5l-2.6 6.9Z"/></svg>';
 
-  var settings = (window.SITE_SETTINGS || (window.DEFAULT_DATA && window.DEFAULT_DATA.settings) || {});
+  var settings = (window.SITE_SETTINGS || ((window.DB && DB.isConfigured()) ? {} : (window.DEFAULT_DATA && window.DEFAULT_DATA.settings)) || {});
   var services = [];
   var greeted = false, busy = false;
   var flow = null; /* guided flow state: {step:'type'|'level'|'idea', type, level} */
@@ -37,23 +37,23 @@
 
   function waHref() {
     var v = String(settings.whatsapp || "").trim();
-    if (!v) return "contact.html";
+    if (!v) return "";
     var url = /^https?:\/\//i.test(v) ? v : ("https://wa.me/" + v.replace(/[^0-9]/g, ""));
-    if (!url.replace("https://wa.me/", "")) return "contact.html";
+    if (!url.replace("https://wa.me/", "") || (window.R1Empty && !R1Empty.realUrl(url, { externalOnly: true }))) return "";
     if (/[?&]text=/.test(url)) return url;
     var txt = t("whatsapp.prefill");
     return url + (url.indexOf("?") !== -1 ? "&" : "?") + "text=" + encodeURIComponent(txt || "Hello");
   }
   function waHrefWith(txt) {
     var v = String(settings.whatsapp || "").trim();
-    if (!v) return "contact.html";
+    if (!v) return "";
     var url = /^https?:\/\//i.test(v) ? v : ("https://wa.me/" + v.replace(/[^0-9]/g, ""));
-    if (!url.replace("https://wa.me/", "").split("?")[0]) return "contact.html";
+    if (!url.replace("https://wa.me/", "").split("?")[0] || (window.R1Empty && !R1Empty.realUrl(url, { externalOnly: true }))) return "";
     url = url.replace(/([?&])text=[^&]*/, "$1text=" + encodeURIComponent(txt || ""));
     if (/[?&]text=/.test(url)) return url;
     return url + (url.indexOf("?") !== -1 ? "&" : "?") + "text=" + encodeURIComponent(txt || "Hello");
   }
-  function mailHref() { return settings.email ? ("mailto:" + settings.email) : "contact.html"; }
+  function mailHref() { var e = window.R1Empty ? R1Empty.realEmail(settings.email) : String(settings.email || "").trim(); return e ? ("mailto:" + e) : ""; }
   /* Reply in the visitor's own language/dialect when it differs from the site language. */
   function detectLang(n) {
     if (/[\u0600-\u06FF]/.test(n)) return "ar"; /* any Arabic/Darija message -> Arabic flow */
@@ -268,6 +268,7 @@
           wrap.appendChild(btn);
           return;
         }
+        if (!a.href) return;
         var link = document.createElement("a");
         link.className = "a-action " + (a.primary ? "primary" : "ghost");
         link.href = a.href;

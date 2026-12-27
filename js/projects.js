@@ -45,9 +45,12 @@
       btn.setAttribute('aria-pressed', String(value === typeFilter));
     });
 
+    const filterBar = document.querySelector('.projects-filter-bar');
+    if (filterBar) filterBar.hidden = all.length === 0;
+    if (countEl) countEl.hidden = all.length === 0;
     wrap.innerHTML = list.length
       ? list.map((p, i) => R1.projectRow(p, i)).join('')
-      : `<div class="empty-state"><h3>${esc(I18n.t('projects.empty'))}</h3><p class="muted">${esc(I18n.t('projects.desc'))}</p></div>`;
+      : `<div class="empty-state"><h3>${esc(I18n.t('projects.empty'))}</h3></div>`;
     if (window.R1) R1.refresh();
   }
 
@@ -57,7 +60,7 @@
     all = DB.isConfigured() ? [] : bySortOrder(window.DEFAULT_DATA.projects || []);
     try {
       const p = await DB.getAll('projects', { publishedOnly:true, completedOnly:true, orderBy:'sort_order', asc:true });
-      if (p && p.length) all = bySortOrder(p);
+      if (Array.isArray(p)) all = bySortOrder(p);
     } catch (e) { console.warn('projects fallback', e); }
     render();
   }

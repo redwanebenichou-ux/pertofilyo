@@ -106,11 +106,14 @@
     } catch {}
   }
 
+  const realUrl = (u, opts) => (window.R1Empty ? R1Empty.realUrl(u, opts) : String(u ?? "").trim());
   function normalizeWhatsapp(v) {
-    if (!v) return "";
-    if (v.startsWith("http")) return v;
-    const num = v.replace(/[^0-9]/g, "");
-    return num ? `https://wa.me/${num}` : "";
+    const raw = String(v ?? "").trim();
+    if (!raw) return "";
+    if (/^https?:\/\//i.test(raw)) return realUrl(raw, { externalOnly: true });
+    const num = raw.replace(/[^0-9]/g, "");
+    if (num.length < 9 || /^0+$/.test(num) || /2130{9}/.test(num)) return "";
+    return `https://wa.me/${num}`;
   }
 
   function waWithText(wa) {
@@ -176,6 +179,7 @@
     }
     [footerEl, document.getElementById("heroUpdated")].filter(Boolean).forEach(el => {
       el.textContent = text;
+      el.hidden = !text;
       if (iso) el.setAttribute("datetime", iso);
       else el.removeAttribute("datetime");
     });
@@ -194,65 +198,88 @@
   }
 
   function applyBranding(settings) {
-    if (!settings) return;
-    applyAccent(settings.accent_color);
-    const rawLogo = optimizedBrandSrc(settings.logo_url || "/assets/images/logo.png", "/assets/images/logo.png");
-    const logo = versionedSrc(rawLogo, settings);
-    const hasProfile = Boolean(settings.profile_image_url || settings.profile_image);
-    const profile = hasProfile ? versionedSrc(optimizedBrandSrc(settings.profile_image_url || settings.profile_image, "/assets/images/profile.webp"), settings) : "";
-    document.querySelectorAll("[data-brand-logo]").forEach(img => { img.src = logo; img.style.display = ""; });
-    document.querySelectorAll("[data-profile-image]").forEach(img => { img.src = profile; img.style.display = hasProfile ? "" : "none"; });
-
-    // One logo source for header, favicon, splash and manifest.
-    setIconLink('link[rel="icon"]', "icon", logo);
-    setIconLink('link[rel="apple-touch-icon"]', "apple-touch-icon", logo);
+    settings = settings || {};
+    if (/^#[0-9a-f]{6}$/i.test(String(settings.accent_color || ""))) applyAccent(settings.accent_color);
+    // Only images the admin actually set; a blank logo/profile hides the
+    // element (and its frame, via CSS :has) instead of a stock fallback.
+    const rawLogo = settings.logo_url ? optimizedBrandSrc(settings.logo_url, "/assets/images/logo.png") : "";
+    const logo = realUrl(rawLogo, { image: true }) ? versionedSrc(realUrl(rawLogo, { image: true }), settings) : "";
+    const rawProfile = settings.profile_image_url || settings.profile_image || "";
+    const profileSrc = rawProfile ? optimizedBrandSrc(rawProfile, "/assets/images/profile.webp") : "";
+    const profile = realUrl(profileSrc, { image: true }) ? versionedSrc(realUrl(profileSrc, { image: true }), settings) : "";
+    document.querySelectorAll("[data-brand-logo]").forEach(img => {
+      img.hidden = !logo;
+      if (logo) img.src = logo; else img.removeAttribute("src");
+    });
+    document.querySelectorAll("[data-profile-image]").forEach(img => {
+      img.hidden = !profile;
+      if (profile) img.src = profile; else img.removeAttribute("src");
+    });
+    if (logo) {
+      setIconLink('link[rel="icon"]', "icon", logo);
+      setIconLink('link[rel="apple-touch-icon"]', "apple-touch-icon", logo);
+    }
 
     const brandName = arabicOwnerName(settings);
-    const tagline = I18n.pick(settings.tagline) || "";
+    const tagline = String((window.I18n && I18n.pick ? I18n.pick(settings.tagline) : "") || "").trim();
     document.querySelectorAll("[data-brand-name]").forEach(el => {
       el.textContent = brandName;
       el.lang = "ar";
       el.dir = "rtl";
       el.style.unicodeBidi = "isolate";
     });
-    document.querySelectorAll("[data-brand-tagline]").forEach(el => { el.textContent = tagline; });
+    document.querySelectorAll("[data-brand-tagline]").forEach(el => {
+      el.textContent = tagline;
+      el.hidden = !tagline;
+    });
     renderLastUpdated(settings);
 
     const wa = waWithText(normalizeWhatsapp(settings.whatsapp || ""));
-    const emailHref = settings.email ? `mailto:${settings.email}` : "";
+    const email = window.R1Empty ? R1Empty.realEmail(settings.email) : String(settings.email || "").trim();
+    const emailHref = email ? `mailto:${email}` : "";
     const map = {
       email: emailHref,
       whatsapp: wa,
-      github: settings.github || "",
-      linkedin: settings.linkedin || "",
-      facebook: settings.facebook || "",
-      instagram: settings.instagram || "",
-      x_url: settings.x_url || ""
+      github: realUrl(settings.github, { externalOnly: true }),
+      linkedin: realUrl(settings.linkedin, { externalOnly: true }),
+      facebook: realUrl(settings.facebook, { externalOnly: true }),
+      instagram: realUrl(settings.instagram, { externalOnly: true }),
+      x_url: realUrl(settings.x_url, { externalOnly: true })
     };
-    const placeholder = (u) => !u || u === '#' || /^https?:\/\/(www\.)?(facebook|linkedin|github)\.com\/?$/.test(u) || /213000000000/.test(u);
+    // Empty/placeholder socials, CV, WhatsApp and email links are hidden
+    // everywhere (hero included) — never dimmed "#" placeholders.
     document.querySelectorAll("[data-social]").forEach(a => {
-      const k = a.getAttribute("data-social");
-      const href = map[k];
-      if (href && !placeholder(href)) { a.href = href; a.style.display = ""; a.removeAttribute('aria-disabled'); }
-      else if (a.closest('.hero-socials')) { a.href = '#'; a.style.display = ""; a.setAttribute('aria-disabled','true'); a.style.opacity = '.45'; }
-      else { a.style.display = "none"; }
+      const href = map[a.getAttribute("data-social")] || "";
+      a.hidden = !href;
+      if (href) { a.href = href; a.removeAttribute("aria-disabled"); a.style.opacity = ""; }
+      else a.removeAttribute("href");
     });
+    const cvUrl = realUrl(settings.cv_url, { externalOnly: true }) || realUrl(settings.cv_url);
     document.querySelectorAll("[data-cv-link]").forEach(a => {
-      if (settings.cv_url) { a.href = settings.cv_url; a.removeAttribute('aria-disabled'); }
-      else { a.href = '#'; a.setAttribute('aria-disabled','true'); }
+      a.hidden = !cvUrl;
+      if (cvUrl) { a.href = cvUrl; a.removeAttribute("aria-disabled"); }
+      else a.removeAttribute("href");
     });
-    document.querySelectorAll("[data-wa-link]").forEach(a => { if (wa) { a.href = wa; a.style.display = ""; } });
+    document.querySelectorAll("[data-wa-link]").forEach(a => {
+      a.hidden = !wa;
+      if (wa) a.href = wa; else a.removeAttribute("href");
+    });
     document.querySelectorAll("[data-wa-number]").forEach(a => {
-      const raw = settings.whatsapp || "";
+      const raw = String(settings.whatsapp || "");
       const m = raw.match(/wa\.me\/?(\d+)/);
       const digits = m ? m[1] : raw.replace(/\D/g, "");
-      const wa = waWithText(normalizeWhatsapp(raw));
-      if (digits && wa) { a.href = wa; a.textContent = digits; a.style.display = ""; }
-      else { a.style.display = "none"; }
+      a.hidden = !(digits && wa);
+      if (digits && wa) { a.href = wa; a.textContent = digits; }
+      else { a.removeAttribute("href"); a.textContent = ""; }
     });
-    document.querySelectorAll("[data-email-link]").forEach(a => { if (emailHref) { a.href = emailHref; if (a.dataset.emailText !== "false") a.textContent = settings.email; } });
+    document.querySelectorAll("[data-email-link]").forEach(a => {
+      a.hidden = !emailHref;
+      if (emailHref) {
+        a.href = emailHref;
+        if (a.dataset.emailText !== "false") a.textContent = email;
+      } else a.removeAttribute("href");
+    });
   }
-
   async function boot() {
     I18n.init();
     handleHeader();

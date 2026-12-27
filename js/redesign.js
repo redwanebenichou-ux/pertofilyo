@@ -41,8 +41,13 @@
     return `<span class="tech-logo-fallback" aria-hidden="true">${esc(String(name || '?').slice(0,1).toUpperCase())}</span>`;
   }
   function techTag(name) {
-    return `<span class="tech-tag">${techLogo(name)}<span>${esc(name)}</span></span>`;
+    const label = String(name ?? '').trim();
+    if (!label || (window.R1Empty && R1Empty.isBlank(label))) return '';
+    return `<span class="tech-tag">${techLogo(label)}<span>${esc(label)}</span></span>`;
   }
+  const realUrl = (u, opts) => (window.R1Empty ? R1Empty.realUrl(u, opts) : String(u ?? '').trim());
+  const cleanList = (list) => Array.from(new Set((Array.isArray(list) ? list : [])
+    .map(v => String(v ?? '').trim()).filter(v => v && !(window.R1Empty && R1Empty.isBlank(v)))));
   function isMobile(p) {
     const t = String((p && (p.type || p.category)) || '').toLowerCase();
     return t === 'mobile' || t === 'app';
@@ -95,8 +100,8 @@
     if (!raw) return null;
     const settings = mockupSettings(p);
     const obj = typeof raw === 'string' ? { url: raw } : raw;
-    const url = cleanUrl(obj.url || obj.image || obj.src || obj.image_url || '');
-    if (!isImageUrl(url)) return null;
+    const url = realUrl(obj.url || obj.image || obj.src || obj.image_url || '', { image: true });
+    if (!url || !isImageUrl(url)) return null;
     const frame = String(obj.frame || obj.device || inherited?.frame || '').toLowerCase();
     const fit = ['cover', 'contain'].includes(obj.fit) ? obj.fit
       : (['cover', 'contain'].includes(inherited?.fit) ? inherited.fit
@@ -288,19 +293,34 @@
     return `<div class="device-stage project-device-stage">${projectComposite(p, title)}</div>`;
   }
   function designDevice(d, title) {
-    const img = imgOf(d) || '/assets/images/logo.png';
+    const img = imgOf(d);
+    if (!img) return '';
     const cat = String(d.category || '').toLowerCase();
     if (cat === 'mobile' || cat === 'app') {
       return `<div class="device-stage device-solo-phone">${phone(img, title)}</div>`;
     }
     return `<div class="device-stage"><div class="design-laptop">${laptop(img, title)}</div></div>`;
   }
+  const CATEGORY_KEYS = { web: 'projects.filter_web', mobile: 'projects.filter_mobile', software: 'projects.filter_software', automation: 'projects.filter_automation' };
+  const TYPE_KEYS = { prototype: 'projects.type_prototype', mvp: 'projects.type_mvp', full: 'projects.type_full' };
+  // Localized label only for a category/type the admin actually set;
+  // blank, placeholder or unknown values render no pill at all.
   function catLabel(cat) {
-    const map = { web: 'projects.filter_web', mobile: 'projects.filter_mobile', software: 'projects.filter_software', automation: 'projects.filter_automation' };
-    return window.I18n && map[cat] ? I18n.t(map[cat]) : (cat || 'Project');
+    const key = String(cat ?? '').trim().toLowerCase();
+    return CATEGORY_KEYS[key] && window.I18n ? I18n.t(CATEGORY_KEYS[key]) : '';
+  }
+  function typeLabel(type) {
+    const key = String(type ?? '').trim().toLowerCase();
+    return TYPE_KEYS[key] && window.I18n ? I18n.t(TYPE_KEYS[key]) : '';
+  }
+  function projectLogoTile(p, title) {
+    const logo = realUrl(p && p.logo, { image: true });
+    if (!logo) return '';
+    return `<span class="project-logo-tile" aria-hidden="true"><img class="project-logo" src="${esc(logo)}" alt="" loading="lazy" decoding="async" onerror="this.closest('.project-logo-tile').remove()"></span>`;
   }
   function actionBtn(url, label, primary) {
-    if (!cleanUrl(url)) return '';
+    url = realUrl(url, { externalOnly: true });
+    if (!url) return '';
     return `<a class="btn ${primary ? 'btn-primary' : 'btn-outline'}" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   }
   const LINK_ICONS = {
@@ -311,8 +331,8 @@
     details: '<path d="M5 12h14m-6-6 6 6-6 6"/>'
   };
   function textLink(url, label, icon, external) {
-    const href = cleanUrl(url);
-    if (!href || !/^(https?:\/\/|mailto:|tel:|\/)/i.test(href)) return '';
+    const href = external ? realUrl(url, { externalOnly: true }) : realUrl(url);
+    if (!href) return '';
     const attrs = external ? ' target="_blank" rel="noopener"' : '';
     return `<a class="project-text-link" href="${esc(href)}"${attrs}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINK_ICONS[icon] || LINK_ICONS.live}</svg><span>${esc(label)}</span></a>`;
   }
@@ -322,39 +342,40 @@
       textLink(p.live_url || p.preview_url, I18n.t('project.live'), 'live', true),
       textLink(p.github_url, 'GitHub', 'github', true),
       textLink(p.download_url, I18n.t('project.download'), 'download', true),
-      textLink(p.video_url ? `${url}#video` : '', I18n.t('project.video'), 'video', false),
+      textLink(realUrl(p.video_url, { externalOnly: true }) ? `${url}#video` : '', I18n.t('project.video'), 'video', false),
       includeDetails === false ? '' : textLink(url, I18n.t('projects.view'), 'details', false)
     ].filter(Boolean).join('');
     return links ? `<div class="project-actions project-text-links">${links}</div>` : '';
   }
   function projectRow(p, index) {
-    const title = I18n.pickProject(p.title);
-    const summary = I18n.pickProject(p.summary || p.short_description);
+    const title = String(I18n.pickProject(p.title) || '').trim();
+    const summary = String(I18n.pickProject(p.summary || p.short_description) || '').trim();
     const url = `/projects/${encodeURIComponent(p.slug || p.id)}`;
-    const tech = (p.tech || p.tech_stack || []).filter(Boolean);
-    const projectLogo = p.logo ? `<img class="project-logo" src="${esc(p.logo)}" alt="" loading="lazy">` : '';
-    const typeKey = p.project_type === 'prototype' ? 'projects.type_prototype' : p.project_type === 'mvp' ? 'projects.type_mvp' : 'projects.type_full';
-    const typeLabel = p.project_type ? (window.I18n && I18n.t ? I18n.t(typeKey) : p.project_type) : '';
+    const tech = cleanList(p.tech || p.tech_stack);
+    const category = String(p.category || '').trim().toLowerCase();
+    const type = String(p.project_type || '').trim().toLowerCase();
+    const cat = catLabel(category);
+    const typ = typeLabel(type);
     const year = p.case_year || (String(p.deadline || p.start_date || '').match(/\b(20\d{2})\b/) || [])[1] || '';
-    const meta = [typeLabel, year].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('<span class="project-meta-dot" aria-hidden="true">·</span>');
-    return `<article class="project-row reveal" data-project-category="${esc(p.category || '')}" data-project-type="${esc(p.project_type || '')}" data-list-display-mode="${esc(resolveListDisplayMode(p))}">
-      <a class="project-visual" href="${url}" aria-label="${esc(title)}">
+    const metaParts = [
+      projectLogoTile(p, title),
+      cat ? `<span class="chip project-category-pill project-pill-category-${esc(category)}">${esc(cat)}</span>` : '',
+      typ ? `<span class="chip project-type-pill type-${esc(type)}"><span class="project-type-dot" aria-hidden="true"></span>${esc(typ)}</span>` : '',
+      year ? `<span class="project-quiet-meta">${esc(year)}</span>` : ''
+    ].filter(Boolean).join('');
+    return `<article class="project-row reveal" data-project-category="${esc(cat ? category : '')}" data-project-type="${esc(typ ? type : '')}" data-list-display-mode="${esc(resolveListDisplayMode(p))}">
+      <a class="project-visual" href="${url}" aria-label="${esc(title || I18n.t('projects.view'))}">
         ${projectComposite(p, title)}
       </a>
       <div class="project-copy">
-        <div class="project-row-meta">
-          <span class="chip project-category-pill">${esc(catLabel(p.category))}</span>
-          ${projectLogo}
-          ${meta ? `<span class="project-quiet-meta">${meta}</span>` : ''}
-        </div>
-        <h3><a href="${url}">${esc(title)}</a></h3>
+        ${metaParts ? `<div class="project-row-meta">${metaParts}</div>` : ''}
+        ${title ? `<h3><a href="${url}">${esc(title)}</a></h3>` : ''}
         ${summary ? `<p>${esc(summary)}</p>` : ''}
         ${projectActions(p, true)}
         ${tech.length ? `<div class="project-tech" aria-label="${esc(I18n.t('project.tech'))}">${tech.map(techTag).join('')}</div>` : ''}
       </div>
     </article>`;
   }
-
   function setupTilt() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!window.matchMedia('(hover: hover)').matches) return;
@@ -509,9 +530,9 @@
     // Use the local optimized profile/logo so the splash paints instantly.
     const s = window.SITE_SETTINGS || {};
     const legacy = (x) => /1797793494503-Thoughtful-Workspace-Portrait-with-Lapto|1797613730821-Thoughtful-Workspace-Portrait-with-Lapto/.test(String(x || ''));
-    const splashImg = (s.profile_image_url && !legacy(s.profile_image_url)) ? s.profile_image_url
-      : (legacy(s.logo_url) ? '/assets/images/profile.webp' : (s.logo_url || '/assets/images/profile.webp'));
-    overlay.innerHTML = `<img src="${esc(splashImg)}" alt="" fetchpriority="high">
+    const splashImg = realUrl((s.profile_image_url && !legacy(s.profile_image_url)) ? s.profile_image_url
+      : (legacy(s.logo_url) ? '' : s.logo_url), { image: true });
+    overlay.innerHTML = `${splashImg ? `<img src="${esc(splashImg)}" alt="" fetchpriority="high">` : ''}
       <div class="intro-typed" dir="auto" aria-live="polite"></div>`;
     document.body.appendChild(overlay);
     introOverlay = overlay;
@@ -551,11 +572,18 @@
   const afterApp = () => {
     setupQuickNav();
     setupJourneyProgress();
-    if (introOverlay && window.SITE_SETTINGS && SITE_SETTINGS.logo_url) {
-      const img = introOverlay.querySelector('img');
-      const raw = SITE_SETTINGS.logo_url;
+    if (introOverlay && window.SITE_SETTINGS) {
+      const raw = SITE_SETTINGS.profile_image_url || SITE_SETTINGS.logo_url || '';
       const legacy = /1797793494503-Thoughtful-Workspace-Portrait-with-Lapto|1797613730821-Thoughtful-Workspace-Portrait-with-Lapto/.test(String(raw));
-      if (img) img.src = legacy ? '/assets/images/profile.webp' : raw;
+      const src = legacy ? '' : realUrl(raw, { image: true });
+      let img = introOverlay.querySelector('img');
+      if (src && !img) {
+        img = document.createElement('img');
+        img.alt = '';
+        introOverlay.prepend(img);
+      }
+      if (img && src) img.src = src;
+      else if (img) img.remove();
     }
     refresh();
   };
@@ -568,5 +596,5 @@
   }
   new MutationObserver(() => refresh()).observe(document.documentElement, { childList: true, subtree: true });
 
-  window.R1 = { esc, techLogo, techTag, isMobile, imgOf, projectImages, chooseProjectImages, projectComposite, phone, laptop, device, designDevice, catLabel, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress, LIST_DISPLAY_MODES, LIST_TO_LEGACY_COVER, listDisplayModeSetting, autoListDisplayMode, resolveListDisplayMode, pickListEntries };
+  window.R1 = { esc, techLogo, techTag, catLabel, typeLabel, projectLogoTile, cleanList, isMobile, imgOf, projectImages, chooseProjectImages, projectComposite, phone, laptop, device, designDevice, actionBtn, projectActions, projectRow, refresh, setupJourneyProgress, LIST_DISPLAY_MODES, LIST_TO_LEGACY_COVER, listDisplayModeSetting, autoListDisplayMode, resolveListDisplayMode, pickListEntries };
 })();

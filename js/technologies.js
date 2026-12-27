@@ -10,11 +10,12 @@
     return 'other';
   }
   async function load() {
-    let techs = window.DEFAULT_DATA.technologies || [];
+    let techs = DB.isConfigured() ? [] : (window.DEFAULT_DATA.technologies || []);
     try {
       const t = await DB.getAll('technologies', { publishedOnly:true, orderBy:'sort_order', asc:true });
-      if (t && t.length) techs = t;
+      if (Array.isArray(t)) techs = t;
     } catch (e) {}
+    techs = techs.filter(t => String((t && t.name) || '').trim() && !(window.R1Empty && R1Empty.isBlank(t.name)));
     const wrap = document.getElementById('techGroups');
     if (!wrap) return;
     wrap.className = 'tech-categories';

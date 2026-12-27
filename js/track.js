@@ -8,9 +8,13 @@
   const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
   const pick = (obj, lang) => {
     if (!obj) return '';
-    if (typeof obj === 'string') return obj;
-    return obj[lang] || obj.ar || obj.en || obj.fr || '';
+    if (typeof obj === 'string') return obj.trim();
+    return String(obj[lang] || obj.ar || obj.en || obj.fr || '').trim();
   };
+  const realUrl = (u, opts) => (typeof window !== 'undefined' && window.R1Empty
+    ? window.R1Empty.realUrl(u, opts)
+    : (/^https?:\/\//i.test(String(u ?? '').trim()) && !/(example\.|your[-_]|placeholder|placehold\.)/i.test(String(u)) ? String(u).trim() : ''));
+  const isBlankText = (v) => !pick(v, 'ar') && !pick(v, 'en') && !pick(v, 'fr');
   const STR = {
     ar: {
       skip:'تخطَّ إلى المحتوى', subtitle:'متابعة المشروع', loading:'جارٍ تحميل مشروعك…',
@@ -69,7 +73,7 @@
     return arr(data && data.stages).map((stage) => typeof stage === 'string'
       ? { title: stage, status: 'pending' }
       : { title: stage && (stage.title ?? stage.name ?? stage.label ?? ''), status: stageStatus(stage) }
-    ).filter((stage) => pick(stage.title, 'ar') || pick(stage.title, 'en'));
+    ).filter((stage) => !isBlankText(stage.title));
   }
   function invoiceStatus(inv, now) {
     const total = Math.max(num(inv && (inv.total_amount ?? inv.amount)), 0);
@@ -106,9 +110,9 @@
     } catch { return `${num(value).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'en-US')} ${currency || 'DZD'}`; }
   }
   function fmtDate(value, lang) {
-    if (!value) return '—';
+    if (!value || !String(value).trim()) return '';
     const date = new Date(String(value).length <= 10 ? `${value}T12:00:00` : value);
-    if (Number.isNaN(date.getTime())) return String(value);
+    if (Number.isNaN(date.getTime())) return '';
     return date.toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-US', {
       year:'numeric', month:'long', day:'numeric'
     });
@@ -128,14 +132,73 @@
     const description = pick(project.short_description, lang);
     const progress = Math.min(100, Math.max(0, num(project.progress_percent)));
     const stages = normalizeStages(data);
-    const update = data && data.latest_update;
+    const rawUpdate = data && data.latest_update;
+    const update = rawUpdate && (pick(rawUpdate.title, lang) || pick(rawUpdate.body, lang) || realUrl(rawUpdate.image_url, { image: true }))
+      ? rawUpdate : null;
     const financials = (data && data.financials) || {};
     const invoices = arr(financials.invoices);
-    const summaries = arr(financials.summaries).length
+    const summaries = (arr(financials.summaries).length
       ? financials.summaries
-      : summarizeInvoices(invoices, financials.currency || project.currency || 'DZD');
+      : summarizeInvoices(invoices, financials.currency || project.currency || 'DZD'))
+      .filter((summary) => invoices.length || num(summary.total) > 0 || num(summary.paid) > 0 || num(summary.remaining) > 0);
     const stageIcon = { done:'✓', in_progress:'●', pending:'' };
     const stageLabel = { done:s.stageDone, in_progress:s.stageCurrent, pending:s.stagePending };
+    const deadline = fmtDate(project.deadline, lang);
+    const statusText = s.statuses[project.status] || pick(project.status, lang) || s.statuses.in_progress;
+    const facts = [
+      `<div><dt>${esc(s.status)}</dt><dd>${esc(statusText)}</dd></div>`,
+      deadline ? `<div><dt>${esc(s.deadline)}</dt><dd>${esc(deadline)}</dd></div>` : ''
+    ].filter(Boolean).join('');
+    const stagesSection = stages.length ? `
+      <section class="portal-card" data-section="stages" aria-labelledby="portalStagesTitle">
+        <h2 id="portalStagesTitle">${esc(s.stages)}</h2>
+        <ol class="portal-timeline">${stages.map((stage) => `
+          <li class="portal-stage ${stage.status}">
+            <span class="portal-stage-dot" aria-hidden="true">${stageIcon[stage.status]}</span>
+            <span class="portal-stage-title">${esc(pick(stage.title, lang))}</span>
+            <span class="portal-stage-state">${esc(stageLabel[stage.status])}</span>
+          </li>`).join('')}</ol>
+      </section>` : '';
+    const updateDate = update ? fmtDate(update.update_date || update.created_at, lang) : '';
+    const updateImage = update ? realUrl(update.image_url, { image: true }) : '';
+    const updateSection = update ? `
+      <section class="portal-card" data-section="latest-update" aria-labelledby="portalUpdateTitle">
+        <div class="portal-section-head">
+          <h2 id="portalUpdateTitle">${esc(s.latestUpdate)}</h2>
+          ${updateDate ? `<time>${esc(updateDate)}</time>` : ''}
+        </div>
+        ${pick(update.title, lang) ? `<h3 class="portal-update-title">${esc(pick(update.title, lang))}</h3>` : ''}
+        ${pick(update.body, lang) ? `<p class="portal-update-body">${esc(pick(update.body, lang))}</p>` : ''}
+        ${updateImage ? `<img class="portal-update-image" src="${esc(updateImage)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      </section>` : '';
+    const invoicesSection = (summaries.length || invoices.length) ? `
+      <section class="portal-card" data-section="invoices" aria-labelledby="portalInvoicesTitle">
+        <h2 id="portalInvoicesTitle">${esc(s.invoices)}</h2>
+        ${summaries.map((summary) => `
+          <div class="portal-finance-summary">
+            <div><span>${esc(s.total)}</span><strong>${esc(fmtMoney(summary.total, summary.currency, lang))}</strong></div>
+            <div><span>${esc(s.paid)}</span><strong>${esc(fmtMoney(summary.paid, summary.currency, lang))}</strong></div>
+            <div><span>${esc(s.remaining)}</span><strong>${esc(fmtMoney(summary.remaining, summary.currency, lang))}</strong></div>
+            <div><span>${esc(s.paymentStatus)}</span>${statusPill(summary.status, lang)}</div>
+          </div>`).join('')}
+        ${invoices.length ? `<div class="portal-invoice-list">${invoices.map((inv, index) => {
+          const issued = fmtDate(inv.issued_at, lang);
+          const due = fmtDate(inv.due_at, lang);
+          return `
+          <article class="portal-invoice">
+            <div class="portal-invoice-main">
+              <strong><bdi>${esc(pick(inv.number, lang) || `${s.invoice} ${index + 1}`)}</bdi></strong>
+              ${issued ? `<span>${esc(s.issued)}: ${esc(issued)}</span>` : ''}
+              ${due ? `<span>${esc(s.due)}: ${esc(due)}</span>` : ''}
+            </div>
+            <div class="portal-invoice-side">
+              <strong>${esc(fmtMoney(inv.total_amount ?? inv.amount, inv.currency, lang))}</strong>
+              ${statusPill(invoiceStatus(inv), lang)}
+              <button type="button" class="btn btn-outline btn-sm" data-invoice-pdf="${index}">${esc(s.viewPdf)}</button>
+            </div>
+          </article>`;
+        }).join('')}</div>` : ''}
+      </section>` : '';
     return `
       <section class="portal-card portal-project" data-section="project" aria-labelledby="portalProjectTitle">
         <div class="portal-project-top">
@@ -150,54 +213,8 @@
           <div class="portal-progress-head"><span>${esc(s.progress)}</span><strong dir="ltr">${progress}%</strong></div>
           <div class="portal-progress-track"><div style="width:${progress}%"></div></div>
         </div>
-        <dl class="portal-facts">
-          <div><dt>${esc(s.status)}</dt><dd>${esc(s.statuses[project.status] || project.status || '—')}</dd></div>
-          <div><dt>${esc(s.deadline)}</dt><dd>${esc(fmtDate(project.deadline, lang))}</dd></div>
-        </dl>
-      </section>
-      <section class="portal-card" data-section="stages" aria-labelledby="portalStagesTitle">
-        <h2 id="portalStagesTitle">${esc(s.stages)}</h2>
-        ${stages.length ? `<ol class="portal-timeline">${stages.map((stage) => `
-          <li class="portal-stage ${stage.status}">
-            <span class="portal-stage-dot" aria-hidden="true">${stageIcon[stage.status]}</span>
-            <span class="portal-stage-title">${esc(pick(stage.title, lang))}</span>
-            <span class="portal-stage-state">${esc(stageLabel[stage.status])}</span>
-          </li>`).join('')}</ol>` : `<p class="portal-empty">${esc(s.noStages)}</p>`}
-      </section>
-      <section class="portal-card" data-section="latest-update" aria-labelledby="portalUpdateTitle">
-        <div class="portal-section-head">
-          <h2 id="portalUpdateTitle">${esc(s.latestUpdate)}</h2>
-          ${update ? `<time>${esc(fmtDate(update.update_date || update.created_at, lang))}</time>` : ''}
-        </div>
-        ${update ? `
-          ${pick(update.title, lang) ? `<h3 class="portal-update-title">${esc(pick(update.title, lang))}</h3>` : ''}
-          ${pick(update.body, lang) ? `<p class="portal-update-body">${esc(pick(update.body, lang))}</p>` : ''}
-          ${update.image_url ? `<img class="portal-update-image" src="${esc(update.image_url)}" alt="" loading="lazy">` : ''}
-        ` : `<p class="portal-empty">${esc(s.noUpdate)}</p>`}
-      </section>
-      <section class="portal-card" data-section="invoices" aria-labelledby="portalInvoicesTitle">
-        <h2 id="portalInvoicesTitle">${esc(s.invoices)}</h2>
-        ${summaries.length ? summaries.map((summary) => `
-          <div class="portal-finance-summary">
-            <div><span>${esc(s.total)}</span><strong>${esc(fmtMoney(summary.total, summary.currency, lang))}</strong></div>
-            <div><span>${esc(s.paid)}</span><strong>${esc(fmtMoney(summary.paid, summary.currency, lang))}</strong></div>
-            <div><span>${esc(s.remaining)}</span><strong>${esc(fmtMoney(summary.remaining, summary.currency, lang))}</strong></div>
-            <div><span>${esc(s.paymentStatus)}</span>${statusPill(summary.status, lang)}</div>
-          </div>`).join('') : `<p class="portal-empty">${esc(s.noInvoices)}</p>`}
-        ${invoices.length ? `<div class="portal-invoice-list">${invoices.map((inv, index) => `
-          <article class="portal-invoice">
-            <div class="portal-invoice-main">
-              <strong><bdi>${esc(inv.number || `${s.invoice} ${index + 1}`)}</bdi></strong>
-              <span>${esc(s.issued)}: ${esc(fmtDate(inv.issued_at, lang))}</span>
-              ${inv.due_at ? `<span>${esc(s.due)}: ${esc(fmtDate(inv.due_at, lang))}</span>` : ''}
-            </div>
-            <div class="portal-invoice-side">
-              <strong>${esc(fmtMoney(inv.total_amount ?? inv.amount, inv.currency, lang))}</strong>
-              ${statusPill(invoiceStatus(inv), lang)}
-              <button type="button" class="btn btn-outline btn-sm" data-invoice-pdf="${index}">${esc(s.viewPdf)}</button>
-            </div>
-          </article>`).join('')}</div>` : ''}
-      </section>`;
+        <dl class="portal-facts">${facts}</dl>
+      </section>${stagesSection}${updateSection}${invoicesSection}`;
   }
   function invoiceDocumentHTML(data, invoice, lang) {
     lang = STR[lang] ? lang : 'ar';
@@ -206,7 +223,7 @@
     const total = Math.max(num(invoice.total_amount ?? invoice.amount), 0);
     const paid = Math.min(Math.max(num(invoice.paid_amount), 0), total);
     const remaining = invoice.remaining != null ? Math.max(num(invoice.remaining), 0) : Math.max(total - paid, 0);
-    const items = arr(invoice.items);
+    const items = arr(invoice.items).filter((item) => pick(item.description || item.title || item.name, lang) || num(item.price ?? item.unit_price ?? item.amount) > 0);
     const rows = items.length ? items.map((item) => {
       const qty = num(item.qty ?? item.quantity ?? 1) || 1;
       const price = num(item.price ?? item.unit_price ?? item.amount);
@@ -227,12 +244,12 @@ th,td{border-bottom:1px solid #e8ddd4;padding:11px;text-align:start}th{backgroun
 .totals .grand{border-top:2px solid #171310;font-weight:800;font-size:18px}
 @media print{body{margin:14mm}}
 </style></head><body>
-<header><div><div class="brand">Red1 Studio</div><div class="muted">${esc(pick(project.title, lang))}</div></div>
-<div><h1>${esc(s.invoice)}</h1><div><bdi>${esc(invoice.number || '')}</bdi></div></div></header>
+<header><div><div class="brand">Red1 Studio</div>${pick(project.title, lang) ? `<div class="muted">${esc(pick(project.title, lang))}</div>` : ''}</div>
+<div><h1>${esc(s.invoice)}</h1>${pick(invoice.number, lang) ? `<div><bdi>${esc(pick(invoice.number, lang))}</bdi></div>` : ''}</div></header>
 <section class="meta">
-${invoice.client_name ? `<div><span>${esc(s.contact)}</span><strong>${esc(invoice.client_name)}</strong></div>` : ''}
-<div><span>${esc(s.issued)}</span><strong>${esc(fmtDate(invoice.issued_at, lang))}</strong></div>
-${invoice.due_at ? `<div><span>${esc(s.due)}</span><strong>${esc(fmtDate(invoice.due_at, lang))}</strong></div>` : ''}
+${pick(invoice.client_name, lang) ? `<div><span>${esc(s.contact)}</span><strong>${esc(pick(invoice.client_name, lang))}</strong></div>` : ''}
+${fmtDate(invoice.issued_at, lang) ? `<div><span>${esc(s.issued)}</span><strong>${esc(fmtDate(invoice.issued_at, lang))}</strong></div>` : ''}
+${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(fmtDate(invoice.due_at, lang))}</strong></div>` : ''}
 <div><span>${esc(s.paymentStatus)}</span><strong>${esc(s.payStatuses[invoiceStatus(invoice)] || '')}</strong></div>
 </section>
 <table><thead><tr><th>${esc(s.item)}</th><th>${esc(s.qty)}</th><th>${esc(s.price)}</th><th>${esc(s.total)}</th></tr></thead><tbody>${rows}</tbody></table>
@@ -417,15 +434,18 @@ ${invoice.due_at ? `<div><span>${esc(s.due)}</span><strong>${esc(fmtDate(invoice
     });
     try {
       const settings = await DB.getSettings();
-      const logo = settings.logo_url || 'assets/images/logo.png';
-      $$('[data-brand-logo]').forEach((img) => { img.src = logo; });
+      const logo = realUrl(settings.logo_url, { image: true });
+      $$('[data-brand-logo]').forEach((img) => {
+        img.hidden = !logo;
+        if (logo) img.src = logo; else img.removeAttribute('src');
+      });
       const contact = $('[data-contact-link]');
-      if (contact && settings.whatsapp) {
-        const href = String(settings.whatsapp).startsWith('http')
-          ? settings.whatsapp
-          : `https://wa.me/${String(settings.whatsapp).replace(/[^0-9]/g, '')}`;
-        if (href.length > 10) contact.href = href;
-      } else if (contact && settings.email) contact.href = `mailto:${settings.email}`;
+      const waRaw = String(settings.whatsapp || '').trim();
+      const waHref = realUrl(/^https?:\/\//i.test(waRaw) ? waRaw
+        : (waRaw.replace(/[^0-9]/g, '').length >= 9 ? `https://wa.me/${waRaw.replace(/[^0-9]/g, '')}` : ''), { externalOnly: true });
+      const email = window.R1Empty ? R1Empty.realEmail(settings.email) : '';
+      if (contact && waHref) contact.href = waHref;
+      else if (contact && email) contact.href = `mailto:${email}`;
     } catch (error) { console.warn(error); }
     await load();
     document.addEventListener('visibilitychange', () => {
