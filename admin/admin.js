@@ -2211,15 +2211,18 @@
     setTr('p_tr_challenge_points_en', (cpObj.en || []).join('\n')); setTr('p_tr_challenge_points_fr', (cpObj.fr || []).join('\n'));
     // device-only image uploaders (no URL fields)
     const logoUp = mountImageUploader({ mount: 'p_logo_mount', inputId: 'p_logo_file', initial: p.logo, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
-    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, max: 20, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
-    const solutionImagesUp = mountGalleryUploader({ mount: 'p_solution_images_mount', inputId: 'p_solution_images_files', initial: p.solution_images, max: 20, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
-    const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, max: 30, folder: 'projects', onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    let builder = null;
+    const refreshBuilderImages = () => { if (builder && builder.refreshImages) builder.refreshImages(); if (modalAutoSaver) modalAutoSaver.onChange(); };
+    const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, max: 20, folder: 'projects', onChange: refreshBuilderImages });
+    const solutionImagesUp = mountGalleryUploader({ mount: 'p_solution_images_mount', inputId: 'p_solution_images_files', initial: p.solution_images, max: 20, folder: 'projects', onChange: refreshBuilderImages });
+    const galleryUp = mountGalleryUploader({ mount: 'p_gallery_mount', inputId: 'p_gallery_files', initial: p.gallery, max: 30, folder: 'projects', onChange: refreshBuilderImages });
 
     // Portfolio v2 Project Builder (mockup settings + preview, case study builder,
     // gallery manager, extended links). Device-only uploads via admin uploader.
-    const builder = window.Red1Builder && Red1Builder.mount ? Red1Builder.mount({
+    builder = window.Red1Builder && Red1Builder.mount ? Red1Builder.mount({
       mount: 'p_builder_mount',
       project: p,
+      getExternalImages: () => [...(isCompleted ? coversUp.get() : []), ...(isCompleted ? galleryUp.get() : []), ...(isCompleted ? solutionImagesUp.get() : [])],
       uploadImage: (file, folder) => uploadDeviceImage(file, folder || 'projects'),
       confirmDelete: (msg) => confirmDialog(msg, 'تأكيد الحذف'),
       onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); },
@@ -2414,7 +2417,7 @@
         logo: String(logoUp.get() || '').startsWith('blob:') ? (p.logo || '') : logoUp.get(),
         cover_images: covers,
         project_type: getVal('p_project_type') || 'full',
-        image_url: covers.length ? covers[0] : (p.image_url || ''),
+        image_url: (builderData.mockup_settings && (builderData.mockup_settings.detail_hero_image || builderData.mockup_settings.mockup_image)) || (covers.length ? covers[0] : (p.image_url || '')),
         solution_images: solImgs,
         gallery: gal,
         ...builderData,

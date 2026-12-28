@@ -143,7 +143,7 @@
     addMany(p.showcase_screens, 'showcase');
     if (Array.isArray(p.gallery_items)) {
       [...p.gallery_items]
-        .sort((a, b) => Number(!!(b && b.is_main)) - Number(!!(a && a.is_main)) || Number(a?.order || 0) - Number(b?.order || 0))
+        .sort((a, b) => Number(a?.order || 0) - Number(b?.order || 0))
         .forEach(x => add(x, 'gallery-item'));
     }
     addMany(p.cover_images, 'cover');
@@ -152,9 +152,14 @@
     addMany(p.solution_images, 'solution');
     return out;
   }
+  function chosenMockupEntry(p, images) {
+    const chosen = cleanUrl(mockupSettings(p).mockup_image);
+    if (!chosen) return null;
+    return (images || projectImages(p)).find(x => x.url === chosen) || { url: chosen, source: 'chosen-mockup', frame: '', fit: '', category: '', caption: '', isMain: false, order: 0 };
+  }
   function imgOf(p) {
     const images = projectImages(p);
-    return images[0]?.url || '';
+    return chosenMockupEntry(p, images)?.url || images.find(x => x.isMain)?.url || images[0]?.url || '';
   }
   function getCoverImages(p) {
     return projectImages(p).map(x => x.url);
@@ -172,9 +177,16 @@
     const images = projectImages(p);
     if (!images.length) return { laptop: null, phone: null, images };
     const settings = mockupSettings(p);
-    const main = images.find(x => x.isMain) || images[0];
+    const chosen = chosenMockupEntry(p, images);
+    const main = chosen || images.find(x => x.isMain) || images[0];
     let laptop = images.find(x => frameKind(x) === 'wide') || null;
     let phone = images.find(x => frameKind(x) === 'phone') || null;
+    if (chosen) {
+      const kind = frameKind(chosen);
+      const cat = String(p.category || p.type || '').toLowerCase();
+      if (kind === 'phone' || (!kind && (cat === 'mobile' || cat === 'app'))) phone = chosen;
+      else laptop = chosen;
+    }
     const category = String(p.category || '').toLowerCase();
     const type = String(p.type || '').toLowerCase();
     const displayMode = String(p.cover_display_mode || '').toLowerCase();
@@ -204,31 +216,27 @@
   // (main image first within its kind), then any remaining images, then
   // reuse cyclically so a mode never renders an empty device just
   // because the project has fewer screenshots than slots.
-  function pickListEntries(p, kind, count) {
+  function pickListEntries(p, kind, count, mainIndex = 0) {
     const images = projectImages(p);
     if (!images.length || !count) return [];
-    const main = images.find(x => x.isMain) || images[0];
+    const main = chosenMockupEntry(p, images) || images.find(x => x.isMain) || images[0];
     if (kind !== 'phone' && kind !== 'wide') {
       const orderedAny = [main, ...images.filter(x => x !== main)];
-      return Array.from({ length: count }, (_, i) => {
-        const entry = orderedAny[i % orderedAny.length];
-        return i === 0 ? entry : { ...entry, decorative: true };
-      });
+      const pickedAny = Array.from({ length: count }, (_, i) => orderedAny[i % orderedAny.length]);
+      if (mainIndex > 0 && pickedAny.length > mainIndex) { const [m] = pickedAny.splice(0,1); pickedAny.splice(mainIndex,0,m); }
+      return pickedAny.map((entry,i)=> i === mainIndex ? entry : { ...entry, decorative: true });
     }
     const preferred = images.filter(x => frameKind(x) === kind);
     const rest = images.filter(x => frameKind(x) !== kind);
     const ordered = [];
     const push = (x) => { if (x && !ordered.includes(x)) ordered.push(x); };
-    if (frameKind(main) === kind || !preferred.length) push(main);
+    push(main);
     preferred.forEach(push);
     push(main);
     rest.forEach(push);
-    return Array.from({ length: count }, (_, i) => {
-      const entry = ordered[i % ordered.length];
-      // Reused/secondary copies are decorative for assistive tech; the
-      // wrapping link already carries the project title.
-      return i === 0 ? entry : { ...entry, decorative: true };
-    });
+    const picked = Array.from({ length: count }, (_, i) => ordered[i % ordered.length]);
+    if (mainIndex > 0 && picked.length > mainIndex) { const [m] = picked.splice(0,1); picked.splice(mainIndex,0,m); }
+    return picked.map((entry,i)=> i === mainIndex ? entry : { ...entry, decorative: true });
   }
   function listPlaceholder(mode, title) {
     const initial = esc(String(title || 'R').trim().slice(0, 1).toUpperCase() || 'R');
@@ -257,7 +265,7 @@
       return wrap(phone(entry.url, title, 'project-list-phone', entry));
     }
     if (mode === 'three-phones') {
-      const [left, center, right] = pickListEntries(p, 'phone', 3);
+      const [left, center, right] = pickListEntries(p, 'phone', 3, 1);
       return wrap(
         phone(left.url, title, 'project-list-phone-side is-start', left) +
         phone(center.url, title, 'project-list-phone-center', center) +
@@ -265,7 +273,7 @@
       );
     }
     if (mode === 'dual-laptop') {
-      const [back, front] = pickListEntries(p, 'wide', 2);
+      const [back, front] = pickListEntries(p, 'wide', 2, 1);
       return wrap(
         laptop(back.url, title, 'project-list-laptop-back', back) +
         laptop(front.url, title, 'project-list-laptop-front', front)

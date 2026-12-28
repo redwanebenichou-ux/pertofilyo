@@ -39,6 +39,8 @@
         device_position: ['center', 'left', 'right', 'offset'].includes(s.device_position) ? s.device_position : 'center',
         fit: ['contain', 'cover'].includes(s.fit) ? s.fit : 'contain',
         gallery_layout: ['coverflow', 'grid', 'editorial', 'mosaic'].includes(s.gallery_layout) ? s.gallery_layout : 'coverflow',
+        detail_hero_image: clean(s.detail_hero_image || ''),
+        mockup_image: clean(s.mockup_image || ''),
         scenes: Array.isArray(s.scenes) ? s.scenes.slice() : [],
         scene_devices: Array.isArray(s.scene_devices) ? s.scene_devices.slice() : [],
         // Preserve the projects-list display choice (owned by the admin
@@ -48,7 +50,7 @@
           ? { list_display_mode: s.list_display_mode } : {})
       },
       showcase: (Array.isArray(p.showcase_screens) ? p.showcase_screens : []).map(normShowcase).filter(x => x.url),
-      gallery: (Array.isArray(p.gallery_items) ? p.gallery_items : []).map(normGalleryItem),
+      gallery: (Array.isArray(p.gallery_items) ? p.gallery_items : []).map(normGalleryItem).sort((a,b)=>a.order-b.order),
       sections: (Array.isArray(p.sections_config) ? p.sections_config : []).map(normSection),
       order: Array.isArray(p.sections_order) && p.sections_order.length ? p.sections_order.slice() : FIXED_KEYS.slice(),
       visibility: (p.sections_visibility && typeof p.sections_visibility === 'object') ? { ...p.sections_visibility } : {},
@@ -86,11 +88,16 @@
     }
 
     const imagePool = () => Array.from(new Set([
+        ...(typeof opts.getExternalImages === 'function' ? (opts.getExternalImages() || []) : []),
         ...(Array.isArray(p.cover_images) ? p.cover_images : []),
         clean(p.image_url || p.image || ''),
+        ...(Array.isArray(p.gallery) ? p.gallery : []),
+        ...(Array.isArray(p.solution_images) ? p.solution_images : []),
         ...state.showcase.map(x => x.url),
-        ...state.gallery.map(x => x.url)
-      ].filter(x => /^https?:\/\//i.test(x))));
+        ...state.gallery.map(x => x.url),
+        clean(state.settings.detail_hero_image),
+        clean(state.settings.mockup_image)
+      ].map(clean).filter(x => /^https?:\/\//i.test(x))));
 
     function frameMarkup(frame, url, fit) {
       const im = url ? `<img src="${esc(url)}" alt="" class="cs-frame-img fit-${fit || state.settings.fit}">` : '<div class="cs-screen-empty">معاينة</div>';
@@ -104,8 +111,8 @@
     function previewHtml() {
       const pool = imagePool();
       const st = state.settings;
-      const first = pool[0] || '';
-      const second = pool[1] || first;
+      const first = clean(st.mockup_image) || pool[0] || '';
+      const second = pool.find(u => u !== first) || first;
       const frame = st.type === 'auto' ? (p.type === 'mobile' || p.cover_display_mode === 'phone' ? 'phone' : 'browser')
         : ({ browser: 'browser', laptop: 'laptop', phone: 'phone', tablet: 'tablet', combined: 'combined', custom: 'none' }[st.type] || 'browser');
       const devices = st.scene_devices.filter(d => clean(d.image || d.url));
@@ -128,11 +135,28 @@
       bind();
     }
 
+    function imageChoicePanel() {
+      const pool = imagePool();
+      const picker = (key, title, hint) => `<div class="pb-image-choice">
+        <div class="pb-image-choice-head"><strong>${esc(title)}</strong><small>${esc(hint)}</small></div>
+        <div class="pb-image-grid" role="radiogroup" aria-label="${esc(title)}">
+          <button type="button" class="pb-image-option pb-image-auto ${!state.settings[key] ? 'selected' : ''}" data-pb-image-choice="${key}" data-url="" role="radio" aria-checked="${!state.settings[key]}"><span>تلقائي</span><small>حسب ترتيب الصور</small></button>
+          ${pool.map((u,i)=>`<button type="button" class="pb-image-option ${state.settings[key]===u?'selected':''}" data-pb-image-choice="${key}" data-url="${esc(u)}" role="radio" aria-checked="${state.settings[key]===u}" title="اختيار الصورة ${i+1}"><img src="${esc(u)}" alt=""><span>${i+1}</span></button>`).join('')}
+        </div>
+        ${pool.length ? '' : '<p class="muted" style="font-size:12px;margin:0">ارفع صور الغلاف أو المعرض أولًا، ثم اختر منها هنا.</p>'}
+      </div>`;
+      return `<div class="pb-image-choices">
+        ${picker('detail_hero_image','صورة أول صفحة التفاصيل','الصورة الكبيرة التي تظهر في بداية صفحة المشروع')}
+        ${picker('mockup_image','صورة الموكاب','الصورة الأساسية داخل الهاتف أو الحاسوب في القائمة والرئيسية')}
+      </div>`;
+    }
+
     function renderMockup() {
       const st = state.settings;
       const sel = (id, label, opts, val) => `<div class="field"><label>${esc(label)}</label><select class="input" data-pb="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
       return `<div class="pb-stack">
         <div class="pb-preview">${previewHtml()}<div class="pb-preview-note">معاينة مباشرة — تُطبق الإعدادات على هذا المشروع فقط.</div></div>
+        ${imageChoicePanel()}
         <div class="form-grid">
           ${sel('type', 'نوع النموذج', TYPES, st.type)}
           ${sel('frame', 'تجاوز الإطار', [['auto', 'تلقائي'], ['browser', 'متصفح'], ['laptop', 'حاسوب محمول'], ['phone', 'هاتف ذكي'], ['tablet', 'جهاز لوحي'], ['combined', 'حاسوب + هاتف'], ['none', 'بدون إطار']], st.frame)}
@@ -204,23 +228,27 @@
     }
 
     function renderGallery() {
-      const items = state.gallery.slice().sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || a.order - b.order);
+      const items = state.gallery.slice();
       return `<div class="pb-stack">
-        <div class="pb-subhead"><strong>إدارة المعرض</strong><div class="pb-inline">
+        <div class="pb-subhead"><strong>إدارة المعرض وترتيب الصور</strong><div class="pb-inline"><button type="button" class="btn btn-outline btn-sm" data-pb-import-gallery>إضافة كل صور المشروع</button>
           <label class="btn btn-outline btn-sm" for="pb_gallery_input">رفع صور</label>
           <input type="file" id="pb_gallery_input" accept="image/*" multiple class="file-input" style="display:none">
           <select class="input" data-pb="gallery_layout">${[['coverflow','عرض ثلاثي متحرك'],['grid','شبكة'],['editorial','عرض تحريري'],['mosaic','فسيفساء']].map(([v,l]) => `<option value="${v}" ${state.settings.gallery_layout===v?'selected':''}>${l}</option>`).join('')}</select>
         </div></div>
+        <p class="muted" style="font-size:12px;margin:0">رتّب بالسحب أو بالأسهم ↑ ↓. هذا هو الترتيب الذي يظهر في معرض صفحة التفاصيل، والصورة الأولى في صفحة التفاصيل لا تتكرر داخل المعرض.</p>
         <div class="pb-rows" data-pb-gallery>${items.map((it, i) => {
           const actual = state.gallery.indexOf(it);
           return `<div class="pb-row pb-card" draggable="true" data-pb-gal="${actual}">
             <span class="pb-drag">⋮⋮</span>
-            <img class="pb-thumb" src="${esc(it.url)}" alt="">
+            <div class="pb-gallery-thumb-wrap"><img class="pb-thumb" src="${esc(it.url)}" alt=""><span class="pb-gallery-pos">${i+1}</span>${state.settings.detail_hero_image===it.url?'<span class="pb-gallery-badge">أول الصفحة</span>':''}${state.settings.mockup_image===it.url?'<span class="pb-gallery-badge mockup">الموكاب</span>':''}</div>
             <div class="pb-card-grid">
               ${LANG.map(l => `<div><label class="pb-lbl">${l === 'ar' ? 'التعليق بالعربية' : l === 'en' ? 'التعليق بالإنجليزية' : 'التعليق بالفرنسية'}</label><input class="input" data-gal-cap="${actual}" data-lang="${l}" dir="${l==='ar'?'rtl':'ltr'}" value="${esc(it.caption[l] || '')}"></div>`).join('')}
             </div>
             <div class="pb-inline">
-              <button type="button" class="btn ${it.is_main ? 'btn-primary' : 'btn-outline'} btn-sm" data-pb-main="${actual}">${it.is_main ? '★ الصورة الرئيسية' : 'تعيين كرئيسية'}</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pb-gal-move="${actual}" data-dir="-1" ${i===0?'disabled':''} aria-label="نقل الصورة لأعلى">↑</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pb-gal-move="${actual}" data-dir="1" ${i===items.length-1?'disabled':''} aria-label="نقل الصورة لأسفل">↓</button>
+              <button type="button" class="btn ${state.settings.detail_hero_image===it.url ? 'btn-primary' : 'btn-outline'} btn-sm" data-pb-main="${actual}">${state.settings.detail_hero_image===it.url ? '★ أول صفحة التفاصيل' : 'تعيين كأول الصفحة'}</button>
+              <button type="button" class="btn ${state.settings.mockup_image===it.url ? 'btn-primary' : 'btn-outline'} btn-sm" data-pb-mockup-main="${actual}">${state.settings.mockup_image===it.url ? '★ صورة الموكاب' : 'تعيين للموكاب'}</button>
               <button type="button" class="btn btn-danger btn-sm" data-pb-gal-del="${actual}" aria-label="إزالة الصورة" title="إزالة الصورة">✕</button>
             </div>
           </div>`;
@@ -252,6 +280,12 @@
         const k = el.dataset.pb;
         state.settings[k] = el.type === 'checkbox' ? el.checked : el.value;
         if (k === 'gallery_layout') state.settings.gallery_layout = el.value;
+        render(); notify();
+      }));
+      root.querySelectorAll('[data-pb-image-choice]').forEach(btn => btn.addEventListener('click', () => {
+        const key = btn.dataset.pbImageChoice;
+        state.settings[key] = btn.dataset.url || '';
+        if (key === 'detail_hero_image') state.gallery.forEach(x => { x.is_main = !!btn.dataset.url && x.url === btn.dataset.url; });
         render(); notify();
       }));
       root.querySelectorAll('[data-pb-link]').forEach(el => el.addEventListener('input', () => { state[el.dataset.pbLink] = el.value.trim(); notify(); }));
@@ -393,8 +427,28 @@
       root.querySelectorAll('[data-gal-cap]').forEach(el => el.addEventListener('input', () => {
         const it = state.gallery[Number(el.dataset.galCap)]; if (it) { it.caption[el.dataset.lang] = el.value; notify(); }
       }));
+      const importGallery = root.querySelector('[data-pb-import-gallery]');
+      if (importGallery) importGallery.addEventListener('click', () => {
+        const seen = new Set(state.gallery.map(x => x.url));
+        imagePool().forEach(u => { if (!seen.has(u)) { seen.add(u); state.gallery.push(normGalleryItem({ url:u, caption:{ar:'',en:'',fr:''}, is_main:false, order:state.gallery.length })); } });
+        render(); notify();
+      });
+      root.querySelectorAll('[data-pb-gal-move]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.pbGalMove), dir = Number(btn.dataset.dir), target = idx + dir;
+        if (target < 0 || target >= state.gallery.length) return;
+        const [item] = state.gallery.splice(idx, 1); state.gallery.splice(target, 0, item);
+        state.gallery.forEach((x,i)=>{ x.order=i; }); render(); notify();
+      }));
       root.querySelectorAll('[data-pb-main]').forEach(btn => btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.pbMain); state.gallery.forEach((x, i) => { x.is_main = i === idx; }); render(); notify();
+        const idx = Number(btn.dataset.pbMain); const url = state.gallery[idx]?.url || '';
+        state.settings.detail_hero_image = state.settings.detail_hero_image === url ? '' : url;
+        state.gallery.forEach(x => { x.is_main = !!state.settings.detail_hero_image && x.url === state.settings.detail_hero_image; });
+        render(); notify();
+      }));
+      root.querySelectorAll('[data-pb-mockup-main]').forEach(btn => btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.pbMockupMain); const url = state.gallery[idx]?.url || '';
+        state.settings.mockup_image = state.settings.mockup_image === url ? '' : url;
+        render(); notify();
       }));
       root.querySelectorAll('[data-pb-gal-del]').forEach(btn => btn.addEventListener('click', async () => {
         if (!(await confirmDelete('إزالة صورة المعرض هذه؟'))) return;
@@ -416,7 +470,7 @@
     }
 
     function sortedGallery() {
-      return state.gallery.slice().sort((a, b) => (b.is_main ? 1 : 0) - (a.is_main ? 1 : 0) || a.order - b.order);
+      return state.gallery.slice();
     }
 
     function collect() {
@@ -449,7 +503,7 @@
     }
 
     render();
-    return { collect, getState: () => state };
+    return { collect, getState: () => state, refreshImages: () => render() };
   }
 
   window.Red1Builder = { mount };

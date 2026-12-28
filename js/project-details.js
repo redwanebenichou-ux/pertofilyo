@@ -120,7 +120,9 @@
     const pool = heroImages(p, items);
     const mainItem = (Array.isArray(p.gallery_items) ? p.gallery_items : [])
       .find(x => x && x.is_main && isImg(clean(x.url || x.image)));
+    const chosenHero = clean((p.mockup_settings || {}).detail_hero_image);
     const preferred = unique([
+      chosenHero,
       mainItem ? clean(mainItem.url || mainItem.image) : '',
       ...(Array.isArray(p.cover_images) ? p.cover_images : []),
       p.image, p.image_url, p.cover_image
@@ -182,17 +184,38 @@
     };
     const items = [];
 
-    // 1) Explicit multi-device scenes from mockup_settings.scenes
-    s.scenes.forEach(sc => add(sc));
-
-    // 2) Per-project showcase_screens (existing admin repeater)
-    if (!items.length && Array.isArray(p.showcase_screens)) p.showcase_screens.forEach(it => add(it));
-
-    // 3) Gallery manager items (main image first, then order)
-    if (!items.length && Array.isArray(p.gallery_items) && p.gallery_items.length) {
-      [...p.gallery_items]
-        .sort((a, b) => (b && b.is_main ? 1 : 0) - (a && a.is_main ? 1 : 0) || Number(a?.order || 0) - Number(b?.order || 0))
-        .forEach(it => add(it));
+    // Gallery manager order is authoritative when present: the admin's
+    // up/down/drag order is exactly the detail-gallery order. Showcase
+    // metadata for the same URL is merged in, and showcase-only images
+    // are appended after the ordered gallery instead of replacing it.
+    const orderedGallery = (Array.isArray(p.gallery_items) ? [...p.gallery_items] : [])
+      .filter(it => it && isImg(clean(it.url || it.image)))
+      .sort((a, b) => Number(a?.order || 0) - Number(b?.order || 0));
+    if (orderedGallery.length) {
+      const metaByUrl = new Map();
+      const collectMeta = (raw) => {
+        if (!raw || typeof raw !== 'object') return;
+        const url = normUrl(raw.url || raw.image || raw.src || '');
+        if (url && !metaByUrl.has(url)) metaByUrl.set(url, raw);
+      };
+      s.scenes.forEach(collectMeta);
+      (Array.isArray(p.showcase_screens) ? p.showcase_screens : []).forEach(collectMeta);
+      orderedGallery.forEach(it => {
+        const url = clean(it.url || it.image);
+        add({ ...(metaByUrl.get(url) || {}), ...it, url });
+      });
+      s.scenes.forEach(sc => add(sc));
+      (Array.isArray(p.showcase_screens) ? p.showcase_screens : []).forEach(it => add(it));
+      // Dedupe by URL while preserving the admin gallery order.
+      const firstSeen = [];
+      const seenFirst = new Set();
+      items.forEach(it => { if (!seenFirst.has(it.url)) { seenFirst.add(it.url); firstSeen.push(it); } });
+      items.length = 0; items.push(...firstSeen);
+    } else {
+      // 1) Explicit multi-device scenes from mockup_settings.scenes
+      s.scenes.forEach(sc => add(sc));
+      // 2) Per-project showcase_screens (existing admin repeater)
+      if (!items.length && Array.isArray(p.showcase_screens)) p.showcase_screens.forEach(it => add(it));
     }
 
     if (items.length) return items;
