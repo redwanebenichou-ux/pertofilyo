@@ -168,68 +168,15 @@
   }
 
   function drawHeader(ctx, data, logo, rtl, compact) {
-    const startX = rtl ? PAGE_W - MARGIN : MARGIN;
-    const align = rtl ? 'right' : 'left';
     ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textBaseline = 'alphabetic';
-
-    if (!compact) {
-      ctx.fillStyle = '#100d0b';
-      ctx.fillRect(0, 0, PAGE_W, 18);
-      ctx.fillStyle = RED;
-      ctx.fillRect(0, 18, PAGE_W, 7);
-    }
-
-    const logoSize = compact ? 64 : 92;
-    const logoX = rtl ? PAGE_W - MARGIN - logoSize : MARGIN;
-    const logoY = compact ? 54 : 72;
-    drawLogo(ctx, logo, logoX, logoY, logoSize);
-
-    const brandX = rtl ? PAGE_W - MARGIN - logoSize - 24 : MARGIN + logoSize + 24;
-    ctx.textAlign = align;
+    ctx.textAlign = rtl ? 'right' : 'left';
     ctx.fillStyle = INK;
-    ctx.font = `800 ${compact ? 34 : 44}px "Playpen Sans Arabic", Arial, sans-serif`;
-    ctx.fillText(data.brand || 'Red1 Studio', brandX, logoY + (compact ? 38 : 48));
-    ctx.fillStyle = MUTED;
-    ctx.font = `500 ${compact ? 20 : 23}px "Playpen Sans Arabic", Arial, sans-serif`;
-    const sub = [data.tagline, data.contact].filter(Boolean).join('  ·  ');
-    if (sub) {
-      const lines = wrapLines(ctx, sub, 560, 2);
-      lines.forEach((line, i) => ctx.fillText(line, brandX, logoY + (compact ? 68 : 82) + i * 28));
-    }
-
-    const titleX = rtl ? MARGIN : PAGE_W - MARGIN;
-    ctx.textAlign = rtl ? 'left' : 'right';
-    ctx.fillStyle = INK;
-    ctx.font = `800 ${compact ? 38 : 54}px "Playpen Sans Arabic", Arial, sans-serif`;
-    ctx.fillText(data.labels.invoice, titleX, logoY + (compact ? 42 : 54));
-    if (data.invoiceNumber) {
-      ctx.direction = 'ltr';
-      ctx.fillStyle = RED;
-      ctx.font = '800 27px "Playpen Sans Arabic", Arial, sans-serif';
-      ctx.fillText(`#${data.invoiceNumber}`, titleX, logoY + (compact ? 76 : 94));
-      ctx.direction = rtl ? 'rtl' : 'ltr';
-    }
-    if (data.statusLabel && !compact) {
-      ctx.font = '700 21px "Playpen Sans Arabic", Arial, sans-serif';
-      const w = Math.max(150, ctx.measureText(data.statusLabel).width + 44);
-      const x = rtl ? MARGIN : PAGE_W - MARGIN - w;
-      const y = logoY + 112;
-      roundedRect(ctx, x, y, w, 42, 21);
-      ctx.fillStyle = data.remaining <= 0 && data.total > 0 ? '#e6f4ea' : '#fff1f3';
-      ctx.fill();
-      ctx.fillStyle = data.remaining <= 0 && data.total > 0 ? '#137333' : RED;
-      ctx.textAlign = 'center';
-      ctx.fillText(data.statusLabel, x + w / 2, y + 29);
-    }
-
-    const ruleY = compact ? 150 : 258;
-    ctx.strokeStyle = LINE;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(MARGIN, ruleY);
-    ctx.lineTo(PAGE_W - MARGIN, ruleY);
-    ctx.stroke();
+    ctx.font = `800 ${compact ? 36 : 48}px "Playpen Sans Arabic", Arial, sans-serif`;
+    ctx.fillText(data.labels.invoice, rtl ? PAGE_W - MARGIN : MARGIN, compact ? 110 : 140);
+    const ruleY = compact ? 140 : 176;
+    ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(MARGIN, ruleY); ctx.lineTo(PAGE_W - MARGIN, ruleY); ctx.stroke();
     ctx.fillStyle = RED;
     ctx.fillRect(rtl ? PAGE_W - MARGIN - 150 : MARGIN, ruleY - 2, 150, 5);
     return ruleY + 42;
@@ -316,7 +263,7 @@
     ctx.fillText(data.labels.thanks, rtl ? PAGE_W - MARGIN : MARGIN, PAGE_H - 52);
     ctx.direction = 'ltr';
     ctx.textAlign = rtl ? 'left' : 'right';
-    ctx.fillText(`${data.brand || 'Red1 Studio'}  ·  ${pageNumber}/${pageCount}`, rtl ? MARGIN : PAGE_W - MARGIN, PAGE_H - 52);
+    ctx.fillText(`${pageNumber}/${pageCount}`, rtl ? MARGIN : PAGE_W - MARGIN, PAGE_H - 52);
   }
 
   async function renderPages(raw) {
@@ -342,10 +289,10 @@
       paymentLink: text(raw.paymentLink),
       money: typeof raw.money === 'function' ? raw.money : (v) => `${num(v).toLocaleString()} ${raw.currency || 'DZD'}`,
       labels: Object.assign({
-        invoice: 'فاتورة', client: 'العميل', project: 'المشروع', issued: 'تاريخ الإصدار',
+        invoice: 'أتعاب المطور', client: 'العميل', project: 'المشروع', issued: 'تاريخ الإصدار',
         due: 'تاريخ الاستحقاق', item: 'البند', qty: 'الكمية', price: 'السعر', total: 'الإجمالي',
         paid: 'المدفوع', remaining: 'المتبقي', stamp: 'فاتورة معتمدة',
-        thanks: 'شكرًا لثقتكم بـ Red1 Studio.'
+        thanks: ''
       }, raw.labels || {})
     };
     const rtl = data.lang === 'ar';
@@ -364,7 +311,6 @@
     let page = makePage();
     pages.push(page);
     let y = drawHeader(page.ctx, data, logo, rtl, false);
-    y = drawMeta(page.ctx, data, rtl, y);
     y = drawTableHeader(page.ctx, data, rtl, y + 8);
     const cols = columns(rtl);
 
@@ -410,7 +356,7 @@
       y += rowH;
     });
 
-    const extraText = [data.notes, data.paymentLink].filter(Boolean).join('\n');
+    const extraText = '';
     const totalsH = 218;
     const notesH = extraText ? 112 : 0;
     if (y + 34 + totalsH + notesH > PAGE_H - 130) {
@@ -467,8 +413,6 @@
       ctx.fillText(value, rtl ? boxX + 28 : boxX + boxW - 28, ry);
     });
 
-    const stampCx = rtl ? PAGE_W - MARGIN - 190 : MARGIN + 190;
-    drawStamp(ctx, stampCx, y + 104, data, rtl);
 
     pages.forEach((p, i) => drawFooter(p.ctx, data, rtl, i + 1, pages.length));
     return pages.map((p) => p.canvas);
@@ -540,7 +484,7 @@
   }
 
   async function downloadBlob(blob, invoiceNumber) {
-    const filename = `Red1-Studio-${safeFilename(invoiceNumber)}.pdf`;
+    const filename = 'developer-fees.pdf';
     // Phones: the share sheet is the reliable save path (Files, Drive,
     // WhatsApp...). iOS Safari largely ignores a[download] for blob PDFs,
     // and some Android/in-app browsers drop the download if the blob URL

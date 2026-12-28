@@ -26,7 +26,7 @@
       stages:'مراحل المشروع', noStages:'لم تُضف مراحل بعد.', latestUpdate:'آخر تحديث', noUpdate:'لا توجد تحديثات بعد.',
       invoices:'الفواتير', noInvoices:'لا توجد فواتير بعد.', total:'الإجمالي', paid:'المدفوع', remaining:'المتبقي',
       paymentStatus:'حالة الدفع', invoice:'فاتورة', issued:'تاريخ الإصدار', due:'تاريخ الاستحقاق',
-      viewPdf:'تحميل الفاتورة PDF', downloading:'جارٍ تجهيز الفاتورة…', invoiceDetails:'عرض تفاصيل الفاتورة', paymentMethods:'وسائل الدفع', payCcp:'الدفع عبر CCP', payBaridi:'تحويل عبر تطبيق بريدي موب', payCash:'دفع نقدًا فقط في ولاية تلمسان والولايات المجاورة', payEdahabia:'الدفع عبر البطاقة الذهبية', comingSoon:'متاح قريبًا', receiptNote:'بعد إتمام الدفع، يرجى إرسال وصل الدفع عبر واتساب لتأكيد استلامه وتحديث حالة فاتورتك.', accountHolder:'صاحب الحساب', address:'العنوان', copy:'نسخ', copied:'تم النسخ ✓', close:'إغلاق', downloadReady:'تحميل PDF', preparingPdf:'جارٍ تجهيز ملف PDF…', client:'العميل', projectLabel:'المشروع', stamp:'فاتورة معتمدة', thanks:'شكرًا لثقتكم بـ Red1 Studio.', item:'البند', qty:'الكمية', price:'السعر',
+      viewPdf:'تحميل الفاتورة PDF', downloading:'جارٍ تجهيز الفاتورة…', invoiceDetails:'عرض تفاصيل الأتعاب', feesTitle:'أتعاب المطور', paymentMethods:'وسائل الدفع', payCcp:'الدفع عبر CCP', payBaridi:'تحويل عبر تطبيق بريدي موب', payCash:'دفع نقدًا فقط في ولاية تلمسان والولايات المجاورة', payEdahabia:'الدفع عبر البطاقة الذهبية', comingSoon:'متاح قريبًا', receiptNote:'بعد إتمام الدفع، يرجى إرسال وصل الدفع عبر واتساب لتأكيد استلامه وتحديث حالة فاتورتك.', accountHolder:'صاحب الحساب', address:'العنوان', copy:'نسخ', copied:'تم النسخ ✓', close:'إغلاق', downloadReady:'تحميل PDF', preparingPdf:'جارٍ تجهيز ملف PDF…', client:'العميل', projectLabel:'المشروع', stamp:'فاتورة معتمدة', thanks:'شكرًا لثقتكم بـ Red1 Studio.', item:'البند', qty:'الكمية', price:'السعر',
       stageDone:'مكتملة', stageCurrent:'قيد التنفيذ', stagePending:'لم تبدأ',
       statuses:{inquiry:'استفسار',quoted:'تم تقديم عرض',deposit_paid:'تم الدفع الأولي',in_progress:'قيد التنفيذ',delivered:'تم التسليم',completed:'مكتمل',on_hold:'متوقف مؤقتًا',cancelled:'ملغي'},
       payStatuses:{paid:'مدفوعة',partially_paid:'مدفوعة جزئيًا',overdue:'متأخرة',unpaid:'غير مدفوعة',sent:'غير مدفوعة',no_invoices:'لا توجد فواتير'}
@@ -41,7 +41,7 @@
       stages:'Étapes du projet', noStages:'Aucune étape pour le moment.', latestUpdate:'Dernière mise à jour', noUpdate:'Aucune mise à jour pour le moment.',
       invoices:'Factures', noInvoices:'Aucune facture pour le moment.', total:'Total', paid:'Payé', remaining:'Reste à payer',
       paymentStatus:'Statut du paiement', invoice:'Facture', issued:'Date d’émission', due:'Date d’échéance',
-      viewPdf:'Télécharger la facture PDF', downloading:'Préparation de la facture…', invoiceDetails:'Voir les détails', paymentMethods:'Moyens de paiement', payCcp:'Paiement par CCP', payBaridi:'Virement via BaridiMob', payCash:'Espèces uniquement à Tlemcen et wilayas voisines', payEdahabia:'Paiement par carte Edahabia', comingSoon:'Bientôt disponible', receiptNote:'Après le paiement, veuillez envoyer le reçu de paiement sur WhatsApp pour confirmer sa réception et mettre à jour votre facture.', accountHolder:'Titulaire du compte', address:'Adresse', copy:'Copier', copied:'Copié ✓', close:'Fermer', downloadReady:'Télécharger le PDF', preparingPdf:'Préparation du PDF…', client:'Client', projectLabel:'Projet', stamp:'Facture approuvée', thanks:'Merci de votre confiance en Red1 Studio.', item:'Article', qty:'Qté', price:'Prix',
+      viewPdf:'Télécharger la facture PDF', downloading:'Préparation de la facture…', invoiceDetails:'Voir les honoraires', feesTitle:'Honoraires du développeur', paymentMethods:'Moyens de paiement', payCcp:'Paiement par CCP', payBaridi:'Virement via BaridiMob', payCash:'Espèces uniquement à Tlemcen et wilayas voisines', payEdahabia:'Paiement par carte Edahabia', comingSoon:'Bientôt disponible', receiptNote:'Après le paiement, veuillez envoyer le reçu de paiement sur WhatsApp pour confirmer sa réception et mettre à jour votre facture.', accountHolder:'Titulaire du compte', address:'Adresse', copy:'Copier', copied:'Copié ✓', close:'Fermer', downloadReady:'Télécharger le PDF', preparingPdf:'Préparation du PDF…', client:'Client', projectLabel:'Projet', stamp:'Facture approuvée', thanks:'Merci de votre confiance en Red1 Studio.', item:'Article', qty:'Qté', price:'Prix',
       stageDone:'Terminée', stageCurrent:'En cours', stagePending:'Pas encore commencée',
       statuses:{inquiry:'Demande',quoted:'Devis envoyé',deposit_paid:'Acompte reçu',in_progress:'En cours',delivered:'Livré',completed:'Terminé',on_hold:'En pause',cancelled:'Annulé'},
       payStatuses:{paid:'Payée',partially_paid:'Partiellement payée',overdue:'En retard',unpaid:'Non payée',sent:'Non payée',no_invoices:'Aucune facture'}
@@ -56,7 +56,7 @@
       stages:'Project stages', noStages:'No stages yet.', latestUpdate:'Latest update', noUpdate:'No updates yet.',
       invoices:'Invoices', noInvoices:'No invoices yet.', total:'Total', paid:'Paid', remaining:'Remaining',
       paymentStatus:'Payment status', invoice:'Invoice', issued:'Issue date', due:'Due date',
-      viewPdf:'Download invoice PDF', downloading:'Preparing invoice…', invoiceDetails:'View invoice details', paymentMethods:'Payment methods', payCcp:'Pay via CCP', payBaridi:'Transfer via BaridiMob app', payCash:'Cash only in Tlemcen and neighboring wilayas', payEdahabia:'Pay with Edahabia card', comingSoon:'Coming soon', receiptNote:'After paying, please send the payment receipt on WhatsApp so we can confirm it and update your invoice status.', accountHolder:'Account holder', address:'Address', copy:'Copy', copied:'Copied ✓', close:'Close', downloadReady:'Download PDF', preparingPdf:'Preparing PDF…', client:'Client', projectLabel:'Project', stamp:'Approved invoice', thanks:'Thank you for trusting Red1 Studio.', item:'Item', qty:'Qty', price:'Price',
+      viewPdf:'Download invoice PDF', downloading:'Preparing invoice…', invoiceDetails:'View fee details', feesTitle:'Developer fees', paymentMethods:'Payment methods', payCcp:'Pay via CCP', payBaridi:'Transfer via BaridiMob app', payCash:'Cash only in Tlemcen and neighboring wilayas', payEdahabia:'Pay with Edahabia card', comingSoon:'Coming soon', receiptNote:'After paying, please send the payment receipt on WhatsApp so we can confirm it and update your invoice status.', accountHolder:'Account holder', address:'Address', copy:'Copy', copied:'Copied ✓', close:'Close', downloadReady:'Download PDF', preparingPdf:'Preparing PDF…', client:'Client', projectLabel:'Project', stamp:'Approved invoice', thanks:'Thank you for trusting Red1 Studio.', item:'Item', qty:'Qty', price:'Price',
       stageDone:'Completed', stageCurrent:'In progress', stagePending:'Not started',
       statuses:{inquiry:'Inquiry',quoted:'Quote sent',deposit_paid:'Deposit paid',in_progress:'In progress',delivered:'Delivered',completed:'Completed',on_hold:'On hold',cancelled:'Cancelled'},
       payStatuses:{paid:'Paid',partially_paid:'Partially paid',overdue:'Overdue',unpaid:'Unpaid',sent:'Unpaid',no_invoices:'No invoices'}
@@ -391,7 +391,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
       total, paid, remaining, currency: invoice.currency || 'DZD',
       money: (value, currency) => fmtMoney(value, currency, LANG),
       labels: {
-        invoice:s.invoice, client:s.client, project:s.projectLabel, issued:s.issued, due:s.due,
+        invoice:s.feesTitle, client:s.client, project:s.projectLabel, issued:s.issued, due:s.due,
         item:s.item, qty:s.qty, price:s.price, total:s.total, paid:s.paid,
         remaining:s.remaining, stamp:s.stamp, thanks:s.thanks
       }
@@ -416,16 +416,9 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
       <div class="portal-invoice-backdrop" data-close-invoice></div>
       <section class="portal-invoice-sheet" role="dialog" aria-modal="true" aria-label="${esc(s.invoiceDetails)}">
         <header>
-          <div><p class="portal-eyebrow">${esc(s.invoice)}</p><h2><bdi>${esc(pick(invoice.number, LANG) || s.invoice)}</bdi></h2></div>
+          <div><h2>${esc(s.feesTitle)}</h2></div>
           <button type="button" class="portal-invoice-close" data-close-invoice aria-label="${esc(s.close)}">×</button>
         </header>
-        <dl class="portal-invoice-meta">
-          ${(pick(invoice.client_name, LANG) || pick(project.client_name, LANG)) ? `<div><dt>${esc(s.client)}</dt><dd>${esc(pick(invoice.client_name, LANG) || pick(project.client_name, LANG))}</dd></div>` : ''}
-          ${pick(project.title, LANG) ? `<div><dt>${esc(s.projectLabel)}</dt><dd>${esc(pick(project.title, LANG))}</dd></div>` : ''}
-          ${fmtDate(invoice.issued_at, LANG) ? `<div><dt>${esc(s.issued)}</dt><dd>${esc(fmtDate(invoice.issued_at, LANG))}</dd></div>` : ''}
-          ${fmtDate(invoice.due_at, LANG) ? `<div><dt>${esc(s.due)}</dt><dd>${esc(fmtDate(invoice.due_at, LANG))}</dd></div>` : ''}
-          <div><dt>${esc(s.paymentStatus)}</dt><dd>${statusPill(invoiceStatus(invoice), LANG)}</dd></div>
-        </dl>
         <div class="portal-invoice-table-wrap"><table class="portal-invoice-table">
           <thead><tr><th>${esc(s.item)}</th><th>${esc(s.qty)}</th><th>${esc(s.price)}</th><th>${esc(s.total)}</th></tr></thead>
           <tbody>${rows}</tbody>
