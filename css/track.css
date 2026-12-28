@@ -299,3 +299,5 @@ body.portal-modal-open{overflow:hidden}
 .portal-pay-cash svg{width:76px;height:52px}
 @media(max-width:430px){.portal-pay-logo{width:60px;height:44px}.portal-pay-cash svg{width:60px;height:44px}}
 .portal-pay-note{margin:14px 2px 0;padding:12px 14px;border:1px dashed rgba(209,0,31,.55);border-radius:14px;background:rgba(209,0,31,.08);font-weight:700;line-height:1.8}
+.portal-client-name{margin:4px 0 8px;color:var(--portal-muted);font-size:16px}
+.portal-client-name strong{color:var(--portal-text)}

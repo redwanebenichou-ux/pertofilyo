@@ -156,6 +156,8 @@
     const stageLabel = { done:s.stageDone, in_progress:s.stageCurrent, pending:s.stagePending };
     const deadline = fmtDate(project.deadline, lang);
     const projectLogo = realUrl(project.logo, { image: true });
+    const clientName = pick(project.client_name, lang);
+    const companyName = pick(project.company, lang);
     const statusText = s.statuses[project.status] || pick(project.status, lang) || s.statuses.in_progress;
     const facts = [
       `<div><dt>${esc(s.status)}</dt><dd>${esc(statusText)}</dd></div>`,
@@ -241,6 +243,7 @@
             <div>
             <div class="portal-title-row" style="margin-bottom:12px"><span class="portal-icon project" aria-hidden="true">${ICONS.project}</span><p class="portal-eyebrow" style="margin:0">${esc(s.project)}</p></div>
             <h1 id="portalProjectTitle">${esc(title)}</h1>
+            ${clientName ? `<p class="portal-client-name">${esc(s.client)}: <strong>${esc(clientName)}</strong>${companyName ? ` — ${esc(companyName)}` : ''}</p>` : ''}
             ${description ? `<p class="portal-description">${esc(description)}</p>` : ''}
             </div>
           </div>
@@ -370,7 +373,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
     return {
       lang: LANG, brand: 'Red1 Studio', tagline: pick(SETTINGS.tagline, LANG), contact,
       logoUrl: logo, invoiceNumber: pick(invoice.number, LANG),
-      clientName: pick(invoice.client_name, LANG), projectTitle: pick(project.title, LANG),
+      clientName: pick(invoice.client_name, LANG) || pick(project.client_name, LANG), projectTitle: pick(project.title, LANG),
       issued: fmtDate(invoice.issued_at, LANG), due: fmtDate(invoice.due_at, LANG),
       statusLabel: s.payStatuses[invoiceStatus(invoice)] || '',
       items: arr(invoice.items).map((item) => ({
@@ -410,7 +413,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
           <button type="button" class="portal-invoice-close" data-close-invoice aria-label="${esc(s.close)}">×</button>
         </header>
         <dl class="portal-invoice-meta">
-          ${pick(invoice.client_name, LANG) ? `<div><dt>${esc(s.client)}</dt><dd>${esc(pick(invoice.client_name, LANG))}</dd></div>` : ''}
+          ${(pick(invoice.client_name, LANG) || pick(project.client_name, LANG)) ? `<div><dt>${esc(s.client)}</dt><dd>${esc(pick(invoice.client_name, LANG) || pick(project.client_name, LANG))}</dd></div>` : ''}
           ${pick(project.title, LANG) ? `<div><dt>${esc(s.projectLabel)}</dt><dd>${esc(pick(project.title, LANG))}</dd></div>` : ''}
           ${fmtDate(invoice.issued_at, LANG) ? `<div><dt>${esc(s.issued)}</dt><dd>${esc(fmtDate(invoice.issued_at, LANG))}</dd></div>` : ''}
           ${fmtDate(invoice.due_at, LANG) ? `<div><dt>${esc(s.due)}</dt><dd>${esc(fmtDate(invoice.due_at, LANG))}</dd></div>` : ''}
@@ -515,7 +518,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
           .reduce((sum, x) => sum + num(x.amount), 0);
         const total = Math.max(num(i.total_amount ?? i.amount), 0);
         const invoice = {
-          id:i.id, number:i.number, client_name:i.client_name || '', items:arr(i.items),
+          id:i.id, number:i.number, client_name:i.client_name || p.client_name || '', items:arr(i.items),
           total_amount:total, paid_amount:Math.min(Math.max(paid, 0), total),
           remaining:Math.max(total - Math.max(paid, 0), 0), currency,
           issued_at:i.issued_at, due_at:i.due_at, created_at:i.created_at
@@ -531,7 +534,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
       pin_required:false,
       project:{
         title:p.title, short_description:p.short_description, status:p.status,
-        progress_percent:p.progress_percent, deadline:p.deadline, currency:p.currency || 'DZD', logo:p.logo || ''
+        progress_percent:p.progress_percent, deadline:p.deadline, currency:p.currency || 'DZD', logo:p.logo || '', client_name:p.client_name || '', company:p.company || ''
       },
       stages: arr(p.milestones).length ? p.milestones : arr(p.timeline),
       latest_update: latest ? {
