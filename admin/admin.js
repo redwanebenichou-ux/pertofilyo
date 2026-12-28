@@ -188,7 +188,7 @@
     },
   };
   const VIEW_TITLES = {
-    ar: { dashboard:['الرئيسية','كل عملك اليومي في مكان واحد.'], settings:['الإعدادات','الملف الشخصي والهوية وروابط التواصل والنبذة التعريفية.'], projects:['المشاريع','أنشئ وأدر مشاريعك وعملاءك وروابط المتابعة.'], designs:['التصاميم','أدر لقطات التصميم المعروضة في صفحة التصاميم.'], services:['الخدمات','أدر الخدمات التي تقدمها.'], technologies:['التقنيات','أدر أدواتك وتقنياتك.'], experience:['الخبرة','أدر محطات مسيرتك المهنية.'], messages:['الرسائل','الرسائل المرسلة من نموذج التواصل.'], content:['محتوى الصفحات','حرّر نصوص الواجهة والاستوديو وصفحة «من أنا».'], media:['مكتبة الوسائط','أدر الصور والملفات المرفوعة.'], finance:['المالية','المدخول والفواتير والمدفوعات ورسائل العملاء والتسليم.'], workspace:['مساحة العميل','الاعتمادات والمهام والملاحظات والعروض والاجتماعات والأقساط والتسليم والدعم وروابط الوصول لكل مشروع.'] },
+    ar: { dashboard:['الرئيسية','كل عملك اليومي في مكان واحد.'], settings:['الإعدادات','الملف الشخصي والهوية وروابط التواصل والنبذة التعريفية.'], projects:['المشاريع','أنشئ وأدر مشاريعك وعملاءك وروابط المتابعة.'], designs:['التصاميم','أدر لقطات التصميم المعروضة في صفحة التصاميم.'], services:['الخدمات','أدر الخدمات التي تقدمها.'], technologies:['التقنيات','أدر أدواتك وتقنياتك.'], experience:['الخبرة','أدر محطات مسيرتك المهنية.'], messages:['الرسائل','الرسائل المرسلة من نموذج التواصل.'], content:['محتوى الصفحات','حرّر نصوص الواجهة والاستوديو وصفحة «من أنا».'], media:['مكتبة الوسائط','أدر الصور والملفات المرفوعة.'], finance:['المالية','المدخول والفواتير والمدفوعات ورسائل العملاء والتسليم.'] },
   };
   const PROPER_NOUNS = new Set(['Red1 Studio','GitHub','LinkedIn','Facebook','Instagram','WhatsApp','Figma','Behance','YouTube','Vimeo','PayPal','Wise','Supabase','JSON','PDF','MVP','SaaS','DZD','USD','EUR','GBP']);
   function tUI(text) {
@@ -1008,20 +1008,6 @@
         .forEach(inv => results.push({ kind: 'فاتورة', label: `${inv.number || ''} — ${inv.client_name || ''}`, view: 'finance', id: inv.id, type: 'invoice' }));
       state.services.filter(sv => has(pick(sv.title, 'ar'), pick(sv.title, 'en'))).slice(0, 3)
         .forEach(sv => results.push({ kind: 'خدمة', label: pick(sv.title, 'ar') || pick(sv.title, 'en'), view: 'services', id: sv.id, type: 'service' }));
-      try {
-        if (state.cw && state.cw.loaded) {
-          [['approvals', 'اعتماد'], ['tasks', 'مهمة عميل'], ['changes', 'طلب تعديل'], ['quotes', 'عرض سعر'],
-           ['meetings', 'اجتماع'], ['support', 'تذكرة دعم'], ['feedback', 'ملاحظة عميل']]
-            .forEach(([cfgKey, kind]) => {
-              const cfg = CW_CONFIGS[cfgKey];
-              const tab = Object.keys(CW_TAB_CONFIGS).find(t => CW_TAB_CONFIGS[t].includes(cfgKey));
-              cwRowsOf(cfg.table)
-                .filter(r => has(cwTitle(cfg, r), cwBody(cfg, r), cwProjectName(r), cwClientName(r)))
-                .slice(0, 2)
-                .forEach(r => results.push({ kind, label: cwTitle(cfg, r), view: 'workspace', id: r.id, type: 'workspace', tab, projectId: r.project_id }));
-            });
-        }
-      } catch (e) { console.warn(e); }
       box.innerHTML = results.length
         ? results.map((r, i) => `<button type="button" role="option" data-gs="${i}"><span>${esc(r.label)}</span><span class="gs-kind">${esc(r.kind)}</span></button>`).join('')
         : '<div class="global-search-empty">لا توجد نتائج مطابقة.</div>';
@@ -1029,7 +1015,6 @@
       box.querySelectorAll('[data-gs]').forEach(btn => btn.addEventListener('click', () => {
         const r = results[Number(btn.dataset.gs)]; if (!r) return;
         hide(); input.value = '';
-        if (r.type === 'workspace') { openClientWorkspace(r.projectId || '', r.tab || 'overview'); return; }
         switchView(r.view);
         if (r.type === 'project') { const pr = projectById(r.id); if (pr) openProjectModal(pr); }
         if (r.type === 'message') { const m = state.messages.find(x => String(x.id) === String(r.id)); const ms = document.getElementById('msgSearch'); if (m && ms) { ms.value = m.subject || m.name || m.email || ''; ms.dispatchEvent(new Event('input', { bubbles: true })); } }
@@ -1059,13 +1044,12 @@
     if (name === 'content') loadSiteContent(state.currentContentKey);
     if (name === 'media') loadMedia();
     if (name === 'finance') loadFinance();
-    if (name === 'workspace') { renderClientWorkspace(); loadClientWorkspace(); }
     document.title = `(${state.messages.filter(m=>!m.is_read).length}) ${t[0]} — لوحة تحكم Red1 Studio`;
   }
 
   // ---------- Data loading ----------
   async function refreshAll() {
-    await Promise.all([loadSettings(), loadProjects(), loadServices(), loadTech(), loadExperience(), loadDesigns(), loadMessages(), loadFinance(), loadClientWorkspace()]);
+    await Promise.all([loadSettings(), loadProjects(), loadServices(), loadTech(), loadExperience(), loadDesigns(), loadMessages(), loadFinance()]);
     await maybeAutoSeed();
     renderDashboard();
   }
@@ -1123,17 +1107,8 @@
       if (needsReply.length) items.push(['💬', needsReply.length + ' رسالة من عميل تحتاج ردًا', 'finance']);
       if (awaitingDelivery.length) items.push(['📦', awaitingDelivery.length + ' مشروع مُسلّم بانتظار تأكيد العميل', 'finance']);
       if (unpublished.length) items.push(['🌐', unpublished.length + ' مشروع مكتمل غير منشور', 'projects']);
-      // مساحة العميل: تسليمات وقرارات وردود وإثباتات دفع وتذاكر دعم
-      try {
-        if (state.cw && state.cw.loaded) {
-          cwAttentionGroups(true).forEach(g => {
-            items.push([g.icon, g.count + ' ' + g.label, 'workspace', g.tab, g.status || '']);
-          });
-        }
-      } catch (e) { console.warn(e); }
       att.innerHTML = items.length ? items.map(([icon,label,view,tab,status]) => `<div class="attention-item"><span>${icon} ${esc(label)}</span><button type="button" class="btn btn-outline btn-sm" data-attention-view="${view}" data-attention-tab="${esc(tab || '')}" data-attention-status="${esc(status || '')}">${esc(tUI('Open'))}</button></div>`).join('') : `<p class="muted">✅ ${esc(tUI('Nothing urgent today.'))}</p>`;
       att.querySelectorAll('[data-attention-view]').forEach(b => b.addEventListener('click', () => {
-        if (b.dataset.attentionView === 'workspace') { state.cw.projectId = ''; openClientWorkspace('', b.dataset.attentionTab || 'overview', b.dataset.attentionStatus || ''); return; }
         switchView(b.dataset.attentionView);
         if (b.dataset.attentionView === 'finance') switchFinTab('tracking');
       }));
@@ -1208,7 +1183,7 @@
         ? `<div class="daily-row"><div class="daily-row-head"><strong>${esc(fmtMoney(totalOut, cur))}</strong><span class="muted">${esc(tUI('Remaining'))} · ${unpaidAll.length}</span></div></div>` + unpaid.map(inv => `<div class="daily-row">
             <div class="daily-row-head"><strong>${esc(inv.number || '')}</strong><span class="muted">${esc(inv.client_name || '')}</span><strong style="margin-inline-start:auto;">${esc(fmtMoney(invRemaining(inv), inv.currency || cur))}</strong></div>
             <div class="muted">${esc(projectTitle(projectById(inv.project_id)))}${inv.due_at ? ' · ' + esc(tUI('Due')) + ': ' + esc(fmtDateOnly(inv.due_at)) : ''}</div>
-            <div class="daily-controls"><button class="btn-icon" data-daily-pay="${esc(inv.id)}">${esc(tUI('Record payment'))}</button><button class="btn-icon" data-daily-print="${esc(inv.id)}">${esc(tUI('Print'))}</button></div>
+            <div class="daily-controls"><button class="btn-icon" data-daily-pay="${esc(inv.id)}">${esc(tUI('Record payment'))}</button><button class="btn-icon" data-daily-print="${esc(inv.id)}">تحميل PDF</button></div>
           </div>`).join('')
         : `<p class="muted">${esc(tUI('No unpaid invoices.'))}</p>`;
       df.querySelectorAll('[data-daily-pay]').forEach(b => b.addEventListener('click', () => openPaymentModal(null, b.dataset.dailyPay)));
@@ -1468,7 +1443,6 @@
       else if (a === 'invoice') { switchView('finance'); setTimeout(() => openInvoiceModal(null), 60); }
       else if (a === 'payment') { switchView('finance'); setTimeout(() => openPaymentModal(null), 60); }
       else if (a === 'messages') { switchView('messages'); }
-      else if (a === 'workspace') { openClientWorkspace(); }
       else if (a === 'whatsapp') { switchView('settings'); setTimeout(() => { const i = document.querySelector('[name="whatsapp"]'); if (i) { i.scrollIntoView({ behavior: 'smooth', block: 'center' }); i.focus(); } }, 80); }
     }));
     $$('[data-goto-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.gotoView)));
@@ -1508,9 +1482,6 @@
 
     // ---- Admin language ----
 
-    // ---- مساحة العميل ----
-    bindClientWorkspace();
-    $$('[data-open-workspace]').forEach(b => b.addEventListener('click', () => openClientWorkspace()));
 
     // ---- Finance ----
     $$('#financeTabs button').forEach(b=>b.addEventListener('click',()=>switchFinTab(b.dataset.finTab)));
@@ -1750,7 +1721,6 @@
       const actions = doneTab ? `
           <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
           <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
-          <button type="button" class="btn-icon" data-workspace-project="${esc(p.id)}">مساحة العميل</button>
           <button type="button" class="btn-icon${published ? '' : ' pc-publish'}" data-proj-publish="${esc(p.id)}">${esc(tUI(published ? 'Unpublish' : 'Publish to site'))}</button>
           <details class="pc-more">
             <summary aria-label="${esc(tUI('More'))}" title="${esc(tUI('More'))}">⋯</summary>
@@ -1762,7 +1732,6 @@
           </details>` : `
           <button type="button" class="btn-icon pc-edit" data-edit-project="${esc(p.id)}">${esc(tUI('Edit'))}</button>
           <button type="button" class="btn-icon" data-portal-project="${esc(p.id)}">${esc(tUI('Client link'))}</button>
-          <button type="button" class="btn-icon" data-workspace-project="${esc(p.id)}">مساحة العميل</button>
           <button type="button" class="btn-icon" data-invoice-project="${esc(p.id)}">${esc(tUI('Invoice'))}</button>
           <button type="button" class="btn-icon pc-finish" data-proj-finish="${esc(p.id)}">✓ ${esc(tUI('Finish project'))}</button>
           <details class="pc-more">
@@ -1811,9 +1780,6 @@
     grid.querySelectorAll('[data-portal-project]').forEach(b => b.addEventListener('click', () => {
       if (blockIfPreview('projects')) return;
       const p = findP(b.dataset.portalProject); if (p) openPortalModal(p);
-    }));
-    grid.querySelectorAll('[data-workspace-project]').forEach(b => b.addEventListener('click', () => {
-      openClientWorkspace(b.dataset.workspaceProject, 'overview');
     }));
     grid.querySelectorAll('[data-invoice-project]').forEach(b => b.addEventListener('click', () => {
       try {
@@ -2195,7 +2161,6 @@
           <div class="field"><label>نهاية الضمان</label><input class="input" id="p_warranty_end" type="date" value="${esc(String(p.warranty_end_at||'').slice(0,10))}"></div>
           <div class="field"><label>رابط دفع المشروع</label><input class="input" id="p_payment_link" dir="ltr" placeholder="https://…" value="${esc(p.payment_link||'')}"></div>
           <div class="field" style="display:flex;align-items:flex-end;"><label style="display:flex;align-items:center;gap:8px;margin:0 0 10px;"><input type="checkbox" id="p_support_enabled" ${p.support_enabled ? 'checked' : ''}> تفعيل الدعم الفني للعميل</label></div>
-          ${isEdit ? `<div class="field full"><button type="button" class="btn btn-primary btn-sm" id="p_open_workspace">فتح مساحة العميل لهذا المشروع (اعتمادات، مهام، أقساط، دعم…)</button></div>` : ''}
           <div class="field full"><label>مراحل المشروع التي يراها العميل</label><p class="muted" style="font-size:12px;margin:4px 0 8px">أضف المراحل وعدّل أسماءها وحالتها ورتّبها بالأسهم. عند وجود مراحل، تُحسب نسبة التقدم من المراحل المكتملة.</p>
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
               <select class="input" id="p_milestone_template" style="max-width:260px;">
@@ -2393,13 +2358,6 @@
       if (unpaid.length === 1) openPaymentModal(null, unpaid[0].id);
       else if (unpaid.length > 1) { closeModal(); switchView('finance'); switchFinTab('invoices'); }
       else showGlobalStatus('error', 'لا توجد فاتورة غير مدفوعة لهذا المشروع بعد. أنشئ فاتورة أولًا.');
-    });
-    const workspaceBtn = $('#p_open_workspace');
-    if (workspaceBtn) workspaceBtn.addEventListener('click', async () => {
-      if (modalAutoSaver) await modalAutoSaver.flushNow();
-      const curId = (modalAutoSaver && modalAutoSaver.id) || (project && project.id);
-      closeModal();
-      openClientWorkspace(curId || '', 'overview');
     });
     const portalCopy = $('#p_portal_copy');
     if (portalCopy) portalCopy.addEventListener('click', async () => { const inp = $('#p_portal_url'); try { await navigator.clipboard.writeText(inp ? inp.value : myPortalLink); portalCopy.textContent = 'تم النسخ!'; setTimeout(()=>portalCopy.textContent='نسخ الرابط',1400); } catch(e){ showGlobalStatus('error','فشل النسخ.'); } });
@@ -3798,7 +3756,7 @@
     const unpaidEl = document.getElementById('finUnpaid');
     if (unpaidEl) {
       const list = state.invoices.filter(i => invRemaining(i) > 0 && invDerivedStatus(i) !== 'cancelled').sort((a, b) => new Date(a.due_at || 8640000000000000) - new Date(b.due_at || 8640000000000000)).slice(0, 8);
-      unpaidEl.innerHTML = list.length ? list.map(inv => `<div class="row-check-line" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><strong>${esc(inv.number || '')}</strong><span>${esc(inv.client_name || '')}</span><span class="muted">${esc(projectTitle(projectById(inv.project_id)))}</span><span style="margin-inline-start:auto;">المتبقي: <strong>${esc(fmtMoney(invRemaining(inv), inv.currency || cur))}</strong></span><span class="muted">الاستحقاق: ${esc(fmtDateOnly(inv.due_at))}</span><button class="btn-icon" data-fin-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-fin-print="${esc(inv.id)}">طباعة</button></div>`).join('') : `<p class="muted">لا توجد فواتير مستحقة غير مدفوعة.</p>`;
+      unpaidEl.innerHTML = list.length ? list.map(inv => `<div class="row-check-line" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border);"><strong>${esc(inv.number || '')}</strong><span>${esc(inv.client_name || '')}</span><span class="muted">${esc(projectTitle(projectById(inv.project_id)))}</span><span style="margin-inline-start:auto;">المتبقي: <strong>${esc(fmtMoney(invRemaining(inv), inv.currency || cur))}</strong></span><span class="muted">الاستحقاق: ${esc(fmtDateOnly(inv.due_at))}</span><button class="btn-icon" data-fin-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-fin-print="${esc(inv.id)}">تحميل PDF</button></div>`).join('') : `<p class="muted">لا توجد فواتير مستحقة غير مدفوعة.</p>`;
       unpaidEl.querySelectorAll('[data-fin-pay]').forEach(b => b.addEventListener('click', () => openPaymentModal(null, b.dataset.finPay)));
       unpaidEl.querySelectorAll('[data-fin-print]').forEach(b => b.addEventListener('click', () => { const inv = state.invoices.find(x => String(x.id) === String(b.dataset.finPrint)); if (inv) printInvoice(inv); }));
     }
@@ -3831,7 +3789,7 @@
         <td><strong>${esc(fmtMoney(invRemaining(inv), inv.currency))}</strong></td>
         <td><span class="pill ${pillCls}">${esc(invStatusLabel(st))}</span></td>
         <td>${esc(fmtDateOnly(inv.due_at))}</td>
-        <td class="actions">${cwVal(inv, 'payment_link') && cwIsUrl(cwVal(inv, 'payment_link')) ? `<a class="btn-icon" href="${esc(cwVal(inv, 'payment_link'))}" target="_blank" rel="noopener">رابط الدفع</a>` : ''}<button class="btn-icon" data-inv-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-inv-print="${esc(inv.id)}">طباعة</button><button class="btn-icon" data-inv-edit="${esc(inv.id)}">تعديل</button><button class="btn-icon danger" data-inv-del="${esc(inv.id)}">حذف</button></td>
+        <td class="actions">${cwVal(inv, 'payment_link') && cwIsUrl(cwVal(inv, 'payment_link')) ? `<a class="btn-icon" href="${esc(cwVal(inv, 'payment_link'))}" target="_blank" rel="noopener">رابط الدفع</a>` : ''}<button class="btn-icon" data-inv-pay="${esc(inv.id)}">تسجيل دفعة</button><button class="btn-icon" data-inv-print="${esc(inv.id)}">تحميل PDF</button><button class="btn-icon" data-inv-edit="${esc(inv.id)}">تعديل</button><button class="btn-icon danger" data-inv-del="${esc(inv.id)}">حذف</button></td>
       </tr>`;
     }).join('');
     tb.querySelectorAll('[data-inv-pay]').forEach(b => b.addEventListener('click', () => openPaymentModal(null, b.dataset.invPay)));
@@ -4122,7 +4080,7 @@
     const rows = items.length
       ? items.map((it, i) => `<tr${i % 2 ? ' style="background:#fafafa"' : ''}><td style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(it.description || it.title || '')}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:center;">${esc(it.qty ?? 1)}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;">${esc(fmtMoney(it.price ?? it.unit_price ?? 0, cur))}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;font-weight:700;">${esc(fmtMoney(Number(it.qty ?? 1) * Number(it.price ?? it.unit_price ?? 0), cur))}</td></tr>`).join('')
       : `<tr><td colspan="4" style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(projectTitle(proj))}</td></tr>`;
-    return `<div style="font-family:'Playpen Sans Arabic',sans-serif;color:#111;">
+    return `<div style="position:relative;overflow:hidden;font-family:'Playpen Sans Arabic',sans-serif;color:#111;padding-bottom:34px;">
       <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #D1001F;padding-bottom:18px;margin-bottom:24px;">
         <div style="display:flex;gap:14px;align-items:center;">
           <img src="${esc(logo)}" alt="" style="width:58px;height:58px;object-fit:contain;border-radius:12px;border:1px solid #eee;">
@@ -4165,18 +4123,78 @@
         <span>${esc(brand)} — ${esc(pick(s.tagline, 'ar') || 'منتجات رقمية')}</span>
         <span>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</span>
       </div>
+      <div aria-label="ختم Red1 Studio" style="position:absolute;inset-inline-end:30px;bottom:2px;width:154px;height:154px;border:4px solid rgba(209,0,31,.88);border-radius:50%;color:rgba(209,0,31,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-9deg);box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 9px rgba(209,0,31,.88),inset 0 0 0 31px #fff,inset 0 0 0 33px rgba(209,0,31,.72);">
+        <strong style="font-size:23px;line-height:1;">RED1</strong>
+        <span style="font-size:17px;font-weight:800;line-height:1.15;">STUDIO</span>
+        <b style="font-size:25px;line-height:1;">✓</b>
+        <small style="font-size:13px;font-weight:800;">فاتورة معتمدة</small>
+        ${inv.number ? `<small dir="ltr" style="font-size:12px;font-weight:800;">${esc(inv.number)}</small>` : ''}
+      </div>
     </div>`;
+  }
+  async function downloadInvoicePDF(inv, button) {
+    const s = state.settings || {};
+    const proj = projectById(inv.project_id);
+    const cur = inv.currency || 'DZD';
+    let logo = s.logo_url || '/assets/images/logo.png';
+    if (!/^(data:|https?:|blob:)/i.test(logo)) {
+      try { logo = new URL('/' + logo.replace(/^\/+/, ''), location.origin).href; } catch {}
+    }
+    const original = button ? button.textContent : '';
+    if (button) { button.disabled = true; button.textContent = 'جارٍ تجهيز الفاتورة…'; }
+    try {
+      await window.Red1InvoicePDF.download({
+        lang:'ar',
+        brand:pick(s.site_name, 'ar') || s.studio_name || 'Red1 Studio',
+        tagline:pick(s.tagline, 'ar') || '',
+        contact:[s.email, s.whatsapp].filter(Boolean).join(' · '),
+        logoUrl:logo,
+        invoiceNumber:inv.number || '',
+        clientName:inv.client_name || '',
+        clientEmail:inv.client_email || '',
+        projectTitle:projectTitle(proj),
+        issued:fmtDateOnly(inv.issued_at),
+        due:inv.due_at ? fmtDateOnly(inv.due_at) : '',
+        statusLabel:invStatusLabel(invDerivedStatus(inv)),
+        items:invItems(inv).map(it => ({
+          description:it.description || it.title || '',
+          qty:it.qty ?? 1,
+          price:it.price ?? it.unit_price ?? 0
+        })),
+        total:invTotal(inv),
+        paid:invPaid(inv),
+        remaining:invRemaining(inv),
+        currency:cur,
+        notes:inv.notes || '',
+        paymentLink:cwVal(inv, 'payment_link') || '',
+        money:(value, currency) => fmtMoney(value, currency),
+        labels:{
+          invoice:'فاتورة', client:'العميل', project:'المشروع', issued:'تاريخ الإصدار',
+          due:'تاريخ الاستحقاق', item:'البند', qty:'الكمية', price:'السعر', total:'الإجمالي',
+          paid:'المدفوع', remaining:'المتبقي', stamp:'فاتورة معتمدة',
+          thanks:'شكرًا لثقتكم بـ Red1 Studio.'
+        }
+      });
+    } catch (e) {
+      showGlobalStatus('error', 'تعذّر إنشاء ملف PDF. جرّب زر الطباعة. ' + localizeMessage((e && e.message) || e));
+    } finally {
+      if (button) { button.disabled = false; button.textContent = original; }
+    }
   }
   function printInvoice(inv) {
     const html = invoicePrintHTML(inv);
-    const w = window.open('', '_blank');
-    if (!w) {
-      openModal(`${tUI('Invoice')} ${inv.number || ''}`, `<div class="invoice-print">${html}</div>`, `<button class="btn btn-outline" onclick="window.print()">${esc(tUI('Print'))} / حفظ PDF</button><button class="btn btn-primary" id="invPrintClose">إغلاق</button>`);
-      const c = document.getElementById('invPrintClose'); if (c) c.addEventListener('click', closeModal);
-      return;
-    }
-    w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</title><style>body{font-family:'Playpen Sans Arabic',sans-serif;direction:rtl;margin:40px;color:#111;}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}th,td{border-bottom:1px solid #e5e7eb;padding:9px 8px;text-align:start;}th{background:#fafafa;}@media print{body{margin:12mm;}}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print();},300);};</script></body></html>`);
-    w.document.close();
+    openModal(`${tUI('Invoice')} ${inv.number || ''}`, `<div class="invoice-print">${html}</div>`,
+      `<button class="btn btn-primary" id="invDownloadPdf">تحميل الفاتورة PDF</button><button class="btn btn-outline" id="invPrintBtn">طباعة</button><button class="btn btn-outline" id="invPrintClose">إغلاق</button>`);
+    const downloadBtn = document.getElementById('invDownloadPdf');
+    if (downloadBtn) downloadBtn.addEventListener('click', () => downloadInvoicePDF(inv, downloadBtn));
+    const printBtn = document.getElementById('invPrintBtn');
+    if (printBtn) printBtn.addEventListener('click', () => {
+      const w = window.open('', '_blank');
+      if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</title><style>body{font-family:'Playpen Sans Arabic',sans-serif;direction:rtl;margin:40px;color:#111;}@media print{body{margin:12mm;}}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print();},300);};</script></body></html>`);
+      w.document.close();
+    });
+    const c = document.getElementById('invPrintClose'); if (c) c.addEventListener('click', closeModal);
   }
 
 
@@ -6250,7 +6268,7 @@
     const shareText = cwShareText(p, 'رابط متابعة مشروعك',
       'تابع مراحل مشروعك وآخر تحديث وفواتيرك من هذا الرابط الخاص. لا تشاركه مع أي شخص آخر.', myLink);
     const waHref = myLink ? cwWhatsAppHref(p, shareText) : '';
-    const mailHref = myLink ? cwMailHref(p, 'مساحة العميل — ' + title, shareText) : '';
+    const mailHref = myLink ? cwMailHref(p, 'متابعة المشروع — ' + title, shareText) : '';
     openModal('رابط متابعة العميل', `
       <div class="stack">
         <div><strong dir="auto">${esc(title)}</strong>${p.client_name ? `<div class="muted">${esc(p.client_name)}${p.company ? ' — ' + esc(p.company) : ''}</div>` : ''}</div>
@@ -6269,7 +6287,7 @@
           </span>
         </div>`).join('')}</div>` : ''}
         ${myLink ? `<label class="muted" style="font-size:12px;">رابط جديد — انسخه الآن (لا يُحفظ بصيغة قابلة للقراءة):</label>
-        <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح مساحة العميل</a></div>
+        <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح صفحة متابعة العميل</a></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${waHref ? `<a class="btn btn-outline btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener">مشاركة واتساب</a>` : ''}
           ${mailHref ? `<a class="btn btn-outline btn-sm" href="${esc(mailHref)}">مشاركة بالبريد الإلكتروني</a>` : ''}
@@ -6287,7 +6305,6 @@
       </div>
     `, `
       ${actives.length ? '<button class="btn btn-outline" id="portal_revoke" style="color:#dc2626;border-color:#dc2626;">إلغاء كل الروابط</button>' : ''}
-      <button class="btn btn-outline" id="portal_workspace">مساحة العميل</button>
       <button class="btn btn-outline" id="portal_close">إغلاق</button>
       <button class="btn btn-primary" id="portal_gen">توليد رابط العميل</button>
     `);
@@ -6311,8 +6328,6 @@
         showGlobalStatus('error', 'فشل إلغاء الرابط. ' + localizeMessage((e && e.message) || e));
       }
     }));
-    const wsBtn = document.getElementById('portal_workspace');
-    if (wsBtn) wsBtn.addEventListener('click', () => { closeModal(); openClientWorkspace(p.id, 'access'); });
     const copyBtn = document.getElementById('portal_copy');
     if (copyBtn) copyBtn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(myLink); copyBtn.textContent = 'تم النسخ!'; setTimeout(() => copyBtn.textContent = 'نسخ الرابط', 1400); } catch (e) { const inp = document.getElementById('portal_url'); if (inp) { inp.select(); document.execCommand('copy'); } } });
     const revokeBtn = document.getElementById('portal_revoke');

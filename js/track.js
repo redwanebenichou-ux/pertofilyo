@@ -26,7 +26,7 @@
       stages:'مراحل المشروع', noStages:'لم تُضف مراحل بعد.', latestUpdate:'آخر تحديث', noUpdate:'لا توجد تحديثات بعد.',
       invoices:'الفواتير', noInvoices:'لا توجد فواتير بعد.', total:'الإجمالي', paid:'المدفوع', remaining:'المتبقي',
       paymentStatus:'حالة الدفع', invoice:'فاتورة', issued:'تاريخ الإصدار', due:'تاريخ الاستحقاق',
-      viewPdf:'مشاهدة / تحميل PDF', item:'البند', qty:'الكمية', price:'السعر',
+      viewPdf:'تحميل الفاتورة PDF', downloading:'جارٍ تجهيز الفاتورة…', client:'العميل', projectLabel:'المشروع', stamp:'فاتورة معتمدة', thanks:'شكرًا لثقتكم بـ Red1 Studio.', item:'البند', qty:'الكمية', price:'السعر',
       stageDone:'مكتملة', stageCurrent:'قيد التنفيذ', stagePending:'لم تبدأ',
       statuses:{inquiry:'استفسار',quoted:'تم تقديم عرض',deposit_paid:'تم الدفع الأولي',in_progress:'قيد التنفيذ',delivered:'تم التسليم',completed:'مكتمل',on_hold:'متوقف مؤقتًا',cancelled:'ملغي'},
       payStatuses:{paid:'مدفوعة',partially_paid:'مدفوعة جزئيًا',overdue:'متأخرة',unpaid:'غير مدفوعة',sent:'غير مدفوعة',no_invoices:'لا توجد فواتير'}
@@ -41,7 +41,7 @@
       stages:'Étapes du projet', noStages:'Aucune étape pour le moment.', latestUpdate:'Dernière mise à jour', noUpdate:'Aucune mise à jour pour le moment.',
       invoices:'Factures', noInvoices:'Aucune facture pour le moment.', total:'Total', paid:'Payé', remaining:'Reste à payer',
       paymentStatus:'Statut du paiement', invoice:'Facture', issued:'Date d’émission', due:'Date d’échéance',
-      viewPdf:'Voir / télécharger le PDF', item:'Article', qty:'Qté', price:'Prix',
+      viewPdf:'Télécharger la facture PDF', downloading:'Préparation de la facture…', client:'Client', projectLabel:'Projet', stamp:'Facture approuvée', thanks:'Merci de votre confiance en Red1 Studio.', item:'Article', qty:'Qté', price:'Prix',
       stageDone:'Terminée', stageCurrent:'En cours', stagePending:'Pas encore commencée',
       statuses:{inquiry:'Demande',quoted:'Devis envoyé',deposit_paid:'Acompte reçu',in_progress:'En cours',delivered:'Livré',completed:'Terminé',on_hold:'En pause',cancelled:'Annulé'},
       payStatuses:{paid:'Payée',partially_paid:'Partiellement payée',overdue:'En retard',unpaid:'Non payée',sent:'Non payée',no_invoices:'Aucune facture'}
@@ -56,13 +56,24 @@
       stages:'Project stages', noStages:'No stages yet.', latestUpdate:'Latest update', noUpdate:'No updates yet.',
       invoices:'Invoices', noInvoices:'No invoices yet.', total:'Total', paid:'Paid', remaining:'Remaining',
       paymentStatus:'Payment status', invoice:'Invoice', issued:'Issue date', due:'Due date',
-      viewPdf:'View / download PDF', item:'Item', qty:'Qty', price:'Price',
+      viewPdf:'Download invoice PDF', downloading:'Preparing invoice…', client:'Client', projectLabel:'Project', stamp:'Approved invoice', thanks:'Thank you for trusting Red1 Studio.', item:'Item', qty:'Qty', price:'Price',
       stageDone:'Completed', stageCurrent:'In progress', stagePending:'Not started',
       statuses:{inquiry:'Inquiry',quoted:'Quote sent',deposit_paid:'Deposit paid',in_progress:'In progress',delivered:'Delivered',completed:'Completed',on_hold:'On hold',cancelled:'Cancelled'},
       payStatuses:{paid:'Paid',partially_paid:'Partially paid',overdue:'Overdue',unpaid:'Unpaid',sent:'Unpaid',no_invoices:'No invoices'}
     }
   };
   const strings = (lang) => STR[lang] || STR.ar;
+  const ICONS = {
+    project:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3l2 2.5h8A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/><path d="M3 10h18"/></svg>',
+    stages:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h11l-2.5 3.5L16 12H5"/><circle cx="5" cy="21" r="1.4" fill="currentColor"/></svg>',
+    update:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v5h-5"/><path d="M12 8v4l2.5 2.5"/></svg>',
+    invoices:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21V4a1 1 0 0 1 1-1Z"/><path d="M15 3v5h5"/><path d="M8.5 12h7M8.5 16h5"/></svg>',
+    download:'<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13A1.5 1.5 0 0 0 20 19.5V17"/></svg>',
+    done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>',
+    current:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l2.7 2"/></svg>',
+    pending:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/></svg>'
+  };
+  const sectionTitle = (icon, id, title) => `<div class="portal-title-row"><span class="portal-icon ${icon}" aria-hidden="true">${ICONS[icon]}</span><h2 id="${id}">${esc(title)}</h2></div>`;
   function stageStatus(stage) {
     const raw = String((stage && (stage.status || stage.state)) || 'pending').toLowerCase();
     if (['done','completed','complete'].includes(raw)) return 'done';
@@ -141,7 +152,7 @@
       ? financials.summaries
       : summarizeInvoices(invoices, financials.currency || project.currency || 'DZD'))
       .filter((summary) => invoices.length || num(summary.total) > 0 || num(summary.paid) > 0 || num(summary.remaining) > 0);
-    const stageIcon = { done:'✓', in_progress:'●', pending:'' };
+    const stageIcon = { done:ICONS.done, in_progress:ICONS.current, pending:ICONS.pending };
     const stageLabel = { done:s.stageDone, in_progress:s.stageCurrent, pending:s.stagePending };
     const deadline = fmtDate(project.deadline, lang);
     const statusText = s.statuses[project.status] || pick(project.status, lang) || s.statuses.in_progress;
@@ -151,7 +162,7 @@
     ].filter(Boolean).join('');
     const stagesSection = stages.length ? `
       <section class="portal-card" data-section="stages" aria-labelledby="portalStagesTitle">
-        <h2 id="portalStagesTitle">${esc(s.stages)}</h2>
+        ${sectionTitle('stages', 'portalStagesTitle', s.stages)}
         <ol class="portal-timeline">${stages.map((stage) => `
           <li class="portal-stage ${stage.status}">
             <span class="portal-stage-dot" aria-hidden="true">${stageIcon[stage.status]}</span>
@@ -164,7 +175,7 @@
     const updateSection = update ? `
       <section class="portal-card" data-section="latest-update" aria-labelledby="portalUpdateTitle">
         <div class="portal-section-head">
-          <h2 id="portalUpdateTitle">${esc(s.latestUpdate)}</h2>
+          ${sectionTitle('update', 'portalUpdateTitle', s.latestUpdate)}
           ${updateDate ? `<time>${esc(updateDate)}</time>` : ''}
         </div>
         ${pick(update.title, lang) ? `<h3 class="portal-update-title">${esc(pick(update.title, lang))}</h3>` : ''}
@@ -173,7 +184,7 @@
       </section>` : '';
     const invoicesSection = (summaries.length || invoices.length) ? `
       <section class="portal-card" data-section="invoices" aria-labelledby="portalInvoicesTitle">
-        <h2 id="portalInvoicesTitle">${esc(s.invoices)}</h2>
+        ${sectionTitle('invoices', 'portalInvoicesTitle', s.invoices)}
         ${summaries.map((summary) => `
           <div class="portal-finance-summary">
             <div><span>${esc(s.total)}</span><strong>${esc(fmtMoney(summary.total, summary.currency, lang))}</strong></div>
@@ -194,7 +205,7 @@
             <div class="portal-invoice-side">
               <strong>${esc(fmtMoney(inv.total_amount ?? inv.amount, inv.currency, lang))}</strong>
               ${statusPill(invoiceStatus(inv), lang)}
-              <button type="button" class="btn btn-outline btn-sm" data-invoice-pdf="${index}">${esc(s.viewPdf)}</button>
+              <button type="button" class="btn btn-outline btn-sm" data-invoice-pdf="${index}">${ICONS.download}<span>${esc(s.viewPdf)}</span></button>
             </div>
           </article>`;
         }).join('')}</div>` : ''}
@@ -203,7 +214,7 @@
       <section class="portal-card portal-project" data-section="project" aria-labelledby="portalProjectTitle">
         <div class="portal-project-top">
           <div>
-            <p class="portal-eyebrow">${esc(s.project)}</p>
+            <div class="portal-title-row" style="margin-bottom:12px"><span class="portal-icon project" aria-hidden="true">${ICONS.project}</span><p class="portal-eyebrow" style="margin:0">${esc(s.project)}</p></div>
             <h1 id="portalProjectTitle">${esc(title)}</h1>
             ${description ? `<p class="portal-description">${esc(description)}</p>` : ''}
           </div>
@@ -242,8 +253,11 @@ h1{margin:0;font-size:28px}.brand{font-weight:800}.muted{color:#6f6259}
 th,td{border-bottom:1px solid #e8ddd4;padding:11px;text-align:start}th{background:#faf7f4}
 .totals{margin-inline-start:auto;width:min(360px,100%)}.totals div{display:flex;justify-content:space-between;padding:7px 0}
 .totals .grand{border-top:2px solid #171310;font-weight:800;font-size:18px}
+.invoice-sheet{position:relative;overflow:hidden;padding:6px 2px 30px}
+.stamp{position:absolute;inset-inline-end:34px;bottom:8px;width:168px;height:168px;border:4px solid rgba(209,0,31,.88);border-radius:50%;color:rgba(209,0,31,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-9deg);opacity:.94;box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 9px rgba(209,0,31,.88),inset 0 0 0 34px #fff,inset 0 0 0 36px rgba(209,0,31,.72)}
+.stamp strong{font-size:25px;line-height:1}.stamp span{font-size:19px;font-weight:800;line-height:1.15}.stamp b{font-size:28px;line-height:1}.stamp small{font-size:14px;font-weight:800}
 @media print{body{margin:14mm}}
-</style></head><body>
+</style></head><body><main class="invoice-sheet">
 <header><div><div class="brand">Red1 Studio</div>${pick(project.title, lang) ? `<div class="muted">${esc(pick(project.title, lang))}</div>` : ''}</div>
 <div><h1>${esc(s.invoice)}</h1>${pick(invoice.number, lang) ? `<div><bdi>${esc(pick(invoice.number, lang))}</bdi></div>` : ''}</div></header>
 <section class="meta">
@@ -258,6 +272,8 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
 <div><span>${esc(s.paid)}</span><strong>${esc(fmtMoney(paid, invoice.currency, lang))}</strong></div>
 <div><span>${esc(s.remaining)}</span><strong>${esc(fmtMoney(remaining, invoice.currency, lang))}</strong></div>
 </section>
+<div class="stamp" aria-label="Red1 Studio"><strong>RED1</strong><span>STUDIO</span><b>✓</b><small>${esc(s.stamp)}</small>${pick(invoice.number, lang) ? `<small dir="ltr">${esc(pick(invoice.number, lang))}</small>` : ''}</div>
+</main>
 <script>window.addEventListener('load',function(){setTimeout(function(){window.print();},250);});<\/script>
 </body></html>`;
   }
@@ -275,6 +291,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
   let PIN = '';
   let pinKey = '';
   let DATA = null;
+  let SETTINGS = {};
   const t = (key) => strings(LANG)[key] || key;
 
   async function tokenHashKey() {
@@ -320,14 +337,59 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
     if (!DATA) return;
     $('#trackContent').innerHTML = renderHTML(DATA, LANG);
     showOnly('trackContent');
-    $$('[data-invoice-pdf]').forEach((button) => button.addEventListener('click', () => {
+    $$('[data-invoice-pdf]').forEach((button) => button.addEventListener('click', async () => {
       const invoice = arr(DATA.financials && DATA.financials.invoices)[Number(button.dataset.invoicePdf)];
-      if (!invoice) return;
-      const win = window.open('', '_blank');
-      if (!win) return;
-      win.document.open();
-      win.document.write(invoiceDocumentHTML(DATA, invoice, LANG));
-      win.document.close();
+      if (!invoice || button.disabled) return;
+      const label = button.querySelector('span');
+      const original = label ? label.textContent : '';
+      button.disabled = true;
+      if (label) label.textContent = t('downloading');
+      try {
+        const s = strings(LANG);
+        const project = DATA.project || {};
+        const total = Math.max(num(invoice.total_amount ?? invoice.amount), 0);
+        const paid = Math.min(Math.max(num(invoice.paid_amount), 0), total);
+        const remaining = invoice.remaining != null ? Math.max(num(invoice.remaining), 0) : Math.max(total - paid, 0);
+        const logo = realUrl(SETTINGS.logo_url, { image: true }) || new URL('assets/images/logo.png', location.href).href;
+        const contact = [SETTINGS.email, SETTINGS.whatsapp].filter(Boolean).join(' · ');
+        await window.Red1InvoicePDF.download({
+          lang: LANG,
+          brand: 'Red1 Studio',
+          tagline: pick(SETTINGS.tagline, LANG),
+          contact,
+          logoUrl: logo,
+          invoiceNumber: pick(invoice.number, LANG),
+          clientName: pick(invoice.client_name, LANG),
+          projectTitle: pick(project.title, LANG),
+          issued: fmtDate(invoice.issued_at, LANG),
+          due: fmtDate(invoice.due_at, LANG),
+          statusLabel: s.payStatuses[invoiceStatus(invoice)] || '',
+          items: arr(invoice.items).map((item) => ({
+            description: pick(item.description || item.title || item.name, LANG),
+            qty: item.qty ?? item.quantity ?? 1,
+            price: item.price ?? item.unit_price ?? item.amount ?? 0
+          })),
+          total, paid, remaining,
+          currency: invoice.currency || 'DZD',
+          money: (value, currency) => fmtMoney(value, currency, LANG),
+          labels: {
+            invoice:s.invoice, client:s.client, project:s.projectLabel, issued:s.issued, due:s.due,
+            item:s.item, qty:s.qty, price:s.price, total:s.total, paid:s.paid,
+            remaining:s.remaining, stamp:s.stamp, thanks:s.thanks
+          }
+        });
+      } catch (error) {
+        console.warn(error);
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.open();
+          win.document.write(invoiceDocumentHTML(DATA, invoice, LANG));
+          win.document.close();
+        }
+      } finally {
+        button.disabled = false;
+        if (label) label.textContent = original;
+      }
     }));
   }
   async function loadLocalPortal() {
@@ -434,6 +496,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
     });
     try {
       const settings = await DB.getSettings();
+      SETTINGS = settings || {};
       const logo = realUrl(settings.logo_url, { image: true });
       $$('[data-brand-logo]').forEach((img) => {
         img.hidden = !logo;
