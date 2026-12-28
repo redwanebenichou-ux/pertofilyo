@@ -410,6 +410,7 @@ create table if not exists public.portal_tokens (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   token_hash text unique not null,
+  token_value text,
   expires_at timestamptz,
   revoked_at timestamptz,
   last_accessed_at timestamptz,
@@ -420,6 +421,23 @@ create index if not exists idx_invoices_project on public.invoices(project_id);
 create index if not exists idx_payments_invoice on public.payments(invoice_id);
 create index if not exists idx_payments_paid_at on public.payments(paid_at desc);
 create index if not exists idx_portal_tokens_project on public.portal_tokens(project_id);
+
+alter table public.projects add column if not exists show_ccp_info boolean not null default false;
+alter table public.projects add column if not exists show_rip_info boolean not null default false;
+create table if not exists public.payment_details (
+  id integer primary key check (id = 1),
+  holder_name text not null default '',
+  ccp_number text not null default '',
+  rip text not null default '',
+  updated_at timestamptz not null default now()
+);
+insert into public.payment_details (id) values (1) on conflict (id) do nothing;
+alter table public.payment_details enable row level security;
+drop policy if exists "Admin manage payment_details" on public.payment_details;
+create policy "Admin manage payment_details" on public.payment_details
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+revoke all on public.payment_details from public, anon;
+grant select, insert, update, delete on public.payment_details to authenticated;
 
 alter table public.admin_users enable row level security;
 alter table public.invoices enable row level security;
@@ -3247,6 +3265,13 @@ begin
         and u.update_date <= current_date
       order by u.update_date desc, u.created_at desc
       limit 1
+    ),
+    'payment', jsonb_build_object(
+      'methods', jsonb_build_array('ccp','baridimob','cash'),
+      'ccp_number', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(ccp_number),'') from public.payment_details where id=1),'') else '' end,
+      'ccp_name', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(holder_name),'') from public.payment_details where id=1),'') else '' end,
+      'rip', case when coalesce(p.show_rip_info,false) then coalesce((select nullif(trim(rip),'') from public.payment_details where id=1),'') else '' end,
+      'rip_name', case when coalesce(p.show_rip_info,false) then coalesce((select nullif(trim(holder_name),'') from public.payment_details where id=1),'') else '' end
     ),
     'financials', jsonb_build_object(
       'currency', coalesce(nullif(p.currency, ''), 'DZD'),

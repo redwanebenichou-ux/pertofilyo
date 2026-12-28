@@ -10,7 +10,7 @@
 -- summary, sanitized stages, latest published update, and this project's
 -- client-visible invoices/financial summary. It never returns internal
 -- notes, messages, files, approvals, tasks, support, preview/delivery data,
--- payment references/methods, or any other client/project data.
+-- other payment data, or any other client/project data. CCP/RIP numbers are returned only when the admin enabled them for this project.
 -- ============================================
 
 begin;
@@ -305,6 +305,13 @@ begin
         and u.update_date <= current_date
       order by u.update_date desc, u.created_at desc
       limit 1
+    ),
+    'payment', jsonb_build_object(
+      'methods', jsonb_build_array('ccp','baridimob','cash'),
+      'ccp_number', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(ccp_number),'') from public.payment_details where id=1),'') else '' end,
+      'ccp_name', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(holder_name),'') from public.payment_details where id=1),'') else '' end,
+      'rip', case when coalesce(p.show_rip_info,false) then coalesce((select nullif(trim(rip),'') from public.payment_details where id=1),'') else '' end,
+      'rip_name', case when coalesce(p.show_rip_info,false) then coalesce((select nullif(trim(holder_name),'') from public.payment_details where id=1),'') else '' end
     ),
     'financials', jsonb_build_object(
       'currency', coalesce(nullif(p.currency, ''), 'DZD'),

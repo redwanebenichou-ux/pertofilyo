@@ -1917,7 +1917,8 @@
     const p = project ? normalizeProject(project) : normalizeProject({ title: {en:'',fr:'',ar:''}, short_description:{en:'',fr:'',ar:''}, full_description:{en:'',fr:'',ar:''}, problem:{en:'',fr:'',ar:''}, solution:{en:'',fr:'',ar:''}, role:{en:'',fr:'',ar:''}, result:{en:'',fr:'',ar:''}, features:[], tech_stack:[], gallery:[], category:'web', featured:false, published:true, sort_order:0 });
     const isEdit = !!project;
     const portalActive = isEdit ? state.portalTokens.find(tk => String(tk.project_id)===String(project.id) && !tk.revoked_at && (!tk.expires_at || new Date(tk.expires_at) > new Date())) : null;
-    const myPortalLink = (isEdit && state.lastGeneratedLink && String(state.lastGeneratedLink.projectId)===String(project.id)) ? state.lastGeneratedLink.url : '';
+    const savedPortalToken = portalActive && portalActive.token_value ? portalActive.token_value : '';
+    const myPortalLink = (isEdit && state.lastGeneratedLink && String(state.lastGeneratedLink.projectId)===String(project.id)) ? state.lastGeneratedLink.url : (savedPortalToken ? buildPortalUrl(savedPortalToken) : '');
     const statusOpts = ['inquiry','quoted','deposit_paid','in_progress','delivered','completed','on_hold','cancelled'];
     const currOpts = ['DZD','USD','EUR','GBP'];
     const featObj = (p.features && typeof p.features === 'object' && !Array.isArray(p.features)) ? p.features : { ar: Array.isArray(p.features) ? p.features : [], en: [], fr: [] };
@@ -1949,7 +1950,7 @@
         <div class="field full">
           <label>رابط متابعة العميل</label>
           <div class="portal-link-row">
-            <input class="input" id="p_portal_url" readonly value="${esc(myPortalLink || '')}" placeholder="${portalActive ? 'يوجد رابط نشط — لأسباب أمنية لا يمكن عرض الرابط القديم، أنشئ رابطًا جديدًا عند الحاجة' : 'لا يوجد رابط عميل بعد'}">
+            <input class="input" id="p_portal_url" readonly value="${esc(myPortalLink || '')}" placeholder="${portalActive ? 'يوجد رابط نشط قديم لا يمكن عرضه — ولّد رابطًا جديدًا مرة واحدة وسيبقى ظاهرًا هنا' : 'لا يوجد رابط عميل بعد'}">
             ${myPortalLink ? `<button type="button" class="btn btn-outline btn-sm" id="p_portal_copy">نسخ الرابط</button>` : ''}
             <button type="button" class="btn btn-primary btn-sm" id="p_portal_manage">${portalActive ? 'إدارة / تجديد الرابط' : 'إنشاء رابط العميل'}</button>
           </div>
@@ -5929,7 +5930,7 @@
       ? new Date(Date.now() + Number(opts.days) * 86400000).toISOString() : null;
     if (opts.replace) await cwRevokeTokens(project.id);
     const payload = {
-      project_id: project.id, token_hash: hash, expires_at: expiresAt,
+      project_id: project.id, token_hash: hash, token_value: token, expires_at: expiresAt,
       label, role, pin_hash: pinHash,
     };
     let row;
@@ -6266,7 +6267,8 @@
     const actives = projectTokens.filter(tk => cwTokenStatus(tk) === 'active');
     const expired = projectTokens.filter(tk => cwTokenStatus(tk) === 'expired');
     const manageable = [...actives, ...expired];
-    const myLink = (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(p.id)) ? state.lastGeneratedLink.url : '';
+    const savedTk = actives.find(tk => tk.token_value);
+    const myLink = (state.lastGeneratedLink && String(state.lastGeneratedLink.projectId) === String(p.id)) ? state.lastGeneratedLink.url : (savedTk ? buildPortalUrl(savedTk.token_value) : '');
     const title = projectTitle(p);
     const shareText = cwShareText(p, 'رابط متابعة مشروعك',
       'تابع مراحل مشروعك وآخر تحديث وفواتيرك من هذا الرابط الخاص. لا تشاركه مع أي شخص آخر.', myLink);
@@ -6289,7 +6291,7 @@
             <button type="button" class="btn btn-outline btn-sm" data-portal-revoke-one="${esc(tk.id)}" style="color:#dc2626;border-color:#dc2626">إلغاء هذا الرابط</button>
           </span>
         </div>`).join('')}</div>` : ''}
-        ${myLink ? `<label class="muted" style="font-size:12px;">رابط جديد — انسخه الآن (لا يُحفظ بصيغة قابلة للقراءة):</label>
+        ${myLink ? `<label class="muted" style="font-size:12px;">رابط العميل النشط — يبقى ظاهرًا هنا للنسخ في أي وقت:</label>
         <div class="portal-link-row"><input class="input" id="portal_url" readonly value="${esc(myLink)}"><button class="btn btn-outline btn-sm" id="portal_copy">نسخ الرابط</button><a class="btn btn-primary btn-sm" href="${esc(myLink)}" target="_blank" rel="noopener">فتح صفحة متابعة العميل</a></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${waHref ? `<a class="btn btn-outline btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener">مشاركة واتساب</a>` : ''}
@@ -6303,6 +6305,20 @@
           <div class="field"><label for="portal_pin">رقم سري إضافي (اختياري، 4–10 أرقام)</label><input class="input" id="portal_pin" inputmode="numeric" autocomplete="off" dir="ltr" placeholder="اتركه فارغًا دون رقم سري"></div>
           <div class="field"><label for="portal_expiry">انتهاء صلاحية الرابط</label><select class="input" id="portal_expiry"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="0">لا ينتهي أبدًا</option><option value="365">365 يومًا</option></select></div>
           <div class="field full"><label class="cw-checkline"><input type="checkbox" id="portal_replace"> إلغاء كل الروابط النشطة الأخرى لهذا المشروع عند توليد هذا الرابط</label></div>
+        </div>
+
+        <div class="field full" style="border:1px solid var(--border);border-radius:16px;padding:16px">
+          <strong>وسائل الدفع في رابط التتبع</strong>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px">الوسائل المتاحة للعميل: CCP، تحويل عبر تطبيق بريدي موب، أو دفع نقدًا عند قرب المسافة. اختر ما يظهر لهذا العميل من أرقام لتسهيل التحويل.</p>
+          <div class="form-grid">
+            <div class="field"><label for="pay_holder">اسم صاحب الحساب</label><input class="input" id="pay_holder" placeholder="الاسم كما في الحساب البريدي"></div>
+            <div class="field"><label for="pay_ccp">رقم CCP</label><input class="input" id="pay_ccp" dir="ltr" placeholder="مثال: 12345678 مفتاح 90"></div>
+            <div class="field full"><label for="pay_rip">RIP التحويل في بريدي موب</label><input class="input" id="pay_rip" dir="ltr" placeholder="00799999..."></div>
+            <div class="field"><label class="cw-checkline"><input type="checkbox" id="pay_show_ccp" ${p.show_ccp_info ? 'checked' : ''}> إظهار رقم CCP لهذا العميل</label></div>
+            <div class="field"><label class="cw-checkline"><input type="checkbox" id="pay_show_rip" ${p.show_rip_info ? 'checked' : ''}> إظهار RIP بريدي موب لهذا العميل</label></div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="pay_save" style="margin-top:10px">حفظ معلومات الدفع</button>
+          <span class="muted" id="pay_status" style="font-size:13px;margin-inline-start:8px"></span>
         </div>
         <div id="portal_status_box" class="form-status"></div>
       </div>
@@ -6343,6 +6359,44 @@
         await loadFinance(); renderClientWorkspace(); openPortalModal(p);
       }
       catch (e) { showGlobalStatus('error', 'فشل إلغاء الرابط. ' + localizeMessage((e && e.message) || e)); }
+    });
+
+    // Payment details (admin-only table) + per-project visibility toggles
+    (async () => {
+      try {
+        const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
+        const d = (rows && rows[0]) || {};
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+        set('pay_holder', d.holder_name); set('pay_ccp', d.ccp_number); set('pay_rip', d.rip);
+      } catch (e) { console.warn(e); }
+    })();
+    const paySave = document.getElementById('pay_save');
+    if (paySave) paySave.addEventListener('click', async () => {
+      const status = document.getElementById('pay_status');
+      paySave.disabled = true;
+      try {
+        const details = {
+          holder_name: val('pay_holder').trim(),
+          ccp_number: val('pay_ccp').trim(),
+          rip: val('pay_rip').trim().replace(/\s+/g, ''),
+          updated_at: new Date().toISOString(),
+        };
+        const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
+        if (rows && rows.length) await DB.update('payment_details', rows[0].id, details);
+        else await DB.insert('payment_details', { id: 1, ...details });
+        await DB.update('projects', p.id, {
+          show_ccp_info: checked('pay_show_ccp'),
+          show_rip_info: checked('pay_show_rip'),
+        });
+        p.show_ccp_info = checked('pay_show_ccp');
+        p.show_rip_info = checked('pay_show_rip');
+        if (status) status.textContent = 'تم الحفظ ✓';
+        showGlobalStatus('success', 'تم حفظ معلومات الدفع وإعدادات إظهارها لهذا العميل.');
+      } catch (e) {
+        console.error(e);
+        if (status) status.textContent = 'فشل الحفظ — تأكد من تنفيذ SQL الجديد.';
+        showGlobalStatus('error', 'فشل حفظ معلومات الدفع. ' + localizeMessage((e && e.message) || e));
+      } finally { paySave.disabled = false; }
     });
     document.getElementById('portal_gen').addEventListener('click', async () => {
       if (!canWrite()) { const s = document.getElementById('portal_status_box'); s.className = 'form-status show error'; s.textContent = 'لم يتم إعداد الاتصال بقاعدة البيانات.'; return; }

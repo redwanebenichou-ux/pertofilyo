@@ -286,3 +286,8 @@ body.portal-modal-open{overflow:hidden}
 .portal-invoice-download:disabled{opacity:.65}
 @media(min-width:641px){.portal-invoice-modal{align-items:center;padding:20px}.portal-invoice-sheet{border-radius:26px}}
 @media(max-width:430px){.portal-project-head{gap:14px}.portal-project-logo{width:68px;height:68px;border-radius:18px}.portal-invoice-sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}}
+.portal-pay-list{display:grid;gap:10px}
+.portal-pay-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:rgba(255,255,255,.045);border:1px solid var(--portal-border);border-radius:16px;padding:14px 16px}
+.portal-pay-row div{display:grid;gap:3px;min-width:0}
+.portal-pay-row span{color:var(--portal-muted);font-size:13px}
+.portal-pay-row code{font-size:16px;font-weight:800;letter-spacing:.4px;overflow-wrap:anywhere}
