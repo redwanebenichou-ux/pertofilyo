@@ -2042,7 +2042,7 @@
           <div class="field full"><label>${esc(tUI('Title (Arabic)'))}</label><input class="input" id="p_title_ar" dir="rtl" value="${esc(pick(p.title,'ar') || (typeof p.title === 'string' ? p.title : ''))}" required></div>
           <div class="field full"><label>وصف مختصر للمشروع (يظهر للعميل في صفحة المتابعة)</label><textarea class="textarea" id="p_short_ar" rows="2" dir="rtl" placeholder="سطر أو سطران يشرحان المشروع ببساطة">${esc(pick(p.short_description,'ar'))}</textarea></div>
           
-          <div class="field full"><label>شعار المشروع (يظهر للعميل من البداية)</label><div id="p_logo_mount"></div></div>
+          <div class="field full"><label>شعار المشروع (يظهر للعميل في رابط التتبع)</label><div id="p_logo_mount"></div><p class="muted" id="p_logo_status" style="font-size:12px;margin:6px 0 0">ارفع شعار المشروع من جهازك، وسيُحفظ مباشرة ويظهر للعميل في رابط التتبع.</p></div>
           ${portalBox}
           <div class="field full"><label>صور الغلاف (متعددة، تتبدل بالتناوب)</label>
             ${isCompleted ? '<div id="p_covers_mount"></div>' : mediaLockNote}
@@ -2248,7 +2248,26 @@
     setTr('p_tr_features_en', (featObj.en || []).join('\n')); setTr('p_tr_features_fr', (featObj.fr || []).join('\n'));
     setTr('p_tr_challenge_points_en', (cpObj.en || []).join('\n')); setTr('p_tr_challenge_points_fr', (cpObj.fr || []).join('\n'));
     // device-only image uploaders (no URL fields)
-    const logoUp = mountImageUploader({ mount: 'p_logo_mount', inputId: 'p_logo_file', initial: p.logo, folder: 'projects', emptyLabel: tUI('No image yet'), buttonLabel: tUI('Choose image'), onChange: () => { if (modalAutoSaver) modalAutoSaver.onChange(); } });
+    const logoUp = mountImageUploader({ mount: 'p_logo_mount', inputId: 'p_logo_file', initial: p.logo, folder: 'projects', emptyLabel: 'لا يوجد شعار بعد', buttonLabel: 'رفع شعار المشروع', onChange: async (url) => {
+      const status = document.getElementById('p_logo_status');
+      p.logo = url || '';
+      if (modalAutoSaver) modalAutoSaver.onChange();
+      if (isEdit && p.id && canWrite()) {
+        try {
+          if (status) status.textContent = 'جارٍ حفظ الشعار في المشروع…';
+          await DB.update('projects', p.id, { logo: url || '' });
+          const row = projectById(p.id); if (row) row.logo = url || '';
+          if (status) status.textContent = url ? 'تم حفظ الشعار ✓ سيظهر الآن في رابط تتبع العميل.' : 'تمت إزالة الشعار من المشروع.';
+          showGlobalStatus('success', url ? 'تم حفظ شعار المشروع وسيظهر في رابط التتبع.' : 'تمت إزالة شعار المشروع.');
+        } catch (e) {
+          console.error(e);
+          if (status) status.textContent = 'رُفع الشعار لكن تعذّر حفظه في المشروع — تأكد من تنفيذ SQL الجديد ثم أعد الرفع.';
+          showGlobalStatus('error', 'تعذّر حفظ شعار المشروع. ' + localizeMessage((e && e.message) || e));
+        }
+      } else if (status) {
+        status.textContent = url ? 'تم رفع الشعار وسيُحفظ مع المشروع.' : 'لا يوجد شعار بعد.';
+      }
+    } });
     let builder = null;
     const refreshBuilderImages = () => { if (builder && builder.refreshImages) builder.refreshImages(); if (modalAutoSaver) modalAutoSaver.onChange(); };
     const coversUp = mountGalleryUploader({ mount: 'p_covers_mount', inputId: 'p_covers_files', initial: p.cover_images, max: 20, folder: 'projects', onChange: refreshBuilderImages });

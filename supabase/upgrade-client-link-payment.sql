@@ -8,6 +8,7 @@ begin;
 alter table public.portal_tokens add column if not exists token_value text;
 
 -- Per-project toggles: show CCP and/or BaridiMob RIP in the tracking link.
+alter table public.projects add column if not exists logo text not null default '';
 alter table public.projects add column if not exists show_ccp_info boolean not null default false;
 alter table public.projects add column if not exists show_rip_info boolean not null default false;
 

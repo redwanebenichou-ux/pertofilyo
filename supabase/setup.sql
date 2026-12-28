@@ -665,7 +665,7 @@ begin
     'title', p.title,
     'category', p.category,
     'type', p.type,
-    'logo', coalesce(p.logo, ''),
+    'logo', coalesce(nullif(p.logo,''), p.image_url, ''),
     'status', p.status,
     'progress_percent', coalesce(p.progress_percent, 0),
     'start_date', p.start_date,

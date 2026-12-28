@@ -286,7 +286,7 @@ begin
       'progress_percent', least(greatest(coalesce(p.progress_percent, 0), 0), 100),
       'deadline', p.deadline,
       'currency', coalesce(nullif(p.currency, ''), 'DZD'),
-      'logo', coalesce(p.logo, '')
+      'logo', coalesce(nullif(p.logo,''), p.image_url, '')
     ),
     'stages', (select stages from sanitized_stages),
     -- Latest published developer update only. The simple admin workflow saves
