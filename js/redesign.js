@@ -465,14 +465,16 @@
       projects: I18n.t('nav.projects'), contact: I18n.t('nav.contact')
     });
     const wrap = document.createElement('div');
-    wrap.className = 'side-quick';
+    wrap.className = 'side-quick dock-left';
     wrap.innerHTML = `<nav class="side-quick-panel" aria-label="Quick navigation">
         <a href="#about-preview" data-spy="about-preview"></a>
         <a href="#services-preview" data-spy="services-preview"></a>
         <a href="#projects-preview" data-spy="projects-preview"></a>
         <a href="#contact-preview" data-spy="contact-preview"></a>
       </nav>
-      <button class="side-quick-toggle" type="button" aria-label="Quick navigation" aria-expanded="false"><span></span></button>`;
+      <button class="side-quick-toggle" type="button" aria-label="Quick navigation" aria-expanded="false" title="اسحبني لأي مكان">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V5.8a1.8 1.8 0 0 1 3.6 0v4.7"/><path d="M12.6 10.2a1.7 1.7 0 0 1 3.4.3v1"/><path d="M16 11.2a1.7 1.7 0 0 1 3.4.4v3.1c0 3.8-2.7 6.3-6.6 6.3-3 0-4.7-1.2-6.4-3.7L4.6 14.6c-.5-.8-.4-1.8.3-2.4.6-.5 1.5-.4 2.1.2L9 14.2"/><path d="M12.6 10.5V7.4"/></svg>
+      </button>`;
     document.body.appendChild(wrap);
     const paint = () => {
       const l = labels();
@@ -484,15 +486,89 @@
     paint();
     document.addEventListener('langchange', paint);
     const toggle = wrap.querySelector('.side-quick-toggle');
-    toggle.addEventListener('click', () => {
+
+    // Reference-style draggable finger handle: drag anywhere, release to
+    // snap to the nearest left/right edge at the dropped height, and
+    // remember that side + height for the next visit.
+    const STORAGE_KEY = 'red1_quick_nav_pos';
+    const EDGE = 10;
+    let side = 'left';
+    let yRatio = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && (saved.side === 'left' || saved.side === 'right')) side = saved.side;
+      if (saved && Number.isFinite(saved.yRatio)) yRatio = Math.min(0.92, Math.max(0.08, saved.yRatio));
+    } catch {}
+    const clampY = (y) => Math.max(76, Math.min(window.innerHeight - 64, y));
+    const place = (animate) => {
+      const size = wrap.offsetWidth || 48;
+      const x = side === 'left' ? EDGE : Math.max(EDGE, window.innerWidth - size - EDGE);
+      const y = clampY(yRatio === null ? 92 : yRatio * window.innerHeight);
+      wrap.classList.toggle('dock-left', side === 'left');
+      wrap.classList.toggle('dock-right', side === 'right');
+      wrap.classList.toggle('snapping', !!animate);
+      wrap.style.left = x + 'px';
+      wrap.style.top = y + 'px';
+      wrap.style.right = 'auto';
+      wrap.style.bottom = 'auto';
+    };
+    place(false);
+    window.addEventListener('resize', () => place(false), { passive: true });
+
+    let drag = null;
+    let suppressClick = false;
+    toggle.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const rect = wrap.getBoundingClientRect();
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top, moved: false };
+      try { toggle.setPointerCapture(e.pointerId); } catch {}
+    });
+    toggle.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        wrap.classList.add('dragging');
+        wrap.classList.remove('open', 'snapping');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+      const size = wrap.offsetWidth || 48;
+      const x = Math.max(4, Math.min(window.innerWidth - size - 4, e.clientX - drag.offsetX));
+      const y = clampY(e.clientY - drag.offsetY);
+      wrap.style.left = x + 'px';
+      wrap.style.top = y + 'px';
+      e.preventDefault();
+    });
+    const finishDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const wasMoved = drag.moved;
+      drag = null;
+      wrap.classList.remove('dragging');
+      if (!wasMoved) return;
+      suppressClick = true;
+      const rect = wrap.getBoundingClientRect();
+      side = (rect.left + rect.width / 2) < window.innerWidth / 2 ? 'left' : 'right';
+      yRatio = Math.min(0.92, Math.max(0.08, rect.top / Math.max(1, window.innerHeight)));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ side, yRatio })); } catch {}
+      place(true);
+      setTimeout(() => { suppressClick = false; }, 250);
+    };
+    toggle.addEventListener('pointerup', finishDrag);
+    toggle.addEventListener('pointercancel', finishDrag);
+    toggle.addEventListener('click', (e) => {
+      if (suppressClick) { e.preventDefault(); return; }
       const open = wrap.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!wrap.contains(e.target)) { wrap.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
     });
     wrap.querySelectorAll('a').forEach(a => a.addEventListener('click', (e) => {
       const el = document.querySelector(a.getAttribute('href'));
       if (!el) return;
       e.preventDefault();
       wrap.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 88, behavior: 'smooth' });
     }));
     const sections = ['about-preview','services-preview','projects-preview','contact-preview']

@@ -563,16 +563,19 @@ html[dir="rtl"] .project-text-link svg{transform:scaleX(-1)}
   .project-copy h3{font-size:27px}
 }
 
-/* Phone quick-nav dot: physical left side, upper area below the header.
-   The shortcut panel opens downward from the dot. */
-@media(max-width:900px){
-  .side-quick{right:auto;left:calc(12px + env(safe-area-inset-left));inset-inline-start:auto;inset-inline-end:auto;top:calc(92px + env(safe-area-inset-top));bottom:auto;flex-direction:column;align-items:flex-start;z-index:1100}
-  .side-quick-toggle{width:48px;height:48px;min-width:48px;border-radius:50%;transform:none!important;border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 34px rgba(var(--accent-rgb),.42)}
-  .side-quick-toggle span{width:10px;height:10px}
-  .side-quick-panel{order:1;margin:10px 0 0;min-width:168px}
-  .side-quick.open .side-quick-panel{display:flex}
-}
-@media(max-width:430px){
-  .side-quick{left:calc(10px + env(safe-area-inset-left));top:calc(88px + env(safe-area-inset-top))}
-  .side-quick-toggle{width:46px;height:46px;min-width:46px}
-}
+/* Draggable finger quick-nav handle (reference behaviour, Red1 identity):
+   circular red button with a white pointing-hand icon. Drag anywhere;
+   on release it snaps to the nearest edge and remembers its place. */
+.side-quick{position:fixed;left:10px;top:92px;right:auto;bottom:auto;inset-inline-start:auto;inset-inline-end:auto;z-index:1100;width:48px;height:48px;display:block;touch-action:none}
+.side-quick.snapping{transition:left .32s cubic-bezier(.22,1,.36,1),top .32s cubic-bezier(.22,1,.36,1)}
+.side-quick.dragging{transition:none}
+.side-quick-toggle{width:48px;height:48px;min-width:48px;border-radius:50%;transform:none!important;border:1px solid rgba(255,255,255,.38);background:linear-gradient(145deg,var(--accent-2),var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;cursor:grab;box-shadow:0 14px 34px rgba(var(--accent-rgb),.42),inset 0 1px 0 rgba(255,255,255,.28);-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+.side-quick-toggle:active{cursor:grabbing}
+.side-quick.dragging .side-quick-toggle{transform:scale(1.08)!important;box-shadow:0 20px 44px rgba(var(--accent-rgb),.55),inset 0 1px 0 rgba(255,255,255,.3)}
+.side-quick-toggle svg{width:25px;height:25px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))}
+.side-quick-panel{position:absolute;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:4px;margin:0;padding:10px;min-width:168px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--bg-elev) 94%,transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.side-quick.dock-left .side-quick-panel{left:calc(100% + 10px);right:auto}
+.side-quick.dock-right .side-quick-panel{right:calc(100% + 10px);left:auto}
+.side-quick.open .side-quick-panel{display:flex}
+@media(max-width:430px){.side-quick{width:46px;height:46px}.side-quick-toggle{width:46px;height:46px;min-width:46px}.side-quick-toggle svg{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.side-quick.snapping{transition:none}}
