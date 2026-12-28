@@ -81,10 +81,17 @@
     return 'pending';
   }
   function normalizeStages(data) {
+    const seen = new Set();
     return arr(data && data.stages).map((stage) => typeof stage === 'string'
       ? { title: stage, status: 'pending' }
       : { title: stage && (stage.title ?? stage.name ?? stage.label ?? ''), status: stageStatus(stage) }
-    ).filter((stage) => !isBlankText(stage.title));
+    ).filter((stage) => {
+      if (isBlankText(stage.title)) return false;
+      const key = pick(stage.title, 'ar').trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
   function invoiceStatus(inv, now) {
     const total = Math.max(num(inv && (inv.total_amount ?? inv.amount)), 0);
@@ -536,7 +543,7 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
         title:p.title, short_description:p.short_description, status:p.status,
         progress_percent:p.progress_percent, deadline:p.deadline, currency:p.currency || 'DZD', logo:p.logo || '', client_name:p.client_name || '', company:p.company || ''
       },
-      stages: arr(p.milestones).length ? p.milestones : arr(p.timeline),
+      stages: [...arr(p.timeline), ...arr(p.milestones)],
       latest_update: latest ? {
         title:latest.title || '', body:latest.body || '', image_url:latest.image_url || '',
         update_date:latest.update_date, created_at:latest.created_at

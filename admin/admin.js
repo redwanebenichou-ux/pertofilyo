@@ -2176,7 +2176,7 @@
           <span>◷</span> متابعة العميل البسيطة (المراحل وآخر تحديث)
         </summary>
         <div class="form-grid" style="margin-top:12px; padding:16px; background:var(--surface-2); border-radius:12px; border:1px dashed var(--border-strong);">
-          <div class="field full"><label>المراحل السبع الافتراضية (تُستخدم فقط إذا لم تضف مراحل مخصصة بالأسفل)</label>
+          <div class="field full"><label>المراحل السبع الافتراضية (تظهر دائمًا للعميل، وتُضاف إليها المراحل المخصصة بالأسفل)</label>
             <div id="p_timeline_rows" class="timeline-admin-rows">
               ${curTimeline.map((st, i) => `
                 <div class="tl-row" data-idx="${i}">

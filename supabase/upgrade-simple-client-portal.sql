@@ -130,14 +130,13 @@ begin
       from public.projects p
      where p.id = v_project_id
   ), stage_source as (
-    select case
-      when jsonb_typeof(coalesce(p.milestones, '[]'::jsonb)) = 'array'
-           and jsonb_array_length(coalesce(p.milestones, '[]'::jsonb)) > 0
-        then p.milestones
-      when jsonb_typeof(coalesce(p.timeline, '[]'::jsonb)) = 'array'
-        then coalesce(p.timeline, '[]'::jsonb)
-      else '[]'::jsonb
-    end as stages
+    select (
+      (case when jsonb_typeof(coalesce(p.timeline, '[]'::jsonb)) = 'array'
+            then coalesce(p.timeline, '[]'::jsonb) else '[]'::jsonb end)
+      ||
+      (case when jsonb_typeof(coalesce(p.milestones, '[]'::jsonb)) = 'array'
+            then coalesce(p.milestones, '[]'::jsonb) else '[]'::jsonb end)
+    ) as stages
     from project_row p
   ), sanitized_stages as (
     select coalesce(jsonb_agg(stage order by ord), '[]'::jsonb) as stages
