@@ -10,7 +10,7 @@
   "icons": [
     {
       "purpose": "any maskable",
-      "sizes": "512x512",
+      "sizes": "320x320",
       "src": "assets/images/logo.png",
       "type": "image/png"
     }

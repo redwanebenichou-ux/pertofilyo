@@ -293,7 +293,14 @@
     setMeta('property', 'og:type', 'article');
     setMeta('property', 'og:title', title ? `${title} | Red1 Studio` : 'Red1 Studio');
     setMeta('property', 'og:description', desc);
-    if (heroImg && isImg(heroImg)) setMeta('property', 'og:image', heroImg);
+    setMeta('name', 'twitter:title', title ? `${title} | Red1 Studio` : 'Red1 Studio');
+    setMeta('name', 'twitter:description', desc);
+    if (heroImg && isImg(heroImg)) {
+      const absoluteHero = /^https?:\/\//i.test(clean(heroImg)) ? clean(heroImg) : canonicalBase + '/' + clean(heroImg).replace(/^\/+/, '');
+      setMeta('property', 'og:image', absoluteHero);
+      setMeta('property', 'og:image:secure_url', absoluteHero);
+      setMeta('name', 'twitter:image', absoluteHero);
+    }
     const canonical = document.querySelector('link[rel="canonical"]');
     const slugParam = new URLSearchParams(location.search).get('slug');
     const pathSlug = (location.pathname || '').match(/^\/projects\/([^/]+)\/?$/);
@@ -303,6 +310,7 @@
     }
     const canonicalPath = pathSlug ? `/projects/${encodeURIComponent(slugForCanonical)}` : (slugParam ? `/project.html?slug=${encodeURIComponent(slugParam)}` : '/project.html');
     if (canonical) canonical.href = canonicalBase + canonicalPath;
+    setMeta('property', 'og:url', canonicalBase + canonicalPath);
   }
 
   function render(p) {

@@ -10,12 +10,16 @@
   "icons": [
     {
       "src": "assets/images/logo.png",
-      "sizes": "512x512",
+      "sizes": "320x320",
       "type": "image/png",
       "purpose": "any maskable"
     }
   ],
-  "categories": ["developer", "portfolio", "software"],
+  "categories": [
+    "developer",
+    "portfolio",
+    "software"
+  ],
   "lang": "ar",
   "dir": "rtl"
 }
