@@ -475,7 +475,8 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
     $('#trackYear').textContent = new Date().getFullYear();
     applyStaticLang();
     pinKey = await tokenHashKey();
-    try { PIN = sessionStorage.getItem(pinKey) || ''; } catch { PIN = ''; }
+    PIN = ''; // PIN stays in memory only; never persist it in web storage.
+    try { sessionStorage.removeItem(pinKey); } catch {}
     $$('[data-track-lang]').forEach((button) => button.addEventListener('click', () => {
       LANG = button.dataset.trackLang;
       try { localStorage.setItem('r1_track_lang', LANG); } catch {}
@@ -489,7 +490,6 @@ ${fmtDate(invoice.due_at, lang) ? `<div><span>${esc(s.due)}</span><strong>${esc(
       event.preventDefault();
       PIN = $('#trackPinInput').value.trim();
       if (!PIN) return;
-      try { sessionStorage.setItem(pinKey, PIN); } catch {}
       $('#trackPinSubmit').disabled = true;
       await load();
       $('#trackPinSubmit').disabled = false;

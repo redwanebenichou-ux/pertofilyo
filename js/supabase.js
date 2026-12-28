@@ -174,9 +174,23 @@
     async upsertSettings(settings) { return this.saveSettings(settings); },
 
     /* ---------- generic table helpers ---------- */
+    _publicProjectColumns() {
+      return [
+        'id','slug','title','category','type','short_description','full_description',
+        'problem','solution','role','result','features','tech_stack','image_url',
+        'cover_images','cover_display_mode','logo','gallery','live_url','github_url',
+        'download_url','video_url','sort_order','featured','published',
+        'is_completed','project_type','created_at','updated_at',
+        'case_year','case_platform','case_status','challenge_points','solution_images',
+        'future_plans','showcase_screens','mockup_style','mockup_settings',
+        'sections_config','sections_order','sections_visibility','gallery_items',
+        'custom_links','app_store_url','play_store_url','figma_url','behance_url'
+      ].join(',');
+    },
     async getAll(table, { publishedOnly = true, completedOnly = false, orderBy = "sort_order", asc = true } = {}) {
       if (this.enabled) {
-        let q = sb.from(table).select("*");
+        const columns = table === 'projects' && publishedOnly ? this._publicProjectColumns() : '*';
+        let q = sb.from(table).select(columns);
         if (publishedOnly) q = q.eq("published", true);
         if (completedOnly) q = q.eq("is_completed", true);
         if (orderBy) q = q.order(orderBy, { ascending: asc });
@@ -186,9 +200,7 @@
         // RLS policy is the second safety layer after the migration).
         if (error && completedOnly && this._missingColumn(error.message || '') === 'is_completed') {
           console.warn('[DB] is_completed column missing — run supabase/upgrade-projects.sql');
-          const retry = await sb.from(table).select("*");
-          if (publishedOnly) { /* already applied to first query; reapply */ }
-          let q2 = sb.from(table).select("*");
+          let q2 = sb.from(table).select(columns);
           if (publishedOnly) q2 = q2.eq("published", true);
           if (orderBy) q2 = q2.order(orderBy, { ascending: asc });
           const r2 = await q2;
@@ -239,7 +251,8 @@
 
     async getBySlug(table, slug) {
       if (this.enabled) {
-        const { data, error } = await sb.from(table).select("*").eq("slug", slug).maybeSingle();
+        const columns = table === 'projects' ? this._publicProjectColumns() : '*';
+        const { data, error } = await sb.from(table).select(columns).eq("slug", slug).maybeSingle();
         if (!error && data) return data;
         return null;
       }
@@ -310,7 +323,6 @@
           message: msg.message,
           source: msg.source || "website",
           is_read: false,
-          created_at: new Date().toISOString()
         };
         // Anon may INSERT but not SELECT messages; requesting the row back
         // would make valid public submissions fail under RLS.

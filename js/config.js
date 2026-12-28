@@ -10,5 +10,5 @@ window.APP_CONFIG = {
   // Admin path is intentionally not linked in public navigation.
   // Admin user lives in Supabase Auth (Authentication -> Users), and its
   // email is allow-listed in public.admin_users for finance/portal access.
-  ADMIN_EMAIL_HINT: "redwanebenichou@gmail.com"
+  ADMIN_EMAIL_HINT: ""
 };

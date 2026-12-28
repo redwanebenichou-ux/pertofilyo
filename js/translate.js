@@ -74,7 +74,6 @@
     const url = ENDPOINT + '?' + new URLSearchParams({
       q: text,
       langpair: `${from}|${to}`,
-      ...(email && /.+@.+\..+/.test(email) ? { de: email } : {})
     }).toString();
     let lastErr = null;
     for (let i = 0; i < (tries || 2); i++) {
