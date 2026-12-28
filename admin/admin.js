@@ -4140,55 +4140,18 @@
     const rows = items.length
       ? items.map((it, i) => `<tr${i % 2 ? ' style="background:#fafafa"' : ''}><td style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(it.description || it.title || '')}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:center;">${esc(it.qty ?? 1)}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;">${esc(fmtMoney(it.price ?? it.unit_price ?? 0, cur))}</td><td style="padding:11px 10px;border-bottom:1px solid #eee;text-align:end;font-weight:700;">${esc(fmtMoney(Number(it.qty ?? 1) * Number(it.price ?? it.unit_price ?? 0), cur))}</td></tr>`).join('')
       : `<tr><td colspan="4" style="padding:11px 10px;border-bottom:1px solid #eee;">${esc(projectTitle(proj))}</td></tr>`;
-    return `<div style="position:relative;overflow:hidden;font-family:'Playpen Sans Arabic',sans-serif;color:#111;padding-bottom:34px;">
-      <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:3px solid #D1001F;padding-bottom:18px;margin-bottom:24px;">
-        <div style="display:flex;gap:14px;align-items:center;">
-          <img src="${esc(logo)}" alt="" style="width:58px;height:58px;object-fit:contain;border-radius:12px;border:1px solid #eee;">
-          <div><h1 style="margin:0;font-size:24px;letter-spacing:-.02em;">${esc(brand)}</h1>
-            <div style="color:#666;font-size:12px;margin-top:4px;">${esc(s.email || '')}${s.whatsapp ? ' · ' + esc(s.whatsapp) : ''}</div>
-            <div style="color:#999;font-size:12px;">${esc(pick(s.tagline, 'ar') || '')}</div></div>
-        </div>
-        <div style="text-align:end;">
-          <div style="font-size:24px;font-weight:800;letter-spacing:-.02em;">${esc(tUI('Invoice'))}</div>
-          <div style="font-size:15px;color:#D1001F;font-weight:700;margin-top:2px;">#${esc(inv.number || '')}</div>
-          <div style="display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#f3f4f6;color:#374151;font-size:12px;font-weight:700;">${esc(invStatusLabel(invDerivedStatus(inv)))}</div>
-        </div>
-      </div>
-      <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px;">
-        <div style="flex:1;min-width:220px;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
-          <div style="font-size:11px;color:#999;margin-bottom:6px;">${esc(tUI('Client'))}</div>
-          <div style="font-size:15px;font-weight:700;">${esc(inv.client_name || '—')}</div>
-          <div style="font-size:13px;color:#666;">${esc(inv.client_email || '')}</div>
-        </div>
-        <div style="flex:1;min-width:220px;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
-          <div style="font-size:11px;color:#999;margin-bottom:6px;">${esc(tUI('Project'))}</div>
-          <div style="font-size:15px;font-weight:700;">${esc(projectTitle(proj))}</div>
-          <div style="font-size:13px;color:#666;">${esc(tUI('Date'))}: ${esc(fmtDateOnly(inv.issued_at))}${inv.due_at ? ' · ' + esc(tUI('Due')) + ': ' + esc(fmtDateOnly(inv.due_at)) : ''}</div>
-        </div>
-      </div>
+    return `<div style="font-family:'Playpen Sans Arabic',sans-serif;color:#111;">
+      <h1 style="margin:0 0 18px;font-size:26px;">أتعاب المطور</h1>
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
         <thead><tr style="background:#111;color:#fff;"><th style="padding:11px 10px;text-align:start;">${esc(tUI('Description'))}</th><th style="padding:11px 10px;text-align:center;width:64px;">${esc(tUI('Qty'))}</th><th style="padding:11px 10px;text-align:end;width:120px;">${esc(tUI('Price'))}</th><th style="padding:11px 10px;text-align:end;width:130px;">${esc(tUI('Total'))}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div style="display:flex;justify-content:flex-end;margin-top:20px;">
         <div style="min-width:290px;font-size:14px;border:1px solid #eee;border-radius:12px;padding:14px 16px;">
-          <div style="display:flex;justify-content:space-between;padding:10px 0;margin-top:6px;border-top:2px solid #111;font-weight:800;font-size:17px;"><span>${esc(tUI('Total'))}</span><span>${esc(fmtMoney(total, cur))}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;font-weight:800;font-size:17px;"><span>${esc(tUI('Total'))}</span><span>${esc(fmtMoney(total, cur))}</span></div>
           <div style="display:flex;justify-content:space-between;padding:5px 0;color:#666;"><span>المدفوع</span><span>${esc(fmtMoney(invPaid(inv), cur))}</span></div>
           <div style="display:flex;justify-content:space-between;padding:5px 0;color:#D1001F;font-weight:800;"><span>${esc(tUI('Remaining'))}</span><span>${esc(fmtMoney(invRemaining(inv), cur))}</span></div>
         </div>
-      </div>
-      ${cwVal(inv, 'payment_link') ? `<div style="margin-top:20px;padding:14px 16px;border-inline-start:3px solid #D1001F;background:#fafafa;font-size:13px;color:#444;">رابط الدفع: <span dir="ltr">${esc(cwVal(inv, 'payment_link'))}</span></div>` : ''}
-      ${inv.notes ? `<div style="margin-top:20px;padding:14px 16px;border-inline-start:3px solid #D1001F;background:#fafafa;font-size:13px;color:#444;">${esc(inv.notes)}</div>` : ''}
-      <div style="margin-top:28px;border-top:1px solid #eee;padding-top:14px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#999;">
-        <span>${esc(brand)} — ${esc(pick(s.tagline, 'ar') || 'منتجات رقمية')}</span>
-        <span>${esc(tUI('Invoice'))} ${esc(inv.number || '')}</span>
-      </div>
-      <div aria-label="ختم Red1 Studio" style="position:absolute;inset-inline-end:30px;bottom:2px;width:154px;height:154px;border:4px solid rgba(209,0,31,.88);border-radius:50%;color:rgba(209,0,31,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(-9deg);box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 9px rgba(209,0,31,.88),inset 0 0 0 31px #fff,inset 0 0 0 33px rgba(209,0,31,.72);">
-        <strong style="font-size:23px;line-height:1;">RED1</strong>
-        <span style="font-size:17px;font-weight:800;line-height:1.15;">STUDIO</span>
-        <b style="font-size:25px;line-height:1;">✓</b>
-        <small style="font-size:13px;font-weight:800;">فاتورة معتمدة</small>
-        ${inv.number ? `<small dir="ltr" style="font-size:12px;font-weight:800;">${esc(inv.number)}</small>` : ''}
       </div>
     </div>`;
   }
@@ -4229,7 +4192,7 @@
         paymentLink:cwVal(inv, 'payment_link') || '',
         money:(value, currency) => fmtMoney(value, currency),
         labels:{
-          invoice:'فاتورة', client:'العميل', project:'المشروع', issued:'تاريخ الإصدار',
+          invoice:'أتعاب المطور', client:'العميل', project:'المشروع', issued:'تاريخ الإصدار',
           due:'تاريخ الاستحقاق', item:'البند', qty:'الكمية', price:'السعر', total:'الإجمالي',
           paid:'المدفوع', remaining:'المتبقي', stamp:'فاتورة معتمدة',
           thanks:'شكرًا لثقتكم بـ Red1 Studio.'
@@ -4243,7 +4206,7 @@
   }
   function printInvoice(inv) {
     const html = invoicePrintHTML(inv);
-    openModal(`${tUI('Invoice')} ${inv.number || ''}`, `<div class="invoice-print">${html}</div>`,
+    openModal('أتعاب المطور', `<div class="invoice-print">${html}</div>`,
       `<button class="btn btn-primary" id="invDownloadPdf">تحميل الفاتورة PDF</button><button class="btn btn-outline" id="invPrintBtn">طباعة</button><button class="btn btn-outline" id="invPrintClose">إغلاق</button>`);
     const downloadBtn = document.getElementById('invDownloadPdf');
     if (downloadBtn) downloadBtn.addEventListener('click', () => downloadInvoicePDF(inv, downloadBtn));
