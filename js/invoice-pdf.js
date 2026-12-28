@@ -539,20 +539,42 @@
     return text(value).replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '') || 'invoice';
   }
 
-  async function download(data) {
-    const blob = await createBlob(data);
+  async function downloadBlob(blob, invoiceNumber) {
+    const filename = `Red1-Studio-${safeFilename(invoiceNumber)}.pdf`;
+    // Phones: the share sheet is the reliable save path (Files, Drive,
+    // WhatsApp...). iOS Safari largely ignores a[download] for blob PDFs,
+    // and some Android/in-app browsers drop the download if the blob URL
+    // is revoked too quickly.
+    try {
+      const file = new File([blob], filename, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return blob;
+      }
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
+      // fall through to the anchor/open path
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Red1-Studio-${safeFilename(data && data.invoiceNumber)}.pdf`;
+    a.download = filename;
+    a.rel = 'noopener';
+    a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    // Give mobile download managers time to read the blob before revoking.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return blob;
   }
 
-  const api = { createBlob, download, buildPdfFromJpegs, renderPages };
+  async function download(data) {
+    const blob = await createBlob(data);
+    return downloadBlob(blob, data && data.invoiceNumber);
+  }
+
+  const api = { createBlob, download, downloadBlob, buildPdfFromJpegs, renderPages };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.Red1InvoicePDF = api;
 })();

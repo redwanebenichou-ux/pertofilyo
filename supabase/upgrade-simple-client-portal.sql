@@ -285,7 +285,8 @@ begin
       'status', coalesce(nullif(p.status, ''), 'inquiry'),
       'progress_percent', least(greatest(coalesce(p.progress_percent, 0), 0), 100),
       'deadline', p.deadline,
-      'currency', coalesce(nullif(p.currency, ''), 'DZD')
+      'currency', coalesce(nullif(p.currency, ''), 'DZD'),
+      'logo', coalesce(p.logo, '')
     ),
     'stages', (select stages from sanitized_stages),
     -- Latest published developer update only. The simple admin workflow saves

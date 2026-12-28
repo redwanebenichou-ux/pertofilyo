@@ -256,3 +256,33 @@ html { background:#100d0b; }
   .track-body::before { display:none; }
   .portal-card { box-shadow:none; }
 }
+
+/* Project logo + invoice details sheet */
+.portal-project-head{display:flex;gap:18px;align-items:flex-start}
+.portal-project-logo{flex:0 0 auto;width:84px;height:84px;border-radius:22px;overflow:hidden;border:1px solid var(--portal-border);background:rgba(255,255,255,.06);box-shadow:0 16px 38px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.portal-project-logo img{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
+body.portal-modal-open{overflow:hidden}
+.portal-invoice-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center}
+.portal-invoice-backdrop{position:absolute;inset:0;background:rgba(5,3,2,.72);backdrop-filter:blur(6px)}
+.portal-invoice-sheet{position:relative;width:min(640px,100%);max-height:92dvh;overflow:auto;background:#171210;color:var(--portal-text);border:1px solid var(--portal-border);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -24px 70px rgba(0,0,0,.55)}
+.portal-invoice-sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.portal-invoice-sheet h2{margin:2px 0 0;font-size:26px}
+.portal-invoice-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--portal-border);background:rgba(255,255,255,.06);color:inherit;font-size:26px;line-height:1;cursor:pointer}
+.portal-invoice-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.portal-invoice-meta div{background:rgba(255,255,255,.045);border:1px solid var(--portal-border);border-radius:16px;padding:12px}
+.portal-invoice-meta dt{color:var(--portal-muted);font-size:13px;margin-bottom:4px}
+.portal-invoice-meta dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.portal-invoice-table-wrap{overflow-x:auto;border:1px solid var(--portal-border);border-radius:16px}
+.portal-invoice-table{width:100%;border-collapse:collapse;min-width:420px}
+.portal-invoice-table th,.portal-invoice-table td{padding:12px;text-align:start;border-bottom:1px solid var(--portal-border)}
+.portal-invoice-table th{background:rgba(255,255,255,.05);color:var(--portal-muted);font-size:13px}
+.portal-invoice-table tbody tr:last-child td{border-bottom:0}
+.portal-invoice-totals{margin:16px 0}
+.portal-invoice-totals div{display:flex;justify-content:space-between;gap:16px;padding:8px 2px}
+.portal-invoice-totals dt{color:var(--portal-muted)}
+.portal-invoice-totals dd{margin:0;font-weight:800}
+.portal-invoice-totals .grand{border-top:1px solid var(--portal-border);font-size:19px}
+.portal-invoice-download{width:100%;min-height:54px;justify-content:center;font-size:16px}
+.portal-invoice-download:disabled{opacity:.65}
+@media(min-width:641px){.portal-invoice-modal{align-items:center;padding:20px}.portal-invoice-sheet{border-radius:26px}}
+@media(max-width:430px){.portal-project-head{gap:14px}.portal-project-logo{width:68px;height:68px;border-radius:18px}.portal-invoice-sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}}
