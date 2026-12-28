@@ -1314,6 +1314,23 @@
     set('about_body_en', pick(a.body, 'en'));
     set('about_body_fr', pick(a.body, 'fr'));
     set('about_body_ar', pick(a.body, 'ar'));
+    loadPaymentDetailsIntoSettings();
+  }
+  async function loadPaymentDetailsIntoSettings() {
+    try {
+      const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
+      const d = (rows && rows[0]) || {};
+      const setEl = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ''; };
+      setEl('set_pay_holder', d.holder_name);
+      setEl('set_pay_address', d.ccp_address);
+      setEl('set_pay_ccp', d.ccp_number);
+      setEl('set_pay_rip', d.rip);
+    } catch (e) { console.warn(e); }
+  }
+  async function savePaymentDetails(details) {
+    const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
+    if (rows && rows.length) await DB.update('payment_details', rows[0].id, details);
+    else await DB.insert('payment_details', { id: 1, ...details });
   }
 
   function bindActions() {
@@ -1354,6 +1371,26 @@
 
     // settings save (button fallback + automatic save on every change)
     $('#settingsForm').addEventListener('submit', saveSettings);
+    const setPaySave = document.getElementById('setPaySave');
+    if (setPaySave) setPaySave.addEventListener('click', async () => {
+      const status = document.getElementById('setPayStatus');
+      setPaySave.disabled = true;
+      try {
+        await savePaymentDetails({
+          holder_name: val('set_pay_holder').trim(),
+          ccp_address: val('set_pay_address').trim(),
+          ccp_number: val('set_pay_ccp').trim(),
+          rip: val('set_pay_rip').trim().replace(/\s+/g, ''),
+          updated_at: new Date().toISOString(),
+        });
+        if (status) status.textContent = 'تم الحفظ ✓';
+        showGlobalStatus('success', 'تم حفظ معلومات الدفع CCP وRIP.');
+      } catch (e) {
+        console.error(e);
+        if (status) status.textContent = 'فشل الحفظ — تأكد من تنفيذ SQL الجديد.';
+        showGlobalStatus('error', 'فشل حفظ معلومات الدفع. ' + localizeMessage((e && e.message) || e));
+      } finally { setPaySave.disabled = false; }
+    });
     const settingsFormEl = $('#settingsForm');
     if (settingsFormEl) {
       const queueSettingsAutoSave = () => {
@@ -6309,9 +6346,10 @@
 
         <div class="field full" style="border:1px solid var(--border);border-radius:16px;padding:16px">
           <strong>وسائل الدفع في رابط التتبع</strong>
-          <p class="muted" style="font-size:13px;margin:6px 0 12px">الوسائل المتاحة للعميل: CCP، تحويل عبر تطبيق بريدي موب، أو دفع نقدًا عند قرب المسافة. اختر ما يظهر لهذا العميل من أرقام لتسهيل التحويل.</p>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px">الوسائل المتاحة للعميل: CCP، تحويل عبر تطبيق بريدي موب، أو دفع نقدًا فقط في ولاية تلمسان والولايات المجاورة. اختر ما يظهر لهذا العميل من أرقام لتسهيل التحويل.</p>
           <div class="form-grid">
             <div class="field"><label for="pay_holder">اسم صاحب الحساب</label><input class="input" id="pay_holder" placeholder="الاسم كما في الحساب البريدي"></div>
+            <div class="field"><label for="pay_address">العنوان</label><input class="input" id="pay_address" placeholder="عنوان صاحب الحساب"></div>
             <div class="field"><label for="pay_ccp">رقم CCP</label><input class="input" id="pay_ccp" dir="ltr" placeholder="مثال: 12345678 مفتاح 90"></div>
             <div class="field full"><label for="pay_rip">RIP التحويل في بريدي موب</label><input class="input" id="pay_rip" dir="ltr" placeholder="00799999..."></div>
             <div class="field"><label class="cw-checkline"><input type="checkbox" id="pay_show_ccp" ${p.show_ccp_info ? 'checked' : ''}> إظهار رقم CCP لهذا العميل</label></div>
@@ -6367,7 +6405,7 @@
         const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
         const d = (rows && rows[0]) || {};
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-        set('pay_holder', d.holder_name); set('pay_ccp', d.ccp_number); set('pay_rip', d.rip);
+        set('pay_holder', d.holder_name); set('pay_address', d.ccp_address); set('pay_ccp', d.ccp_number); set('pay_rip', d.rip);
       } catch (e) { console.warn(e); }
     })();
     const paySave = document.getElementById('pay_save');
@@ -6377,6 +6415,7 @@
       try {
         const details = {
           holder_name: val('pay_holder').trim(),
+          ccp_address: val('pay_address').trim(),
           ccp_number: val('pay_ccp').trim(),
           rip: val('pay_rip').trim().replace(/\s+/g, ''),
           updated_at: new Date().toISOString(),

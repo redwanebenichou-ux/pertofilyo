@@ -428,6 +428,7 @@ create table if not exists public.payment_details (
   id integer primary key check (id = 1),
   holder_name text not null default '',
   ccp_number text not null default '',
+  ccp_address text not null default '',
   rip text not null default '',
   updated_at timestamptz not null default now()
 );
@@ -3270,6 +3271,7 @@ begin
       'methods', jsonb_build_array('ccp','baridimob','cash'),
       'ccp_number', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(ccp_number),'') from public.payment_details where id=1),'') else '' end,
       'ccp_name', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(holder_name),'') from public.payment_details where id=1),'') else '' end,
+      'ccp_address', case when coalesce(p.show_ccp_info,false) then coalesce((select nullif(trim(ccp_address),'') from public.payment_details where id=1),'') else '' end,
       'rip', case when coalesce(p.show_rip_info,false) then coalesce((select nullif(trim(rip),'') from public.payment_details where id=1),'') else '' end,
       'rip_name', case when coalesce(p.show_rip_info,false) then coalesce((select nullif(trim(holder_name),'') from public.payment_details where id=1),'') else '' end
     ),

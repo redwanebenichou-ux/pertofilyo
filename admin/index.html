@@ -178,6 +178,7 @@
               <button type="button" data-jump="setProfile">الهوية والعلامة</button>
               <button type="button" data-jump="setContact">التواصل والروابط</button>
               <button type="button" data-jump="setFinance">الإعدادات المالية</button>
+              <button type="button" data-jump="setPayment">معلومات الدفع CCP / RIP</button>
               <button type="button" data-jump="setAbout">النبذة التعريفية</button>
             </div>
             <form id="settingsForm" class="stack">
@@ -242,6 +243,21 @@
                 <div class="panel-body form-grid">
                   <div class="field"><label>العملة الافتراضية</label><select class="input" name="default_currency"><option value="DZD">دينار جزائري (DZD)</option><option value="USD">دولار أمريكي (USD)</option><option value="EUR">يورو (EUR)</option><option value="GBP">جنيه إسترليني (GBP)</option></select></div>
                   <div class="field"><label>بادئة رقم الفاتورة</label><input class="input" name="invoice_prefix" placeholder="INV"></div>
+                </div>
+              </div>
+
+
+              <div class="panel" id="setPayment">
+                <div class="panel-head"><h3>معلومات الدفع — CCP وبريدي موب</h3><p class="muted">مكان واحد لإضافة معلومات الدفع. لا تظهر للعميل في رابط التتبع إلا إذا فعّلت إظهارها له من نافذة رابط العميل. الدفع نقدًا متاح فقط في ولاية تلمسان والولايات المجاورة.</p></div>
+                <div class="panel-body form-grid">
+                  <div class="field"><label>الاسم (صاحب الحساب)</label><input class="input" id="set_pay_holder" placeholder="الاسم كما في الحساب البريدي"></div>
+                  <div class="field"><label>العنوان</label><input class="input" id="set_pay_address" placeholder="عنوان صاحب الحساب"></div>
+                  <div class="field"><label>رقم CCP</label><input class="input" id="set_pay_ccp" dir="ltr" placeholder="مثال: 12345678 مفتاح 90"></div>
+                  <div class="field"><label>RIP بريدي موب</label><input class="input" id="set_pay_rip" dir="ltr" placeholder="00799999..."></div>
+                  <div class="field full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                    <button type="button" class="btn btn-primary btn-sm" id="setPaySave">حفظ معلومات الدفع</button>
+                    <span class="muted" id="setPayStatus" style="font-size:13px"></span>
+                  </div>
                 </div>
               </div>
 

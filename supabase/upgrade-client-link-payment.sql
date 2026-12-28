@@ -16,6 +16,7 @@ create table if not exists public.payment_details (
   id integer primary key check (id = 1),
   holder_name text not null default '',
   ccp_number text not null default '',
+  ccp_address text not null default '',
   rip text not null default '',
   updated_at timestamptz not null default now()
 );
@@ -26,5 +27,7 @@ create policy "Admin manage payment_details" on public.payment_details
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 revoke all on public.payment_details from public, anon;
 grant select, insert, update, delete on public.payment_details to authenticated;
+
+alter table public.payment_details add column if not exists ccp_address text not null default '';
 
 commit;

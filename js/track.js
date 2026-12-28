@@ -26,7 +26,7 @@
       stages:'مراحل المشروع', noStages:'لم تُضف مراحل بعد.', latestUpdate:'آخر تحديث', noUpdate:'لا توجد تحديثات بعد.',
       invoices:'الفواتير', noInvoices:'لا توجد فواتير بعد.', total:'الإجمالي', paid:'المدفوع', remaining:'المتبقي',
       paymentStatus:'حالة الدفع', invoice:'فاتورة', issued:'تاريخ الإصدار', due:'تاريخ الاستحقاق',
-      viewPdf:'تحميل الفاتورة PDF', downloading:'جارٍ تجهيز الفاتورة…', invoiceDetails:'عرض تفاصيل الفاتورة', paymentMethods:'وسائل الدفع', payCcp:'الدفع عبر CCP', payBaridi:'تحويل عبر تطبيق بريدي موب', payCash:'دفع نقدًا عند قرب المسافة', accountHolder:'صاحب الحساب', copy:'نسخ', copied:'تم النسخ ✓', close:'إغلاق', downloadReady:'تحميل PDF', preparingPdf:'جارٍ تجهيز ملف PDF…', client:'العميل', projectLabel:'المشروع', stamp:'فاتورة معتمدة', thanks:'شكرًا لثقتكم بـ Red1 Studio.', item:'البند', qty:'الكمية', price:'السعر',
+      viewPdf:'تحميل الفاتورة PDF', downloading:'جارٍ تجهيز الفاتورة…', invoiceDetails:'عرض تفاصيل الفاتورة', paymentMethods:'وسائل الدفع', payCcp:'الدفع عبر CCP', payBaridi:'تحويل عبر تطبيق بريدي موب', payCash:'دفع نقدًا فقط في ولاية تلمسان والولايات المجاورة', accountHolder:'صاحب الحساب', address:'العنوان', copy:'نسخ', copied:'تم النسخ ✓', close:'إغلاق', downloadReady:'تحميل PDF', preparingPdf:'جارٍ تجهيز ملف PDF…', client:'العميل', projectLabel:'المشروع', stamp:'فاتورة معتمدة', thanks:'شكرًا لثقتكم بـ Red1 Studio.', item:'البند', qty:'الكمية', price:'السعر',
       stageDone:'مكتملة', stageCurrent:'قيد التنفيذ', stagePending:'لم تبدأ',
       statuses:{inquiry:'استفسار',quoted:'تم تقديم عرض',deposit_paid:'تم الدفع الأولي',in_progress:'قيد التنفيذ',delivered:'تم التسليم',completed:'مكتمل',on_hold:'متوقف مؤقتًا',cancelled:'ملغي'},
       payStatuses:{paid:'مدفوعة',partially_paid:'مدفوعة جزئيًا',overdue:'متأخرة',unpaid:'غير مدفوعة',sent:'غير مدفوعة',no_invoices:'لا توجد فواتير'}
@@ -41,7 +41,7 @@
       stages:'Étapes du projet', noStages:'Aucune étape pour le moment.', latestUpdate:'Dernière mise à jour', noUpdate:'Aucune mise à jour pour le moment.',
       invoices:'Factures', noInvoices:'Aucune facture pour le moment.', total:'Total', paid:'Payé', remaining:'Reste à payer',
       paymentStatus:'Statut du paiement', invoice:'Facture', issued:'Date d’émission', due:'Date d’échéance',
-      viewPdf:'Télécharger la facture PDF', downloading:'Préparation de la facture…', invoiceDetails:'Voir les détails', paymentMethods:'Moyens de paiement', payCcp:'Paiement par CCP', payBaridi:'Virement via BaridiMob', payCash:'Espèces si la distance est courte', accountHolder:'Titulaire du compte', copy:'Copier', copied:'Copié ✓', close:'Fermer', downloadReady:'Télécharger le PDF', preparingPdf:'Préparation du PDF…', client:'Client', projectLabel:'Projet', stamp:'Facture approuvée', thanks:'Merci de votre confiance en Red1 Studio.', item:'Article', qty:'Qté', price:'Prix',
+      viewPdf:'Télécharger la facture PDF', downloading:'Préparation de la facture…', invoiceDetails:'Voir les détails', paymentMethods:'Moyens de paiement', payCcp:'Paiement par CCP', payBaridi:'Virement via BaridiMob', payCash:'Espèces uniquement à Tlemcen et wilayas voisines', accountHolder:'Titulaire du compte', address:'Adresse', copy:'Copier', copied:'Copié ✓', close:'Fermer', downloadReady:'Télécharger le PDF', preparingPdf:'Préparation du PDF…', client:'Client', projectLabel:'Projet', stamp:'Facture approuvée', thanks:'Merci de votre confiance en Red1 Studio.', item:'Article', qty:'Qté', price:'Prix',
       stageDone:'Terminée', stageCurrent:'En cours', stagePending:'Pas encore commencée',
       statuses:{inquiry:'Demande',quoted:'Devis envoyé',deposit_paid:'Acompte reçu',in_progress:'En cours',delivered:'Livré',completed:'Terminé',on_hold:'En pause',cancelled:'Annulé'},
       payStatuses:{paid:'Payée',partially_paid:'Partiellement payée',overdue:'En retard',unpaid:'Non payée',sent:'Non payée',no_invoices:'Aucune facture'}
@@ -56,7 +56,7 @@
       stages:'Project stages', noStages:'No stages yet.', latestUpdate:'Latest update', noUpdate:'No updates yet.',
       invoices:'Invoices', noInvoices:'No invoices yet.', total:'Total', paid:'Paid', remaining:'Remaining',
       paymentStatus:'Payment status', invoice:'Invoice', issued:'Issue date', due:'Due date',
-      viewPdf:'Download invoice PDF', downloading:'Preparing invoice…', invoiceDetails:'View invoice details', paymentMethods:'Payment methods', payCcp:'Pay via CCP', payBaridi:'Transfer via BaridiMob app', payCash:'Cash payment if nearby', accountHolder:'Account holder', copy:'Copy', copied:'Copied ✓', close:'Close', downloadReady:'Download PDF', preparingPdf:'Preparing PDF…', client:'Client', projectLabel:'Project', stamp:'Approved invoice', thanks:'Thank you for trusting Red1 Studio.', item:'Item', qty:'Qty', price:'Price',
+      viewPdf:'Download invoice PDF', downloading:'Preparing invoice…', invoiceDetails:'View invoice details', paymentMethods:'Payment methods', payCcp:'Pay via CCP', payBaridi:'Transfer via BaridiMob app', payCash:'Cash only in Tlemcen and neighboring wilayas', accountHolder:'Account holder', address:'Address', copy:'Copy', copied:'Copied ✓', close:'Close', downloadReady:'Download PDF', preparingPdf:'Preparing PDF…', client:'Client', projectLabel:'Project', stamp:'Approved invoice', thanks:'Thank you for trusting Red1 Studio.', item:'Item', qty:'Qty', price:'Price',
       stageDone:'Completed', stageCurrent:'In progress', stagePending:'Not started',
       statuses:{inquiry:'Inquiry',quoted:'Quote sent',deposit_paid:'Deposit paid',in_progress:'In progress',delivered:'Delivered',completed:'Completed',on_hold:'On hold',cancelled:'Cancelled'},
       payStatuses:{paid:'Paid',partially_paid:'Partially paid',overdue:'Overdue',unpaid:'Unpaid',sent:'Unpaid',no_invoices:'No invoices'}
@@ -212,10 +212,11 @@
         }).join('')}</div>` : ''}
       </section>` : '';
     const payment = (data && data.payment) || {};
-    const payRow = (label, value, name) => `
+    const payRow = (label, value, name, address) => `
           <div class="portal-pay-row">
             <div><strong>${esc(label)}</strong>
             ${name ? `<span>${esc(s.accountHolder)}: ${esc(name)}</span>` : ''}
+            ${address ? `<span>${esc(s.address)}: ${esc(address)}</span>` : ''}
             <code dir="ltr">${esc(value)}</code></div>
             <button type="button" class="btn btn-outline btn-sm" data-copy-pay="${esc(value)}">${esc(s.copy)}</button>
           </div>`;
@@ -223,7 +224,7 @@
       <section class="portal-card" data-section="payment" aria-labelledby="portalPaymentTitle">
         ${sectionTitle('invoices', 'portalPaymentTitle', s.paymentMethods)}
         <div class="portal-pay-list">
-          ${payment.ccp_number ? payRow(s.payCcp, payment.ccp_number, payment.ccp_name) : `<div class="portal-pay-row"><strong>${esc(s.payCcp)}</strong></div>`}
+          ${payment.ccp_number ? payRow(s.payCcp, payment.ccp_number, payment.ccp_name, payment.ccp_address) : `<div class="portal-pay-row"><strong>${esc(s.payCcp)}</strong></div>`}
           ${payment.rip ? payRow(s.payBaridi, payment.rip, payment.rip_name) : `<div class="portal-pay-row"><strong>${esc(s.payBaridi)}</strong></div>`}
           <div class="portal-pay-row"><strong>${esc(s.payCash)}</strong></div>
         </div>
