@@ -6364,17 +6364,13 @@
         </div>
 
         <div class="field full" style="border:1px solid var(--border);border-radius:16px;padding:16px">
-          <strong>وسائل الدفع في رابط التتبع</strong>
-          <p class="muted" style="font-size:13px;margin:6px 0 12px">الوسائل المتاحة للعميل: CCP، تحويل عبر تطبيق بريدي موب، أو دفع نقدًا فقط في ولاية تلمسان والولايات المجاورة. اختر ما يظهر لهذا العميل من أرقام لتسهيل التحويل.</p>
+          <strong>إظهار معلومات الدفع لهذا العميل</strong>
+          <p class="muted" style="font-size:13px;margin:6px 0 12px">معلومات CCP وRIP تُضاف وتُعدّل من الإعدادات ← معلومات الدفع. هنا تختار فقط ما يظهر لهذا العميل في رابط التتبع وما يبقى مخفيًا عنه.</p>
           <div class="form-grid">
-            <div class="field"><label for="pay_holder">اسم صاحب الحساب</label><input class="input" id="pay_holder" placeholder="الاسم كما في الحساب البريدي"></div>
-            <div class="field"><label for="pay_address">العنوان</label><input class="input" id="pay_address" placeholder="عنوان صاحب الحساب"></div>
-            <div class="field"><label for="pay_ccp">رقم CCP</label><input class="input" id="pay_ccp" dir="ltr" placeholder="مثال: 12345678 مفتاح 90"></div>
-            <div class="field full"><label for="pay_rip">RIP التحويل في بريدي موب</label><input class="input" id="pay_rip" dir="ltr" placeholder="00799999..."></div>
-            <div class="field"><label class="cw-checkline"><input type="checkbox" id="pay_show_ccp" ${p.show_ccp_info ? 'checked' : ''}> إظهار رقم CCP لهذا العميل</label></div>
+            <div class="field"><label class="cw-checkline"><input type="checkbox" id="pay_show_ccp" ${p.show_ccp_info ? 'checked' : ''}> إظهار معلومات CCP لهذا العميل</label></div>
             <div class="field"><label class="cw-checkline"><input type="checkbox" id="pay_show_rip" ${p.show_rip_info ? 'checked' : ''}> إظهار RIP بريدي موب لهذا العميل</label></div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" id="pay_save" style="margin-top:10px">حفظ معلومات الدفع</button>
+          <button type="button" class="btn btn-outline btn-sm" id="pay_toggle_save" style="margin-top:10px">حفظ إعدادات الإظهار</button>
           <span class="muted" id="pay_status" style="font-size:13px;margin-inline-start:8px"></span>
         </div>
         <div id="portal_status_box" class="form-status"></div>
@@ -6418,30 +6414,13 @@
       catch (e) { showGlobalStatus('error', 'فشل إلغاء الرابط. ' + localizeMessage((e && e.message) || e)); }
     });
 
-    // Payment details (admin-only table) + per-project visibility toggles
-    (async () => {
-      try {
-        const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
-        const d = (rows && rows[0]) || {};
-        const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-        set('pay_holder', d.holder_name); set('pay_address', d.ccp_address); set('pay_ccp', d.ccp_number); set('pay_rip', d.rip);
-      } catch (e) { console.warn(e); }
-    })();
-    const paySave = document.getElementById('pay_save');
-    if (paySave) paySave.addEventListener('click', async () => {
+    // Per-project payment-info visibility toggles only. The CCP/RIP values
+    // themselves are edited in Settings -> payment details.
+    const payToggleSave = document.getElementById('pay_toggle_save');
+    if (payToggleSave) payToggleSave.addEventListener('click', async () => {
       const status = document.getElementById('pay_status');
-      paySave.disabled = true;
+      payToggleSave.disabled = true;
       try {
-        const details = {
-          holder_name: val('pay_holder').trim(),
-          ccp_address: val('pay_address').trim(),
-          ccp_number: val('pay_ccp').trim(),
-          rip: val('pay_rip').trim().replace(/\s+/g, ''),
-          updated_at: new Date().toISOString(),
-        };
-        const rows = await DB.getAll('payment_details', { publishedOnly:false }).catch(() => []);
-        if (rows && rows.length) await DB.update('payment_details', rows[0].id, details);
-        else await DB.insert('payment_details', { id: 1, ...details });
         await DB.update('projects', p.id, {
           show_ccp_info: checked('pay_show_ccp'),
           show_rip_info: checked('pay_show_rip'),
@@ -6449,12 +6428,12 @@
         p.show_ccp_info = checked('pay_show_ccp');
         p.show_rip_info = checked('pay_show_rip');
         if (status) status.textContent = 'تم الحفظ ✓';
-        showGlobalStatus('success', 'تم حفظ معلومات الدفع وإعدادات إظهارها لهذا العميل.');
+        showGlobalStatus('success', 'تم حفظ إعدادات إظهار معلومات الدفع لهذا العميل.');
       } catch (e) {
         console.error(e);
         if (status) status.textContent = 'فشل الحفظ — تأكد من تنفيذ SQL الجديد.';
-        showGlobalStatus('error', 'فشل حفظ معلومات الدفع. ' + localizeMessage((e && e.message) || e));
-      } finally { paySave.disabled = false; }
+        showGlobalStatus('error', 'فشل حفظ إعدادات الإظهار. ' + localizeMessage((e && e.message) || e));
+      } finally { payToggleSave.disabled = false; }
     });
     document.getElementById('portal_gen').addEventListener('click', async () => {
       if (!canWrite()) { const s = document.getElementById('portal_status_box'); s.className = 'form-status show error'; s.textContent = 'لم يتم إعداد الاتصال بقاعدة البيانات.'; return; }
