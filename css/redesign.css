@@ -563,16 +563,16 @@ html[dir="rtl"] .project-text-link svg{transform:scaleX(-1)}
   .project-copy h3{font-size:27px}
 }
 
-/* Phone quick-nav dot: opposite corner from the floating assistant,
-   circular thumb target above the safe area, panel opens upward. */
+/* Phone quick-nav dot: physical right side, upper area below the header.
+   The shortcut panel opens downward from the dot. */
 @media(max-width:900px){
-  .side-quick{inset-inline-end:auto;inset-inline-start:calc(14px + env(safe-area-inset-left));top:auto;bottom:calc(22px + env(safe-area-inset-bottom));flex-direction:column;align-items:flex-start;z-index:1100}
+  .side-quick{left:auto;right:calc(12px + env(safe-area-inset-right));inset-inline-start:auto;inset-inline-end:auto;top:calc(92px + env(safe-area-inset-top));bottom:auto;flex-direction:column;align-items:flex-end;z-index:1100}
   .side-quick-toggle{width:48px;height:48px;min-width:48px;border-radius:50%;transform:none!important;border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 34px rgba(var(--accent-rgb),.42)}
   .side-quick-toggle span{width:10px;height:10px}
-  .side-quick-panel{order:-1;margin:0 0 10px;min-width:168px}
+  .side-quick-panel{order:1;margin:10px 0 0;min-width:168px}
   .side-quick.open .side-quick-panel{display:flex}
 }
 @media(max-width:430px){
-  .side-quick{inset-inline-start:calc(12px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))}
+  .side-quick{right:calc(10px + env(safe-area-inset-right));top:calc(88px + env(safe-area-inset-top))}
   .side-quick-toggle{width:46px;height:46px;min-width:46px}
 }
