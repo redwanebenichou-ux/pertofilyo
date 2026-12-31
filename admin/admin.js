@@ -447,7 +447,28 @@
         const res = await DB.update(table, recordId, payload);
         if (res && res.id) recordId = res.id;
       } else {
-        const res = await DB.insert(table, payload);
+        let res;
+        try {
+          res = await DB.insert(table, payload);
+        } catch (err) {
+          if (table !== 'projects') throw err;
+          // A rejected optional field must not lose the whole new project:
+          // create it with core fields first, then update with full details.
+          const core = {
+            slug: payload.slug ? payload.slug + '-' + Date.now().toString(36) : 'project-' + Date.now().toString(36),
+            title: payload.title, category: payload.category || 'web', type: payload.type || 'web',
+            short_description: payload.short_description || {}, client_name: payload.client_name || '',
+            company: payload.company || '', status: payload.status || 'in_progress',
+            progress_percent: payload.progress_percent || 0,
+            is_completed: false, published: false
+          };
+          res = await DB.insert(table, core);
+          const created = Array.isArray(res) ? res[0] : res;
+          if (created && created.id) {
+            try { await DB.update(table, created.id, { ...payload, slug: core.slug }); }
+            catch (e2) { console.warn('Project created with core fields; full update failed', e2); }
+          }
+        }
         const row = Array.isArray(res) ? res[0] : res;
         if (row && row.id) recordId = row.id;
         else if (!row) throw new Error('لم يُرجع الخادم العنصر الجديد. حاول من جديد.');
@@ -2646,6 +2667,12 @@
       if (!modalAutoSaver) return;
       modalAutoSaver.onChange();
       await modalAutoSaver.flushNow();
+      if (modalAutoSaver && modalAutoSaver.id) {
+        if (!isEdit) showNewProjectInActiveList();
+        await loadProjects();
+        closeModal();
+        showGlobalStatus('success', isEdit ? 'تم حفظ المشروع.' : 'تم إنشاء المشروع وإضافته إلى قائمة قيد الإنجاز.');
+      }
     });
     // fill any missing EN/FR translations shortly after opening
     if (isEdit) queueProjectTranslation(1200);
