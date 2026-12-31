@@ -1950,8 +1950,14 @@
     }));
   }
 
+  function showNewProjectInActiveList() {
+    state.projectsTab = 'active';
+    state.filters.projects = { q: '', pub: '', cat: '', status: '' };
+    ['projectSearch', 'projectPubFilter', 'projectCatFilter', 'projectStatusFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  }
   function openProjectModal(project) {
-    const p = project ? normalizeProject(project) : normalizeProject({ title: {en:'',fr:'',ar:''}, short_description:{en:'',fr:'',ar:''}, full_description:{en:'',fr:'',ar:''}, problem:{en:'',fr:'',ar:''}, solution:{en:'',fr:'',ar:''}, role:{en:'',fr:'',ar:''}, result:{en:'',fr:'',ar:''}, features:[], tech_stack:[], gallery:[], category:'web', featured:false, published:true, sort_order:0 });
+    if (!project) showNewProjectInActiveList();
+    const p = project ? normalizeProject(project) : normalizeProject({ title: {en:'',fr:'',ar:''}, short_description:{en:'',fr:'',ar:''}, full_description:{en:'',fr:'',ar:''}, problem:{en:'',fr:'',ar:''}, solution:{en:'',fr:'',ar:''}, role:{en:'',fr:'',ar:''}, result:{en:'',fr:'',ar:''}, features:[], tech_stack:[], gallery:[], category:'web', featured:false, published:false, is_completed:false, status:'in_progress', sort_order:0 });
     const isEdit = !!project;
     const portalActive = isEdit ? state.portalTokens.find(tk => String(tk.project_id)===String(project.id) && !tk.revoked_at && (!tk.expires_at || new Date(tk.expires_at) > new Date())) : null;
     const savedPortalToken = portalActive && portalActive.token_value ? portalActive.token_value : '';
@@ -2594,7 +2600,7 @@
       createHint: tUI('Type an Arabic project title to create and save it automatically.'),
       reload: loadProjects,
       statusId: 'p_status',
-      onCreated: (id) => { const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); if (id) mountTrackingManager(id); queueProjectTranslation(900); },
+      onCreated: (id) => { showNewProjectInActiveList(); const b = document.getElementById('p_save'); if (b) b.textContent = tUI('Save now'); if (id) mountTrackingManager(id); queueProjectTranslation(900); },
       afterSave: () => queueProjectTranslation(900),
     });
     modalAutoSaver.bind();

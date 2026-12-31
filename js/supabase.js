@@ -142,7 +142,7 @@
     async _retryWithoutMissingColumns(payload, run) {
       let p = { ...payload };
       const dropped = [];
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 64; i++) {
         const res = await run(p);
         if (!res.error) {
           if (dropped.length) {
